@@ -1,0 +1,81 @@
+{
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\ownership-ui-79354f8109864a1da7a00afe4d6d9a53",
+  "applicationSha256": "0488e394bd909c2d5bf93c6bd7365b6e69a98a6ede34539585e79b9cb6aa5b9f",
+  "workerSha256": "9d8ba5f46d284e9b4d96bfb4fb9d2d44b9b7fbb70f30923b5b39bbd611c6391f",
+  "passed": true,
+  "firstHealth": {
+    "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\ownership-ui-79354f8109864a1da7a00afe4d6d9a53\\data",
+    "dimension": 512,
+    "embeddingSpaceId": "clap-lora-v3",
+    "ffmpeg": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+    "files": 0,
+    "freeBytes": 709257437184,
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+    "protocolVersion": 1,
+    "translationAvailable": true,
+    "vectors": 0
+  },
+  "duplicateDesktop": {
+    "pid": 94684,
+    "title": "SFX Desk Personal — 数据目录保护",
+    "message": [
+      "SFX Desk Personal — 数据目录保护",
+      "MainInstructionIcon",
+      "数据目录已被另一个 SFX Desk 实例或后台任务占用：E:\\ZHAOSHANGQI\\AI\\SOUNDSEEKER-MODEL-KIT\\.CACHE\\OWNERSHIP-UI-79354F8109864A1DA7A00AFE4D6D9A53\\DATA。请返回已打开的窗口；不要删除锁文件或重复启动扫描。",
+      "确定"
+    ],
+    "exitCode": 0
+  },
+  "duplicateWorkerRejected": true,
+  "separateRootHealth": {
+    "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\ownership-ui-79354f8109864a1da7a00afe4d6d9a53\\other",
+    "dimension": 512,
+    "embeddingSpaceId": "clap-lora-v3",
+    "ffmpeg": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+    "files": 0,
+    "freeBytes": 709245202432,
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+    "protocolVersion": 1,
+    "translationAvailable": true,
+    "vectors": 0
+  },
+  "hostCrashWorkerExited": true,
+  "restartHealth": {
+    "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\ownership-ui-79354f8109864a1da7a00afe4d6d9a53\\data",
+    "dimension": 512,
+    "embeddingSpaceId": "clap-lora-v3",
+    "ffmpeg": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+    "files": 0,
+    "freeBytes": 709242511360,
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+    "protocolVersion": 1,
+    "translationAvailable": true,
+    "vectors": 0
+  },
+  "recoveryOnlyAfterOwnerExit": "interrupted",
+  "survivingWorkerBlocksDesktop": {
+    "pid": 81988,
+    "title": "SFX Desk Personal — 数据目录保护",
+    "message": [
+      "SFX Desk Personal — 数据目录保护",
+      "MainInstructionIcon",
+      "数据目录已被另一个 SFX Desk 实例或后台任务占用：E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\ownership-ui-79354f8109864a1da7a00afe4d6d9a53\\leftover。请返回已打开的窗口；不要删除锁文件或重复启动扫描。",
+      "确定"
+    ],
+    "exitCode": 0
+  },
+  "releasedWorkerLeaseHealth": {
+    "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\ownership-ui-79354f8109864a1da7a00afe4d6d9a53\\leftover",
+    "dimension": 512,
+    "embeddingSpaceId": "clap-lora-v3",
+    "ffmpeg": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+    "files": 0,
+    "freeBytes": 709239152640,
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+    "protocolVersion": 1,
+    "translationAvailable": true,
+    "vectors": 0
+  },
+  "alerts": [],
+  "remainingOwnedPids": []
+}

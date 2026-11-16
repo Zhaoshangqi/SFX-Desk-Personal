@@ -1,0 +1,307 @@
+.search-history {
+  --history-accent: var(--accent, #8db9ed);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  max-height: 200px;
+  overflow: hidden;
+  color: var(--text);
+}
+
+.search-history__heading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 3px;
+}
+
+.search-history__heading h2 {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.search-history__heading > span {
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.search-history__scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 2px;
+}
+
+.persistent-search-tree.persistent-search-tree--compact {
+  min-width: 0;
+  max-height: none;
+  overflow: visible;
+  font-size: 11px;
+}
+
+.persistent-search-tree--compact ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.persistent-search-tree.persistent-search-tree--compact ul[role="group"] {
+  margin-left: 7px;
+  padding-left: 4px;
+  border-left: 1px solid var(--line);
+}
+
+.persistent-search-tree.persistent-search-tree--compact ul[role="group"] ul[role="group"] {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.persistent-search-tree--compact .persistent-search-tree__row {
+  --history-row-background: var(--surface-1);
+  display: grid;
+  grid-template-columns: 12px 24px minmax(0, 1fr) 16px auto 24px;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 2px 0 0;
+  background: var(--history-row-background);
+  border-radius: 3px;
+}
+
+.persistent-search-tree--compact .search-tree-body {
+  display: flex;
+  position: relative;
+  align-items: center;
+  height: 28px;
+  min-width: 0;
+}
+
+.persistent-search-tree--compact .search-tree-body > .search-tree-title {
+  flex: 1;
+}
+
+.persistent-search-tree--compact .search-tree-cursors {
+  display: flex;
+  flex-shrink: 0;
+  max-width: 18px;
+  overflow: hidden;
+}
+
+.persistent-search-tree.persistent-search-tree--compact .search-tree-cursor {
+  padding: 0;
+  border: 0;
+  font-size: 8px;
+}
+
+.persistent-search-tree--compact .search-tree-saved {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.persistent-search-tree--compact .search-tree-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.persistent-search-tree.persistent-search-tree--compact .quiet-button {
+  padding: 2px 3px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.persistent-search-tree.persistent-search-tree--compact .search-tree-title {
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.persistent-search-tree.persistent-search-tree--compact .search-tree-branch {
+  padding: 2px 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.persistent-search-tree--compact .search-tree-mode,
+.persistent-search-tree--compact .search-tree-count {
+  color: var(--text-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.persistent-search-tree--compact .search-tree-mode {
+  padding: 1px 0;
+  border-radius: 3px;
+  background: var(--surface-3);
+  color: var(--history-accent);
+  text-align: center;
+}
+
+.persistent-search-tree--compact .search-tree-count {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.persistent-search-tree--compact .search-tree-meta,
+.persistent-search-tree--compact .search-tree-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.persistent-search-tree--compact .search-tree-meta {
+  padding: 0 2px 1px 17px;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.persistent-search-tree.persistent-search-tree--compact .search-tree-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  position: absolute;
+  inset: 0 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  background: var(--history-row-background);
+}
+
+.persistent-search-tree.persistent-search-tree--compact .search-tree-actions > .quiet-button {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 21px;
+  box-sizing: border-box;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  font-size: 15px;
+  line-height: 19px;
+}
+
+.persistent-search-tree--compact .search-tree-actions > .quiet-button > [aria-hidden="true"] {
+  display: block;
+}
+
+.persistent-search-tree--compact .persistent-search-tree__row:hover,
+.persistent-search-tree--compact .persistent-search-tree__row:focus-within {
+  --history-row-background: var(--surface-3);
+}
+
+.persistent-search-tree--compact li[aria-selected="true"] > .persistent-search-tree__row {
+  --history-row-background: var(--selected);
+  box-shadow: inset 2px 0 var(--history-accent);
+}
+
+.persistent-search-tree.persistent-search-tree--compact li[data-editing="true"] > .persistent-search-tree__row .search-tree-actions,
+.persistent-search-tree.persistent-search-tree--compact .persistent-search-tree__row:has(> .search-tree-tools:hover) .search-tree-actions,
+.persistent-search-tree.persistent-search-tree--compact .search-tree-actions:hover,
+.persistent-search-tree.persistent-search-tree--compact .search-tree-actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.persistent-search-tree.persistent-search-tree--compact .search-tree-tools {
+  width: 19px;
+  margin-left: -3px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.persistent-search-tree--compact .search-tree-editor {
+  width: 100%;
+}
+
+.persistent-search-tree.persistent-search-tree--compact input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.persistent-search-tree.persistent-search-tree--compact .quiet-button:hover {
+  background: var(--surface-3);
+}
+
+.persistent-search-tree.persistent-search-tree--compact [aria-current="page"] {
+  color: var(--history-accent);
+  background: color-mix(in srgb, var(--history-accent) 12%, transparent);
+}
+
+.persistent-search-tree.persistent-search-tree--compact .search-tree-cursor--focused {
+  color: var(--history-accent);
+  border-color: var(--history-accent);
+}
+
+.search-history .search-history__scroll:focus-visible,
+.persistent-search-tree.persistent-search-tree--compact :focus-visible {
+  outline: 2px solid var(--history-accent);
+  outline-offset: -2px;
+}
+
+.persistent-search-tree--compact .error-banner {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.search-history__empty {
+  margin: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.search-history__heading { flex-wrap: wrap; }
+.search-history__heading > span { margin-right: auto; }
+.search-history__heading .quiet-button,
+.search-history__toolbar .quiet-button,
+.search-history__confirm .quiet-button { padding: 2px 5px; font-size: 10px; }
+.search-history__toolbar,
+.search-history__confirm { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 4px; font-size: 11px; }
+.search-history__confirm { border: 1px solid var(--line); background: var(--surface-2); }
+.search-history__confirm > span { flex-basis: 100%; }
+.persistent-search-tree--compact .persistent-search-tree__row--selecting { grid-template-columns: 16px 12px 24px minmax(0, 1fr) 16px auto 24px; }
+.persistent-search-tree.persistent-search-tree--compact input[type="checkbox"] { width: 14px; height: 14px; padding: 0; margin: 0; }
+.persistent-search-tree.persistent-search-tree--compact .search-tree-delete { width: 24px; height: 24px; padding: 0; background: transparent; border-color: transparent; font-size: 16px; }
+.persistent-search-tree.persistent-search-tree--compact .search-tree-delete:hover { color: var(--danger, #ff8585); background: var(--surface-3); }

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "source": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\models\\onnx\\quantized\\ucs_classifier_f32.onnx",
+  "normalization": "L2 over embedding dimension",
+  "architecture": [
+    512,
+    512,
+    512,
+    512,
+    753
+  ],
+  "hidden_activation": "LeakyReLU(alpha=0.1)",
+  "output": "logits in ucs_classifier_labels.json order",
+  "tensors": {
+    "mlp.0.weight": {
+      "shape": [
+        512,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "mlp.0.bias": {
+      "shape": [
+        512
+      ],
+      "dtype": "float32"
+    },
+    "mlp.4.weight": {
+      "shape": [
+        512,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "mlp.4.bias": {
+      "shape": [
+        512
+      ],
+      "dtype": "float32"
+    },
+    "mlp.8.weight": {
+      "shape": [
+        512,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "mlp.8.bias": {
+      "shape": [
+        512
+      ],
+      "dtype": "float32"
+    },
+    "mlp.12.weight": {
+      "shape": [
+        753,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "mlp.12.bias": {
+      "shape": [
+        753
+      ],
+      "dtype": "float32"
+    }
+  }
+}

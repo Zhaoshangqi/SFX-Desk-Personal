@@ -1,0 +1,21 @@
+{
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\worker-lifecycle-1d0f7474-c3a4-4314-b69f-87ca0969ee43",
+  "appPid": 14432,
+  "appSha256": "b973e93f6241a697f9174e95179f118d6938148f3e682ab6db320912be360d2a",
+  "workerSha256": "af5deddb438c6a11cfdd59846d045d866e718005d7e4edc89ad682e94ad91fe4",
+  "passed": true,
+  "workerCrash": {
+    "workerPid": 85436,
+    "encoderPid": 47416,
+    "encoderExited": true
+  },
+  "recoveredJob": "interrupted",
+  "appCrash": {
+    "workerPid": 37780,
+    "encoderPid": 32400,
+    "workerExited": true,
+    "encoderExited": true
+  },
+  "sourceUnchanged": true,
+  "remainingOwnedPids": []
+}

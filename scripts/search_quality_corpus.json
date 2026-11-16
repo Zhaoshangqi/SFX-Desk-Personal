@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "title": "SFX Desk fixed local search review corpus",
+  "ratingGuide": {
+    "0": "Unrelated audible result",
+    "1": "Some shared sound character; poor target match",
+    "2": "Useful match with a noticeable mismatch",
+    "3": "Strong match to audible intent"
+  },
+  "qualityPolicy": "Every human rating remains blank until a listener evaluates the actual audio. This corpus is not an original-product oracle.",
+  "cases": [
+    {
+      "id": "en-metal-door",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a heavy metal door slams shut",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-metal-door",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "沉重的金属门猛地关上",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-wind",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "wind blowing through trees",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-wind",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "风吹过树林",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-water",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "water splashing into a pool",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-water",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "水溅入水池",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-glass",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "glass shattering on a hard floor",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-glass",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "玻璃落在硬地面上碎裂",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-wood",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a wooden plank snapping in half",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-wood",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "木板折断成两半",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-footstep",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "slow footsteps on gravel",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-footstep",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "人在碎石路上缓慢行走",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-engine",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a truck engine idling nearby",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-engine",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "附近的卡车发动机怠速运转",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-rain",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "rain falling onto a metal roof",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-rain",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "雨水落在金属屋顶上",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-fire",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a small fire crackling softly",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-fire",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "小火堆轻轻噼啪作响",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-explosion",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a distant muffled explosion",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-explosion",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "远处沉闷的爆炸声",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-sword",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a sword scraping against metal",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-sword",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "刀剑刮擦金属",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-cloth",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a jacket rustling with movement",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-cloth",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "外套随着动作摩擦作响",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-bird",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "birds chirping in a quiet forest",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-bird",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "鸟儿在安静的森林中鸣叫",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-dog",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a dog barking from a distance",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-dog",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "狗在远处吠叫",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-machine",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a mechanical switch clicking twice",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-machine",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "机械开关咔嗒响了两次",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-electric",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a short electrical spark buzzing",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-electric",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "短促的电火花嗡嗡作响",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-stone",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a heavy stone sliding across concrete",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-stone",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "沉重石块在混凝土地面滑动",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-whoosh",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a fast airy whoosh passing by",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-whoosh",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "快速的空气呼啸声掠过",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-bell",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a small bell ringing then fading",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-bell",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "小铃铛响起后逐渐消失",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "en-impact",
+      "family": "english-semantic",
+      "mode": "semantic",
+      "query": "a deep punchy impact with a short tail",
+      "review": "Listen for the named source, action, material, distance and temporal envelope; judge audible match, not filename overlap."
+    },
+    {
+      "id": "zh-impact",
+      "family": "chinese-hybrid",
+      "mode": "hybrid",
+      "query": "低沉有力的撞击声带短尾音",
+      "review": "核对显示译文是否保留声源、动作、材质、远近和包络；听实际音频评分，不按文件名自动判相关。"
+    },
+    {
+      "id": "bool-and",
+      "family": "boolean-keyword",
+      "mode": "keyword",
+      "query": "metal AND door",
+      "review": "Check all lexical terms against indexed metadata, not semantic similarity."
+    },
+    {
+      "id": "bool-or",
+      "family": "boolean-keyword",
+      "mode": "keyword",
+      "query": "wind OR rain",
+      "review": "Check union behavior and duplicates."
+    },
+    {
+      "id": "bool-not",
+      "family": "boolean-keyword",
+      "mode": "keyword",
+      "query": "metal NOT door",
+      "review": "Check lexical exclusion; this is not CLAP negative prompting."
+    },
+    {
+      "id": "bool-group",
+      "family": "boolean-keyword",
+      "mode": "keyword",
+      "query": "(wood OR metal) AND impact",
+      "review": "Check grouping, result evidence and parser warnings."
+    },
+    {
+      "id": "phrase-exact",
+      "family": "phrase-keyword",
+      "mode": "keyword",
+      "query": "\"metal door\"",
+      "review": "Check contiguous token phrase versus separate term matches."
+    },
+    {
+      "id": "phrase-prefix",
+      "family": "phrase-keyword",
+      "mode": "keyword",
+      "query": "footstep*",
+      "review": "Check explicit prefix behavior, not literal asterisk."
+    },
+    {
+      "id": "phrase-hyphen",
+      "family": "phrase-keyword",
+      "mode": "keyword",
+      "query": "sci-fi",
+      "review": "Check compound token handling."
+    },
+    {
+      "id": "neg-en",
+      "family": "natural-negation",
+      "mode": "semantic",
+      "query": "rain falling without thunder or voices",
+      "review": "Listen for rain and absence of thunder/voices; CLAP negation is not assumed reliable."
+    },
+    {
+      "id": "neg-zh",
+      "family": "natural-negation",
+      "mode": "hybrid",
+      "query": "只有雨声，没有雷声和人声",
+      "review": "人工听辨是否排除雷声/人声，并核对译文；不可用文件名代替听辨。"
+    },
+    {
+      "id": "onom-boom",
+      "family": "onomatopoeia",
+      "mode": "semantic",
+      "query": "boom",
+      "review": "Judge attack, low-frequency weight and decay rather than written word."
+    },
+    {
+      "id": "onom-whoosh",
+      "family": "onomatopoeia",
+      "mode": "semantic",
+      "query": "whoosh",
+      "review": "Judge air movement, speed and motion."
+    },
+    {
+      "id": "onom-zh-impact",
+      "family": "onomatopoeia",
+      "mode": "hybrid",
+      "query": "砰",
+      "review": "核对翻译和撞击的瞬态、低频与尾音。"
+    },
+    {
+      "id": "onom-zh-click",
+      "family": "onomatopoeia",
+      "mode": "hybrid",
+      "query": "咔嗒",
+      "review": "核对翻译和机械短促瞬态。"
+    },
+    {
+      "id": "reference-1",
+      "family": "indexed-reference",
+      "mode": "hybrid",
+      "query": "",
+      "referenceSlot": 0,
+      "review": "Listen to the fixed indexed reference and candidates; cosine/self-match is diagnostic, not a human relevance label."
+    },
+    {
+      "id": "reference-2",
+      "family": "indexed-reference",
+      "mode": "hybrid",
+      "query": "",
+      "referenceSlot": 1,
+      "review": "Listen to the fixed indexed reference and candidates; cosine/self-match is diagnostic, not a human relevance label."
+    },
+    {
+      "id": "reference-3",
+      "family": "indexed-reference",
+      "mode": "hybrid",
+      "query": "",
+      "referenceSlot": 2,
+      "review": "Listen to the fixed indexed reference and candidates; cosine/self-match is diagnostic, not a human relevance label."
+    },
+    {
+      "id": "gate-auto",
+      "family": "gate-diagnostic",
+      "mode": "semantic",
+      "query": "a heavy metal door slams shut",
+      "retrievalPolicy": {
+        "mode": "auto",
+        "version": 1
+      },
+      "review": "Compare retained candidates and raw scores with all-candidates anchor; fewer results are not automatically better."
+    },
+    {
+      "id": "gate-manual",
+      "family": "gate-diagnostic",
+      "mode": "semantic",
+      "query": "a heavy metal door slams shut",
+      "retrievalPolicy": {
+        "mode": "manual",
+        "threshold": 0.2,
+        "version": 1
+      },
+      "review": "Compare retained candidates and raw scores with all-candidates anchor; fewer results are not automatically better."
+    },
+    {
+      "id": "gate-hybrid",
+      "family": "gate-diagnostic",
+      "mode": "hybrid",
+      "query": "a heavy metal door slams shut",
+      "retrievalPolicy": {
+        "mode": "auto",
+        "version": 1
+      },
+      "review": "Compare retained candidates and raw scores with all-candidates anchor; fewer results are not automatically better."
+    }
+  ]
+}

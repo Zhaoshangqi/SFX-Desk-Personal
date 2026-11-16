@@ -1,0 +1,630 @@
+{
+  "label": "r2-filter-reference-refinement-scopes",
+  "startedAt": "2026-09-08T05:09:41.516433+00:00",
+  "method": "Sequential Python DesktopService calls only, not a worker or HTTP benchmark. No audio upload, source-audio reads, model inference, desktop concurrency/queues, GUI, native drag, or manual listening/search-quality acceptance. Fixtures and independent expected memberships come from mode=ro/query_only QA catalog reads; folders use indexed PurePath ancestry, never filesystem traversal. No annotation, playlist or tag fixtures are created. Normal service initialization and reference search history writes occur ONLY in the fixed QA database and are not deleted. Wall timings include safety guards, hydration and normal service writes, but exclude fixture derivation, vector proof, hashes and assertions. Setup is reported separately. The first service call is service-first-call-after-preflight, not process/OS/model cold. The first reference call has an empty service vector cache, but read-only vector proof and other processes may already have warmed OS pages. Each other family has a separate first-use primer; only subsequent warm samples enter warm median/p95. No cache flush, subprocess, baseline launch, thread-setting change or concurrency isolation is performed. Run after competing performance/tests finish; these guarded timings are not directly interchangeable with benchmark_search.py. Full structured snapshot bytes are SHA256'd in row order; top50 means the returned page's first 50 records. Pagination sweeps a name-sorted snapshot in full, then repeats middle/tail/empty pages. Rejections have no result snapshot. Reference membership is independently checked against active mappings, not an independent CLAP quality oracle. Source hashes cover code; catalog input hashes exclude mutable histories. Vector size/mtime/device/inode checks detect drift, not cryptographic whole-matrix equivalence.",
+  "qaData": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-catalog-22a39e643fe8490982f002834d24776d\\data",
+  "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "requestedWarmSamples": 20,
+  "pageSize": 200,
+  "threadEnvironment": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "sourceHashesBefore": {
+    "src\\sfx_model_kit\\desktop_service.py": "ad2f7169938c36f7e42c983dd917955df42f9dd891c443b7c10ca1a5812ff4a1",
+    "src\\sfx_model_kit\\desktop_store.py": "581332c56628921dd8bae7729e914b283eb578f3e55d932cbc6ae13e92e2fbeb",
+    "src\\sfx_model_kit\\desktop_schema.sql": "635f640c7dbc1c01b9d4e5068bed637f8f241ce8d1a38877b64b6b6a58b18c55",
+    "src\\sfx_model_kit\\runtime.py": "86eb6142c4efcf0aad813db6a970c4e04ccb06fd1e4af39231a24d8d42fa2432",
+    "src\\sfx_model_kit\\vector_search.py": "0cab370885937b3a1ad362ec9b1d5fe9c77daa1d146416ceb5f228eeee04dc53",
+    "src\\sfx_model_kit\\search_sessions.py": "3e2b3ca4fe59ad0e55480277934f833c392626056a9e93c127a0a8e621f7c02e",
+    "src\\sfx_model_kit\\organization.py": "9193335cb1dc6340a3bf8a8f19942cbbe023951c7c47964a9b674374fb755331",
+    "src\\sfx_model_kit\\path_navigation.py": "15f8bd4f2831fffdf3be39824e6eceaa07bcff65a6d6565596c3467cc8998235",
+    "src\\sfx_model_kit\\desktop_indexer.py": "3fa8eb4a5abcb74db2b49fa38b11bff9b94f7caa329cb76ab97c7751d3712169",
+    "src\\sfx_model_kit\\studio.py": "91a2295b68dac02d1fe5a1a9eff3c1f3518ca1e2c3eaa391aab03f677942fe28",
+    "src\\sfx_model_kit\\personal_backup.py": "efb0cad33fad5677e148b5af8e45b4ef012949b6b30c400cfb1d6ffddcef2c6a",
+    "scripts\\benchmark_search.py": "50b0546641a30c46ccb004a21398631393a8cf14add46eda73d33a242734b0a7",
+    "scripts\\benchmark_search_scopes.py": "c410e05c780e9cc163badf58bc78d1e47679afb920d21603398d5079b819b462"
+  },
+  "samples": [],
+  "passed": false,
+  "guards": {
+    "blockedCalls": 0,
+    "readOnlyMemmaps": 0
+  },
+  "catalogInputSha256Before": "02c42f4b0e27c94dea0554f44a98dab2865a31599aed04991df34026f1bb73e0",
+  "fixtures": {
+    "path": [
+      {
+        "label": "path-00",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom Library\\03 Cinematic Metal Bundle破旧，工地，建筑，钢琴，诡异空旷"
+        },
+        "expectedTotal": 4915,
+        "expectedSetSha256": "a640480b52a8f3f9835ee15c3541fc4cc2045731b0a57d7318201153b18b76db"
+      },
+      {
+        "label": "path-01",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom Library\\Magic - Alchemy (Construction Kit) [Boom Library]( 魔法：炼金术)"
+        },
+        "expectedTotal": 4805,
+        "expectedSetSha256": "1a8414cdb0605b12c6521c357ae51674da04c09679fa614a8fb173c967f176fa"
+      },
+      {
+        "label": "path-02",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom Library\\107 Cinematic Metal Construction Kit"
+        },
+        "expectedTotal": 4704,
+        "expectedSetSha256": "a20c5243f7f16bc1d7ef87db68754ba48d38d9968157feb46cbe1185cfaa0d54"
+      },
+      {
+        "label": "path-03",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom Library\\40 Crowds Concert Audiences 观众呐喊欢呼声鼓掌口哨音无损音效"
+        },
+        "expectedTotal": 4701,
+        "expectedSetSha256": "0c89942cac280a9355fd921298d27f7378accfe16e481ba69eeb4c93c4372f19"
+      },
+      {
+        "label": "path-04",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom Library\\03 Cinematic Metal Bundle破旧，工地，建筑，钢琴，诡异空旷\\Cinematic Metal Construction Kit"
+        },
+        "expectedTotal": 4699,
+        "expectedSetSha256": "ea9c22fd425bdc484ce0d0c2222f0fcc703ca3e13998c5e6fdb72672e9f0cf77"
+      },
+      {
+        "label": "path-05",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_animals_cloth_03"
+        },
+        "expectedTotal": 3412,
+        "expectedSetSha256": "1a1335e15a7db83b11c9c27426804edc9dafb973f3e5d24ff106a437475e2850"
+      },
+      {
+        "label": "path-06",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_animals_cloth_03\\Base Package"
+        },
+        "expectedTotal": 3412,
+        "expectedSetSha256": "1a1335e15a7db83b11c9c27426804edc9dafb973f3e5d24ff106a437475e2850"
+      },
+      {
+        "label": "path-07",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_fooddrikn_horns_07"
+        },
+        "expectedTotal": 3375,
+        "expectedSetSha256": "09c6b38af1311f00c1b6e315f8bfd742ced84bc1bc0dc538b319cfb4b247303b"
+      },
+      {
+        "label": "path-08",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_fooddrikn_horns_07\\Base Package"
+        },
+        "expectedTotal": 3375,
+        "expectedSetSha256": "09c6b38af1311f00c1b6e315f8bfd742ced84bc1bc0dc538b319cfb4b247303b"
+      },
+      {
+        "label": "path-09",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_objects_paper_12"
+        },
+        "expectedTotal": 3345,
+        "expectedSetSha256": "62b5d0b6201a0e93da1983f0183bb21db4c890477fa761f53be7d98e349472e3"
+      },
+      {
+        "label": "path-10",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_objects_paper_12\\Base Package"
+        },
+        "expectedTotal": 3345,
+        "expectedSetSha256": "62b5d0b6201a0e93da1983f0183bb21db4c890477fa761f53be7d98e349472e3"
+      },
+      {
+        "label": "path-11",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_mechanical_movement_10"
+        },
+        "expectedTotal": 3312,
+        "expectedSetSha256": "94e406db5e8cd7f6e3a99bb059137c1b71bfc642c4c0ad8ab666c74604aa843a"
+      },
+      {
+        "label": "path-12",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_mechanical_movement_10\\Base Package"
+        },
+        "expectedTotal": 3312,
+        "expectedSetSha256": "94e406db5e8cd7f6e3a99bb059137c1b71bfc642c4c0ad8ab666c74604aa843a"
+      },
+      {
+        "label": "path-13",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom Library\\74 Train 火车相关音效"
+        },
+        "expectedTotal": 2896,
+        "expectedSetSha256": "ec78d3d26f0bade60e499088309c6873480173e68a836f2b7981607c7890ef77"
+      },
+      {
+        "label": "path-14",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Library-Surround"
+        },
+        "expectedTotal": 2765,
+        "expectedSetSha256": "65f7c998ef7b01cb950f6fe6733b5bc5528893266582a4ab57ac97b3d60a83da"
+      },
+      {
+        "label": "path-15",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_vehicles_16"
+        },
+        "expectedTotal": 2639,
+        "expectedSetSha256": "27d4e9699eb510528a5f59b3cd49090fccd104099b087ddfb77d0ca2d7bf6897"
+      },
+      {
+        "label": "path-16",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_vehicles_16\\Base Package"
+        },
+        "expectedTotal": 2639,
+        "expectedSetSha256": "27d4e9699eb510528a5f59b3cd49090fccd104099b087ddfb77d0ca2d7bf6897"
+      },
+      {
+        "label": "path-17",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_doors_foley_06"
+        },
+        "expectedTotal": 2614,
+        "expectedSetSha256": "357df6c732220222c4aeb5b538b6cf550168331200e09250ec1cc78272123d8d"
+      },
+      {
+        "label": "path-18",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_doors_foley_06\\Base Package"
+        },
+        "expectedTotal": 2614,
+        "expectedSetSha256": "357df6c732220222c4aeb5b538b6cf550168331200e09250ec1cc78272123d8d"
+      },
+      {
+        "label": "path-19",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "pathPrefix": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom One\\boomone_scifi_swooshes_14"
+        },
+        "expectedTotal": 2522,
+        "expectedSetSha256": "4d0b58bb8eb8bbc4d328b12c7be7ae0f83bfb493e69a8c840590c7e483a9d9f4"
+      }
+    ],
+    "combination": [
+      {
+        "label": "combination-00",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "FEETHmn",
+          "channels": 1,
+          "minDuration": 0.252,
+          "maxDuration": 0.508
+        },
+        "expectedTotal": 5919,
+        "expectedSetSha256": "c6bbd376115500f030009af69f065f90ba7dcded92edbcd13cc4d13eb2eb5dfa"
+      },
+      {
+        "label": "combination-01",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "METLImpt",
+          "channels": 1,
+          "minDuration": 1.877,
+          "maxDuration": 6.299
+        },
+        "expectedTotal": 2589,
+        "expectedSetSha256": "fd744fc0daf7bbb29f919095e51565af5a1eae717b0855f37802458ae7e36351"
+      },
+      {
+        "label": "combination-02",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "DIRTImpt",
+          "channels": 1,
+          "minDuration": 0.312,
+          "maxDuration": 0.554
+        },
+        "expectedTotal": 1695,
+        "expectedSetSha256": "4c8894679e9c1c101de9155b267d93444baacc4add2b50754499f120ac19e4e0"
+      },
+      {
+        "label": "combination-03",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "CLOTHMvmt",
+          "channels": 1,
+          "minDuration": 0.189,
+          "maxDuration": 0.318
+        },
+        "expectedTotal": 1482,
+        "expectedSetSha256": "5894a94e13f714598bc200797a6967e4ba4a2f5e7a900deccac143ab35e258a7"
+      },
+      {
+        "label": "combination-04",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "CRWDApls",
+          "channels": 2,
+          "minDuration": 6.581,
+          "maxDuration": 16.338
+        },
+        "expectedTotal": 1452,
+        "expectedSetSha256": "1b93e16e4d9264519331b0041afb38c086b3b73dd1d00b875b314b17510bd6bf"
+      },
+      {
+        "label": "combination-05",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "ELECBuzz",
+          "channels": 1,
+          "minDuration": 0.176,
+          "maxDuration": 0.356
+        },
+        "expectedTotal": 935,
+        "expectedSetSha256": "58aa84bb7a9c11674b8184827ab9f8959e290f8b9f6035685bd176e736f50740"
+      },
+      {
+        "label": "combination-06",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "WATRSpray",
+          "channels": 1,
+          "minDuration": 0.364,
+          "maxDuration": 1.05
+        },
+        "expectedTotal": 907,
+        "expectedSetSha256": "7b6fecb9e5f56ea85e610f450482b9337d946c59ebf92699d84c8872c0938cd4"
+      },
+      {
+        "label": "combination-07",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "MUSCPerc",
+          "channels": 2,
+          "minDuration": 8.858,
+          "maxDuration": 34.617
+        },
+        "expectedTotal": 799,
+        "expectedSetSha256": "77f8955e8dfcb96f238fafebab5739bf7fdcb66e1796d7af4e147caa7dc7c149"
+      },
+      {
+        "label": "combination-08",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "CREAHmn",
+          "channels": 1,
+          "minDuration": 11.463,
+          "maxDuration": 30.011
+        },
+        "expectedTotal": 785,
+        "expectedSetSha256": "148a54f0da387cbd5d8fd2d18d6d5c26297215c2023612f260f03d655235f48b"
+      },
+      {
+        "label": "combination-09",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "VEHCar",
+          "channels": 2,
+          "minDuration": 17.059,
+          "maxDuration": 46.863
+        },
+        "expectedTotal": 759,
+        "expectedSetSha256": "1ca1082e619e5842410c1d4bc190ae06ce5e95ab30f4ff868a8136a33e0fc0dd"
+      },
+      {
+        "label": "combination-10",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "WINGMisc",
+          "channels": 1,
+          "minDuration": 0.173,
+          "maxDuration": 0.376
+        },
+        "expectedTotal": 613,
+        "expectedSetSha256": "f0c00457d15479d7dd9385610aaa1b1636b3096cf0373c105ceac14928a5b9f4"
+      },
+      {
+        "label": "combination-11",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "VEHMech",
+          "channels": 2,
+          "minDuration": 4.198,
+          "maxDuration": 19.4
+        },
+        "expectedTotal": 607,
+        "expectedSetSha256": "019bde54ec3171bd7a124bf5d60d73751d49a242d5617e96af0070445aa98542"
+      },
+      {
+        "label": "combination-12",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "METLImpt",
+          "channels": 2,
+          "minDuration": 2.545,
+          "maxDuration": 13.575
+        },
+        "expectedTotal": 544,
+        "expectedSetSha256": "59f6b8951a299958367e0b888d86790a89e4ff4a0a9dcdd2b64c6cead8f035ad"
+      },
+      {
+        "label": "combination-13",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "UIMvmt",
+          "channels": 2,
+          "minDuration": 4.916,
+          "maxDuration": 12.6
+        },
+        "expectedTotal": 461,
+        "expectedSetSha256": "115312c898b1388613e691e42bd8d537522a5e0ee5ae83d332ec8d3f6d66b03e"
+      },
+      {
+        "label": "combination-14",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "CREAHmn",
+          "channels": 2,
+          "minDuration": 5.762,
+          "maxDuration": 26.016
+        },
+        "expectedTotal": 460,
+        "expectedSetSha256": "f4eecc7da89ae499b6dd243a4551db7fd4a0af6fb9380af9d0bb33041fc936b4"
+      },
+      {
+        "label": "combination-15",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "WHSH",
+          "channels": 2,
+          "minDuration": 9.217,
+          "maxDuration": 28.582
+        },
+        "expectedTotal": 441,
+        "expectedSetSha256": "b1fd343e61a411c46f965f6f2e0a0d1228cdae2cae0941200b0ba5fefcffa862"
+      },
+      {
+        "label": "combination-16",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "VEHMoto",
+          "channels": 2,
+          "minDuration": 13.554,
+          "maxDuration": 45.175
+        },
+        "expectedTotal": 441,
+        "expectedSetSha256": "f121def59dfb9d04b65af70284c49223a9fe0c914629c43013603d5b7ab89dd3"
+      },
+      {
+        "label": "combination-17",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "VEHElec",
+          "channels": 2,
+          "minDuration": 6.637,
+          "maxDuration": 19.247
+        },
+        "expectedTotal": 439,
+        "expectedSetSha256": "8a54b3c100cd36122d35e5c6ddba4d0e726a2d01e1ad7349a01b078ecb424166"
+      },
+      {
+        "label": "combination-18",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "DSGNWhsh",
+          "channels": 2,
+          "minDuration": 12.856,
+          "maxDuration": 23.817
+        },
+        "expectedTotal": 436,
+        "expectedSetSha256": "06f74f74661802dd927b84300c127a025a02719364422083975213c124d4866a"
+      },
+      {
+        "label": "combination-19",
+        "filters": {
+          "libraryId": "ss-eb4a918ffa12428f095f",
+          "ucs": "WOODImpt",
+          "channels": 1,
+          "minDuration": 0.211,
+          "maxDuration": 0.364
+        },
+        "expectedTotal": 419,
+        "expectedSetSha256": "eb626fef36976e73e22f8cec9b51012c802e15ff4d4416b3c36edc1363211e27"
+      }
+    ],
+    "nonemptyRefinementPairs": 18,
+    "emptyRefinementPairs": 366,
+    "keywordRefinements": [
+      {
+        "parent": "path-00",
+        "query": "bar",
+        "globalMatches": 3551,
+        "expectedTotal": 481
+      },
+      {
+        "parent": "path-01",
+        "query": "gear",
+        "globalMatches": 2002,
+        "expectedTotal": 154
+      },
+      {
+        "parent": "path-02",
+        "query": "bar",
+        "globalMatches": 3551,
+        "expectedTotal": 480
+      },
+      {
+        "parent": "path-03",
+        "query": "applause",
+        "globalMatches": 3456,
+        "expectedTotal": 3419
+      },
+      {
+        "parent": "path-04",
+        "query": "bar",
+        "globalMatches": 3551,
+        "expectedTotal": 480
+      },
+      {
+        "parent": "path-05",
+        "query": "anmlamph",
+        "globalMatches": 96,
+        "expectedTotal": 31
+      },
+      {
+        "parent": "path-06",
+        "query": "anmlamph",
+        "globalMatches": 96,
+        "expectedTotal": 31
+      },
+      {
+        "parent": "path-07",
+        "query": "big",
+        "globalMatches": 3915,
+        "expectedTotal": 148
+      },
+      {
+        "parent": "path-08",
+        "query": "big",
+        "globalMatches": 3915,
+        "expectedTotal": 148
+      },
+      {
+        "parent": "path-09",
+        "query": "bucket",
+        "globalMatches": 230,
+        "expectedTotal": 18
+      },
+      {
+        "parent": "path-10",
+        "query": "bucket",
+        "globalMatches": 230,
+        "expectedTotal": 18
+      },
+      {
+        "parent": "path-11",
+        "query": "belt",
+        "globalMatches": 232,
+        "expectedTotal": 34
+      },
+      {
+        "parent": "path-12",
+        "query": "belt",
+        "globalMatches": 232,
+        "expectedTotal": 34
+      },
+      {
+        "parent": "path-13",
+        "query": "air",
+        "globalMatches": 6866,
+        "expectedTotal": 381
+      },
+      {
+        "parent": "path-14",
+        "query": "ambix",
+        "globalMatches": 79,
+        "expectedTotal": 74
+      },
+      {
+        "parent": "path-15",
+        "query": "amusement",
+        "globalMatches": 932,
+        "expectedTotal": 147
+      },
+      {
+        "parent": "path-16",
+        "query": "amusement",
+        "globalMatches": 932,
+        "expectedTotal": 147
+      },
+      {
+        "parent": "path-17",
+        "query": "cmptdriv",
+        "globalMatches": 45,
+        "expectedTotal": 11
+      },
+      {
+        "parent": "path-18",
+        "query": "cmptdriv",
+        "globalMatches": 45,
+        "expectedTotal": 11
+      },
+      {
+        "parent": "path-19",
+        "query": "big",
+        "globalMatches": 3915,
+        "expectedTotal": 137
+      }
+    ],
+    "selection": "Deterministic count-descending/key-ascending groups; repetitions cycle if fewer fixtures than samples"
+  },
+  "error": {
+    "type": "AssertionError",
+    "message": "Benchmark must not launch processes"
+  },
+  "sourceHashesAfter": {
+    "src\\sfx_model_kit\\desktop_service.py": "ad2f7169938c36f7e42c983dd917955df42f9dd891c443b7c10ca1a5812ff4a1",
+    "src\\sfx_model_kit\\desktop_store.py": "581332c56628921dd8bae7729e914b283eb578f3e55d932cbc6ae13e92e2fbeb",
+    "src\\sfx_model_kit\\desktop_schema.sql": "635f640c7dbc1c01b9d4e5068bed637f8f241ce8d1a38877b64b6b6a58b18c55",
+    "src\\sfx_model_kit\\runtime.py": "86eb6142c4efcf0aad813db6a970c4e04ccb06fd1e4af39231a24d8d42fa2432",
+    "src\\sfx_model_kit\\vector_search.py": "0cab370885937b3a1ad362ec9b1d5fe9c77daa1d146416ceb5f228eeee04dc53",
+    "src\\sfx_model_kit\\search_sessions.py": "3e2b3ca4fe59ad0e55480277934f833c392626056a9e93c127a0a8e621f7c02e",
+    "src\\sfx_model_kit\\organization.py": "9193335cb1dc6340a3bf8a8f19942cbbe023951c7c47964a9b674374fb755331",
+    "src\\sfx_model_kit\\path_navigation.py": "15f8bd4f2831fffdf3be39824e6eceaa07bcff65a6d6565596c3467cc8998235",
+    "src\\sfx_model_kit\\desktop_indexer.py": "3fa8eb4a5abcb74db2b49fa38b11bff9b94f7caa329cb76ab97c7751d3712169",
+    "src\\sfx_model_kit\\studio.py": "91a2295b68dac02d1fe5a1a9eff3c1f3518ca1e2c3eaa391aab03f677942fe28",
+    "src\\sfx_model_kit\\personal_backup.py": "efb0cad33fad5677e148b5af8e45b4ef012949b6b30c400cfb1d6ffddcef2c6a",
+    "scripts\\benchmark_search.py": "50b0546641a30c46ccb004a21398631393a8cf14add46eda73d33a242734b0a7",
+    "scripts\\benchmark_search_scopes.py": "c410e05c780e9cc163badf58bc78d1e47679afb920d21603398d5079b819b462"
+  },
+  "catalogInputSha256After": "02c42f4b0e27c94dea0554f44a98dab2865a31599aed04991df34026f1bb73e0",
+  "vectorStatsAfter": {
+    "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\data\\libraries\\ss-eb4a918ffa12428f095f\\generations\\707aa3a5-f759-464e-92b8-3d47bb57dfa1\\vectors.bin": {
+      "size": 322596864,
+      "mtimeNs": 1788762269027731900,
+      "device": 3173042047,
+      "inode": 281474977471680
+    }
+  },
+  "vectorStatsBefore": {
+    "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\data\\libraries\\ss-eb4a918ffa12428f095f\\generations\\707aa3a5-f759-464e-92b8-3d47bb57dfa1\\vectors.bin": {
+      "size": 322596864,
+      "mtimeNs": 1788762269027731900,
+      "device": 3173042047,
+      "inode": 281474977471680
+    }
+  },
+  "sourcesUnchanged": true,
+  "catalogInputsUnchanged": true,
+  "vectorStatsUnchanged": true,
+  "summary": [],
+  "warmCoverageComplete": false,
+  "finishedAt": "2026-09-08T05:09:44.346687+00:00"
+}

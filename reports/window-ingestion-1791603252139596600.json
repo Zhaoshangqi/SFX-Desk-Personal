@@ -1,0 +1,542 @@
+{
+  "scope": "Fresh isolated database; actual source directory discovery, metadata, decode, unchanged CLAP, UCS, vector/keyword persistence; excludes process/UI startup and frontend refresh, model hash verification reported separately; OS cache not flushed; overlapping stage durations must not be summed",
+  "source": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效",
+  "files": 2662,
+  "source_bytes": 1233898963,
+  "runs": [
+    {
+      "workers": 4,
+      "intra_threads": 2,
+      "group_workers": 16,
+      "pipeline": "group4",
+      "schedule": "stream",
+      "resampling": "auto",
+      "window_pool": "isolated",
+      "metadata_batch_size": 32,
+      "order": "id",
+      "mixer": "fast",
+      "depth": 4,
+      "seconds": 68.84973549999995,
+      "files_per_second": 38.66391033557423,
+      "timings": {
+        "_active": 4.858716899951105,
+        "_check": 4.866256099936436,
+        "_prepare_scan_batch": 6.517098999989685,
+        "_scan_batch": 4.067879900016123,
+        "_pending": 8.466201400005957,
+        "prefetch_wait_and_take": 3.829546500273864,
+        "resample_cpu": 5.820300199367921,
+        "window_executor_create": 0.004101300131878816,
+        "window_executor_submit": 0.9303773998399265,
+        "window_executor_shutdown": 0.06834570017235819,
+        "parallel_windows_inference": 30.141558799892664,
+        "windows_resample_and_inference": 9.081220299936831,
+        "decode_and_embedding": 12.185155599974678,
+        "ucs_classification": 0.5730128998548025,
+        "_flush_vectors": 5.467317799950251,
+        "_index": 55.417152300069574,
+        "_stream": 68.83286970001063,
+        "_prepare_list_index": 8.000002708286047e-06
+      },
+      "progress": {
+        "version": 1,
+        "jobId": "job",
+        "runId": "2f1346fe-41a3-4ea1-a762-d02ceca74528",
+        "stage": "completed",
+        "discovered": 2662,
+        "discoveryComplete": true,
+        "indexPlanReady": true,
+        "currentPath": "",
+        "catalogRevision": 336,
+        "metadata": {
+          "total": 2662,
+          "processed": 2662,
+          "extracted": 4,
+          "empty": 2649,
+          "unsupported": 0,
+          "failed": 9,
+          "reused": 0,
+          "description": 4,
+          "keywords": 0
+        },
+        "vectors": {
+          "total": 2662,
+          "processed": 2662,
+          "written": 2662,
+          "reused": 0,
+          "failed": 0
+        },
+        "ucs": {
+          "total": 2662,
+          "processed": 2662,
+          "written": 2662,
+          "reused": 0,
+          "failed": 0
+        },
+        "recentErrors": [
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 1.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 3.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 5.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 7.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 9.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch double clutch.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch1x.wav",
+            "message": "Truncated or invalid metadata/container size"
+          }
+        ],
+        "updatedAt": "2026-10-10T03:35:49.901182+00:00",
+        "maintenance": {
+          "state": "not_needed"
+        },
+        "discoveryPartial": false
+      },
+      "exact_parity": true,
+      "metadata_workers": 16,
+      "pending_plan": "auto",
+      "seed_database": "F:\\SFX-Desk-Personal\\data\\app.sqlite3",
+      "group_stat_workers": 1,
+      "state_reader": 0,
+      "embedding_schedule": "serial",
+      "io_mode": "normal",
+      "window_schedule": "batch",
+      "audio_graph": "native",
+      "fast_audio_mode": "verified",
+      "graph_schedule": "native",
+      "cuda_stream": "native",
+      "commit_batch_size": 16,
+      "derived_audio_graph": null
+    },
+    {
+      "workers": 4,
+      "intra_threads": 2,
+      "group_workers": 16,
+      "pipeline": "group4",
+      "schedule": "stream",
+      "resampling": "auto",
+      "window_pool": "isolated",
+      "metadata_batch_size": 32,
+      "order": "id",
+      "mixer": "fast",
+      "depth": 4,
+      "seconds": 59.23056350000843,
+      "files_per_second": 44.94301324686234,
+      "timings": {
+        "_active": 4.661891599869705,
+        "_check": 4.668896799805225,
+        "_prepare_scan_batch": 6.888454200045089,
+        "_scan_batch": 4.08044590006466,
+        "_pending": 0.13905120000708848,
+        "prefetch_wait_and_take": 4.011852399809868,
+        "resample_cpu": 5.201674300464219,
+        "window_executor_create": 0.00398400000995025,
+        "window_executor_submit": 0.8825010997243226,
+        "window_executor_shutdown": 0.06842030011466704,
+        "parallel_windows_inference": 29.443440300106886,
+        "windows_resample_and_inference": 8.49639779998688,
+        "decode_and_embedding": 11.776414700041641,
+        "ucs_classification": 0.5437652000546223,
+        "_flush_vectors": 5.452339899915387,
+        "_index": 54.183320000054664,
+        "_stream": 59.21232239999517,
+        "_prepare_list_index": 8.099988917820156e-06
+      },
+      "progress": {
+        "version": 1,
+        "jobId": "job",
+        "runId": "b7dd2afe-d1f9-466c-8e9a-15f4e4239f56",
+        "stage": "completed",
+        "discovered": 2662,
+        "discoveryComplete": true,
+        "indexPlanReady": true,
+        "currentPath": "",
+        "catalogRevision": 336,
+        "metadata": {
+          "total": 2662,
+          "processed": 2662,
+          "extracted": 4,
+          "empty": 2649,
+          "unsupported": 0,
+          "failed": 9,
+          "reused": 0,
+          "description": 4,
+          "keywords": 0
+        },
+        "vectors": {
+          "total": 2662,
+          "processed": 2662,
+          "written": 2662,
+          "reused": 0,
+          "failed": 0
+        },
+        "ucs": {
+          "total": 2662,
+          "processed": 2662,
+          "written": 2662,
+          "reused": 0,
+          "failed": 0
+        },
+        "recentErrors": [
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 1.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 3.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 5.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 7.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 9.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch double clutch.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch1x.wav",
+            "message": "Truncated or invalid metadata/container size"
+          }
+        ],
+        "updatedAt": "2026-10-10T03:36:58.215555+00:00",
+        "maintenance": {
+          "state": "not_needed"
+        },
+        "discoveryPartial": false
+      },
+      "exact_parity": true,
+      "metadata_workers": 16,
+      "pending_plan": "path",
+      "seed_database": "F:\\SFX-Desk-Personal\\data\\app.sqlite3",
+      "group_stat_workers": 1,
+      "state_reader": 0,
+      "embedding_schedule": "serial",
+      "io_mode": "normal",
+      "window_schedule": "batch",
+      "audio_graph": "native",
+      "fast_audio_mode": "verified",
+      "graph_schedule": "native",
+      "cuda_stream": "native",
+      "commit_batch_size": 16,
+      "derived_audio_graph": null
+    },
+    {
+      "workers": 4,
+      "intra_threads": 2,
+      "group_workers": 16,
+      "pipeline": "group4",
+      "schedule": "stream",
+      "resampling": "auto",
+      "window_pool": "isolated",
+      "metadata_batch_size": 32,
+      "order": "id",
+      "mixer": "fast",
+      "depth": 4,
+      "seconds": 59.846348999999464,
+      "files_per_second": 44.480574746506655,
+      "timings": {
+        "_active": 4.717679099790985,
+        "_check": 4.724891200079583,
+        "_prepare_scan_batch": 6.975949099956779,
+        "_scan_batch": 4.0068331999500515,
+        "_pending": 0.1450064000528073,
+        "prefetch_wait_and_take": 3.8750622004299657,
+        "resample_cpu": 5.315423499967437,
+        "window_executor_create": 0.004207499980111606,
+        "window_executor_submit": 0.8595421000645729,
+        "window_executor_shutdown": 0.0708101000636816,
+        "parallel_windows_inference": 29.83858290007629,
+        "windows_resample_and_inference": 8.55838529994071,
+        "decode_and_embedding": 11.740561500031617,
+        "ucs_classification": 0.5532990998617606,
+        "_flush_vectors": 5.45509309998306,
+        "_index": 54.793131300015375,
+        "_stream": 59.827751799995895,
+        "_prepare_list_index": 8.400005754083395e-06
+      },
+      "progress": {
+        "version": 1,
+        "jobId": "job",
+        "runId": "e66403aa-f057-44f0-a091-007c4ff349dd",
+        "stage": "completed",
+        "discovered": 2662,
+        "discoveryComplete": true,
+        "indexPlanReady": true,
+        "currentPath": "",
+        "catalogRevision": 336,
+        "metadata": {
+          "total": 2662,
+          "processed": 2662,
+          "extracted": 4,
+          "empty": 2649,
+          "unsupported": 0,
+          "failed": 9,
+          "reused": 0,
+          "description": 4,
+          "keywords": 0
+        },
+        "vectors": {
+          "total": 2662,
+          "processed": 2662,
+          "written": 2662,
+          "reused": 0,
+          "failed": 0
+        },
+        "ucs": {
+          "total": 2662,
+          "processed": 2662,
+          "written": 2662,
+          "reused": 0,
+          "failed": 0
+        },
+        "recentErrors": [
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 1.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 3.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 5.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 7.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 9.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch double clutch.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch1x.wav",
+            "message": "Truncated or invalid metadata/container size"
+          }
+        ],
+        "updatedAt": "2026-10-10T03:38:06.768662+00:00",
+        "maintenance": {
+          "state": "not_needed"
+        },
+        "discoveryPartial": false
+      },
+      "exact_parity": true,
+      "metadata_workers": 16,
+      "pending_plan": "path",
+      "seed_database": "F:\\SFX-Desk-Personal\\data\\app.sqlite3",
+      "group_stat_workers": 1,
+      "state_reader": 0,
+      "embedding_schedule": "serial",
+      "io_mode": "normal",
+      "window_schedule": "batch",
+      "audio_graph": "native",
+      "fast_audio_mode": "verified",
+      "graph_schedule": "native",
+      "cuda_stream": "native",
+      "commit_batch_size": 16,
+      "derived_audio_graph": null
+    },
+    {
+      "workers": 4,
+      "intra_threads": 2,
+      "group_workers": 16,
+      "pipeline": "group4",
+      "schedule": "stream",
+      "resampling": "auto",
+      "window_pool": "isolated",
+      "metadata_batch_size": 32,
+      "order": "id",
+      "mixer": "fast",
+      "depth": 4,
+      "seconds": 69.0915410000016,
+      "files_per_second": 38.52859498386262,
+      "timings": {
+        "_active": 4.867274999851361,
+        "_check": 4.874521200079471,
+        "_prepare_scan_batch": 5.480569199979072,
+        "_scan_batch": 4.204345100020873,
+        "_pending": 8.539945799973793,
+        "prefetch_wait_and_take": 4.147603199788136,
+        "resample_cpu": 5.35765629960224,
+        "window_executor_create": 0.004207400095765479,
+        "window_executor_submit": 0.9107174001837848,
+        "window_executor_shutdown": 0.06982930010417476,
+        "parallel_windows_inference": 29.910565700090956,
+        "windows_resample_and_inference": 8.630342599964933,
+        "decode_and_embedding": 12.099848100056988,
+        "ucs_classification": 0.5891050000791438,
+        "_flush_vectors": 5.579443400114542,
+        "_index": 55.45503420001478,
+        "_stream": 69.07281100000546,
+        "_prepare_list_index": 8.600007276982069e-06
+      },
+      "progress": {
+        "version": 1,
+        "jobId": "job",
+        "runId": "6cd43f07-b017-4ef9-9be5-c2114e92b44b",
+        "stage": "completed",
+        "discovered": 2662,
+        "discoveryComplete": true,
+        "indexPlanReady": true,
+        "currentPath": "",
+        "catalogRevision": 336,
+        "metadata": {
+          "total": 2662,
+          "processed": 2662,
+          "extracted": 4,
+          "empty": 2649,
+          "unsupported": 0,
+          "failed": 9,
+          "reused": 0,
+          "description": 4,
+          "keywords": 0
+        },
+        "vectors": {
+          "total": 2662,
+          "processed": 2662,
+          "written": 2662,
+          "reused": 0,
+          "failed": 0
+        },
+        "ucs": {
+          "total": 2662,
+          "processed": 2662,
+          "written": 2662,
+          "reused": 0,
+          "failed": 0
+        },
+        "recentErrors": [
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 1.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 3.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 5.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 7.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\Paper Cutting 9.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch double clutch.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch.wav",
+            "message": "Truncated or invalid metadata/container size"
+          },
+          {
+            "stage": "metadata",
+            "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\12、Epic Stock Media Household Source 厨房家用电器音效\\Office\\Paper\\paper debris crunch1x.wav",
+            "message": "Truncated or invalid metadata/container size"
+          }
+        ],
+        "updatedAt": "2026-10-10T03:39:24.785847+00:00",
+        "maintenance": {
+          "state": "not_needed"
+        },
+        "discoveryPartial": false
+      },
+      "exact_parity": true,
+      "metadata_workers": 16,
+      "pending_plan": "auto",
+      "seed_database": "F:\\SFX-Desk-Personal\\data\\app.sqlite3",
+      "group_stat_workers": 1,
+      "state_reader": 0,
+      "embedding_schedule": "serial",
+      "io_mode": "normal",
+      "window_schedule": "batch",
+      "audio_graph": "native",
+      "fast_audio_mode": "verified",
+      "graph_schedule": "native",
+      "cuda_stream": "native",
+      "commit_batch_size": 16,
+      "derived_audio_graph": null
+    }
+  ],
+  "model_verification_seconds": 0.6173352000041632,
+  "source_signatures_unchanged": true
+}

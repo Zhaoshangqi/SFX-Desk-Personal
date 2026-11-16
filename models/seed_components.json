@@ -1,0 +1,30 @@
+{
+  "components": {
+    "clap_beats": {
+      "version": "2026.06.12",
+      "embedding_space_id": "clap-lora-v3",
+      "files": [
+        "onnx/quantized/clap_audio_encoder_f32.onnx",
+        "onnx/quantized/clap_text_encoder_f16.onnx",
+        "onnx/quantized/ucs_classifier_f32.onnx",
+        "onnx/quantized/ucs_classifier_labels.json",
+        "tokenizer/roberta-base/tokenizer_config.json",
+        "tokenizer/roberta-base/config.json",
+        "tokenizer/roberta-base/tokenizer.json",
+        "tokenizer/roberta-base/merges.txt",
+        "tokenizer/roberta-base/vocab.json",
+        "listening_mirror/pool_vectors.npy",
+        "listening_mirror/pool_meta.json",
+        "listening_mirror/ucs_dictionary.json"
+      ]
+    },
+    "zh_marian": {
+      "version": "2026.06.09",
+      "files": [
+        "zh-marian/model.safetensors",
+        "zh-marian/tokenizer-source.json",
+        "zh-marian/tokenizer-target.json"
+      ]
+    }
+  }
+}

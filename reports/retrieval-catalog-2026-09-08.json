@@ -1,0 +1,1055 @@
+{
+  "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\retrieval-catalog-3a646d1dee2e42738835117a9f14b747",
+  "checks": [
+    {
+      "params": {
+        "query": "a heavy metal door slams shut",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 2333.6152999982005,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.3964796986967325,
+          "candidateCount": 157518,
+          "acceptedCount": 4353,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 569.8336000059498
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 4267,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 298.68310000165366
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "wind blowing through trees",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 861.86699999962,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.2837048852041364,
+          "candidateCount": 157518,
+          "acceptedCount": 3240,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 347.469699998328
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 1411,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 306.8883999949321
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "water splashing into a pool",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 872.9348999986541,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.2968550226630643,
+          "candidateCount": 157518,
+          "acceptedCount": 1012,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 355.25480000069365
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 155,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 290.02590000163764
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "glass shattering on a hard floor",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 852.7676000012434,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.2455505916059017,
+          "candidateCount": 157518,
+          "acceptedCount": 1914,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 355.031200000667
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 330,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 303.56510000274284
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a wooden plank snapping in half",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 1077.8375000008964,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.3705123157143593,
+          "candidateCount": 157518,
+          "acceptedCount": 902,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 359.13889999937965
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 513,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 294.64680000091903
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "slow footsteps on gravel",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 873.3959999954095,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.48646879058778286,
+          "candidateCount": 157518,
+          "acceptedCount": 1195,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 352.8837999983807
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 5006,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 310.6662000063807
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a truck engine idling nearby",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 863.6990000013611,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.3065430077653378,
+          "candidateCount": 157518,
+          "acceptedCount": 2496,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 366.1271999953897
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 583,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 303.13179999939166
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "rain falling onto a metal roof",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 1088.7351999990642,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.33169202802591025,
+          "candidateCount": 157518,
+          "acceptedCount": 1249,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 347.6964000001317
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 423,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 298.408600006951
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a small fire crackling softly",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 851.423000000068,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.3815629937088117,
+          "candidateCount": 157518,
+          "acceptedCount": 646,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 348.93649999867193
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 461,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 307.6366000022972
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a distant muffled explosion",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 876.5750000020489,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.28771529265493156,
+          "candidateCount": 157518,
+          "acceptedCount": 3740,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 356.72820000036154
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 824,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 298.7658999991254
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a sword scraping against metal",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 922.570499998983,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.33540575607307255,
+          "candidateCount": 157518,
+          "acceptedCount": 1446,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 374.5703999957186
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 530,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 307.3149999981979
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a jacket rustling with movement",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 860.3860000002896,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.37517888467162847,
+          "candidateCount": 157518,
+          "acceptedCount": 829,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 365.23789999773726
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 532,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 307.14260000240756
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "birds chirping in a quiet forest",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 872.4352999997791,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.24515541303977367,
+          "candidateCount": 157518,
+          "acceptedCount": 1261,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 370.0643999982276
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 22,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 282.7735999962897
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a dog barking from a distance",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 1132.0915999967838,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.3342977313540876,
+          "candidateCount": 157518,
+          "acceptedCount": 675,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 369.45149999519344
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 473,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 319.67900000017835
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a mechanical switch clicking twice",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 893.5784999994212,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.44833696231395004,
+          "candidateCount": 157518,
+          "acceptedCount": 1140,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 370.49190000107046
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 2435,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 311.41000000206986
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a short electrical spark buzzing",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 864.6649000002071,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.38440176225127654,
+          "candidateCount": 157518,
+          "acceptedCount": 1649,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 356.22399999556364
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 1353,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 324.7367000003578
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a heavy stone sliding across concrete",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 869.2537000024458,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.44154756377749144,
+          "candidateCount": 157518,
+          "acceptedCount": 389,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 348.1257000021287
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 949,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 290.3576999960933
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a fast airy whoosh passing by",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 868.5467999966932,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.3144451779993251,
+          "candidateCount": 157518,
+          "acceptedCount": 2515,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 369.03990000428166
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 934,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 312.48649999906775
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a small bell ringing then fading",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 872.5828999959049,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.35354034518525,
+          "candidateCount": 157518,
+          "acceptedCount": 1578,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 364.93329999939306
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 810,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 670.1745000027586
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "a deep punchy impact with a short tail",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 885.9297999952105,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.27802088161110877,
+          "candidateCount": 157518,
+          "acceptedCount": 5560,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 360.8323000007658
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 1193,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 307.4456000031205
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "sound",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 852.5511999978335,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.34607671834304926,
+          "candidateCount": 157518,
+          "acceptedCount": 31,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 330.57540000299923
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 2,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 272.5007999979425
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "quiet silence",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 852.41490000044,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.21839630871284754,
+          "candidateCount": 157518,
+          "acceptedCount": 2242,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 1036.8747000029543
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 107,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 307.7913000015542
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "quarterly tax invoice spreadsheet",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 860.9677999993437,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.5166441774010658,
+          "candidateCount": 157518,
+          "acceptedCount": 3,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 330.78540000133216
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 230,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 348.74990000389516
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "purple geometry algorithm",
+        "mode": "semantic"
+      },
+      "legacyOrderedFingerprintMatched": true,
+      "allWallMs": 856.4153000043007,
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.385907828001678,
+          "candidateCount": 157518,
+          "acceptedCount": 2524,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 382.86520000110613
+        },
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 2127,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 361.8217999974149
+        }
+      ]
+    },
+    {
+      "params": {
+        "mode": "audio",
+        "reference_id": 8442
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.4512067493654788,
+          "candidateCount": 157517,
+          "acceptedCount": 6718,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 879.9295999997412
+        }
+      ]
+    },
+    {
+      "params": {
+        "mode": "audio",
+        "reference_id": 26830
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.40006859258040783,
+          "candidateCount": 157517,
+          "acceptedCount": 4773,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 501.6422999979113
+        }
+      ]
+    },
+    {
+      "params": {
+        "mode": "audio",
+        "reference_id": 155256
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.4147938526719809,
+          "candidateCount": 157517,
+          "acceptedCount": 1904,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 497.7789999975357
+        }
+      ]
+    },
+    {
+      "params": {
+        "mode": "audio",
+        "reference_id": 78165
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.48615268462635575,
+          "candidateCount": 157517,
+          "acceptedCount": 2134,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 459.9226999998791
+        }
+      ]
+    },
+    {
+      "params": {
+        "mode": "audio",
+        "reference_id": 156603
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "auto"
+          },
+          "threshold": 0.4792464739866555,
+          "candidateCount": 157517,
+          "acceptedCount": 2765,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 442.9890000028536
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "metal door",
+        "mode": "hybrid"
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 6955,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 1021.0488000011537
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "wind",
+        "mode": "hybrid"
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157520,
+          "acceptedCount": 6470,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 511.4642000044114
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "water",
+        "mode": "hybrid"
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 9358,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 562.2316000008141
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "玻璃",
+        "mode": "hybrid"
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 4099,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 432.93160000030184
+        }
+      ]
+    },
+    {
+      "params": {
+        "query": "雨水",
+        "mode": "hybrid"
+      },
+      "policies": [
+        {
+          "policy": {
+            "version": 1,
+            "mode": "manual",
+            "threshold": 0.4
+          },
+          "threshold": 0.4,
+          "candidateCount": 157518,
+          "acceptedCount": 1431,
+          "orderedSubsetExact": true,
+          "diagnosticsStableAcrossPages": true,
+          "wallMs": 509.42509999731556
+        }
+      ]
+    }
+  ],
+  "vectorsUnchanged": true,
+  "desktopControlled": false,
+  "sourceAudioRead": false,
+  "humanRelevanceLabels": false,
+  "timingInterpretation": "Different membership modes are not an equivalent-work performance comparison; initial all query includes cold startup."
+}

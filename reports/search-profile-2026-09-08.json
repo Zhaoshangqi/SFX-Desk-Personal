@@ -1,0 +1,4174 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-08",
+  "status": "complete",
+  "scope": "Only DesktopService.search changed by this slice; no git, schema, backupv1, cache, preview, dispatch, runtime or worker protocol changes.",
+  "diagnosis": {
+    "initialExploratorySample": {
+      "keywordTotal": 3065,
+      "wallMs": 41197,
+      "eagerCatalogJoinMs": 40065,
+      "note": "First observed run, uncontrolled OS cache; not used as the paired baseline."
+    },
+    "dominantAvoidableWork": "Full-catalog audio_details join loaded filename/duration for every search before matches were known. Query plan: SCAN a + SEARCH d USING INTEGER PRIMARY KEY LEFT-JOIN.",
+    "optimization": "Read fresh candidate IDs; join details only for detail-dependent filters; load only the chosen sort field for all matched IDs in batches of 500, inside the existing read transaction. No cached metadata, filters, or generations."
+  },
+  "searchMethodSha256": {
+    "before": "818911bc8d2a953469e5179e7533ea7df89f9943093ccbe8c0ffff4c26aded9f",
+    "after": "76ef91265214f6caadda8f4c7afd9b729688df0fcc4bdeaa6683644b75721835"
+  },
+  "tdd": {
+    "red": "7 failed, 11 passed in 145.94s; six eager-detail-join assertions and one matched-duration-hydration assertion failed as expected."
+  },
+  "validation": {
+    "targetedTests": "36 passed in 268.43s",
+    "command": ".venv\\Scripts\\python.exe -B -m pytest -q -p no:cacheprovider tests/test_search_performance.py tests/test_search_sessions.py tests/test_desktop_service.py tests/test_personal_backup.py::test_backup_roundtrip_remaps_ids_roots_and_preserves_offline_references tests/test_personal_backup.py::test_merge_keeps_conflicts_and_replace_is_reversible --basetemp=.cache/search-catalog-22a39e643fe8490982f002834d24776d/data/performance-tests-green",
+    "fullSnapshotComparisons": 11,
+    "allMembershipAndOrderedScoreHashesEqual": true,
+    "coverage": [
+      "Global name and duration sorting across more than two 500-ID hydration batches, null/tied durations, random stable token pages",
+      "Keyword/semantic/hybrid/audio modes, exact full-result totals, fail-closed expired scope, full parent intersection",
+      "Fresh favorite/tag/duration/channel/UCS/availability state on new queries; changed vector membership and active generation; old tokens retain membership",
+      "Backup round-trip and reversible merge/replace; no backupv1 or schema changes"
+    ],
+    "review": "Manually reviewed SQL dependencies against _filters and sort keys against the prior implementation. Model/semantic ranking, sessions and page hydration methods are unchanged. Parent preview/prepare_clip/dispatch changes were observed and left untouched."
+  },
+  "interpretation": {
+    "conclusion": "The avoidable whole-catalog detail join is removed. Keyword warm new queries improved from 1023/1344 ms to 393/608 ms. Semantic samples are mixed; this is not evidence of universal end-to-end semantic improvement.",
+    "coldSamples": "New-process keyword: 867 -> 723 ms. New-process semantic: 4929 -> 4306 ms. OS cache was not flushed; these are not disk-cold or packaged startup claims.",
+    "dominantStage": "For keyword wind/water, eager catalog join 472/456 ms became fresh IDs 132/141 ms plus matched-name hydration 10/19 ms. Semantic water catalog preparation fell 475 -> 135 ms although overall time rose 1696 -> 1885 ms.",
+    "remainingWork": "History SQLite commits (for example semantic water 139 -> 530 ms), CLAP model verification/loading/inference, vector row mapping/scoring, and scheduling/cache variability still affect wall time. They were measured but deliberately not changed in this bounded slice.",
+    "limits": "One sequential sample per case per revision under cProfile, before/after runs without the owned test process running; ambient machine load uncontrolled. No p95, guaranteed latency, model quality, native UI, packaging, or concurrent-worker claims.",
+    "benchmarkCommands": [
+      ".venv\\Scripts\\python.exe -B scripts/profile_search.py --label before",
+      ".venv\\Scripts\\python.exe -B scripts/profile_search.py --label after"
+    ],
+    "safety": "Only the authorized QA catalog and synthetic fixtures underneath its data directory were written. Existing E-drive personal matrix files were opened read-only and their size/mtime remained unchanged. No original D-drive SoundSeeker/index, live personal database, source audio, installation, packaging or native app launches."
+  },
+  "comparisons": [
+    {
+      "mode": "keyword",
+      "label": "process-cold",
+      "beforeMs": 867.175,
+      "afterMs": 723.019,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": 483.261,
+      "afterCandidateIdsMs": 115.623,
+      "afterSortHydrationMs": 5.458
+    },
+    {
+      "mode": "keyword",
+      "label": "warm-new-query-1",
+      "beforeMs": 1023.143,
+      "afterMs": 392.687,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": 472.248,
+      "afterCandidateIdsMs": 132.477,
+      "afterSortHydrationMs": 10.375
+    },
+    {
+      "mode": "keyword",
+      "label": "warm-new-query-2",
+      "beforeMs": 1343.626,
+      "afterMs": 607.97,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": 455.577,
+      "afterCandidateIdsMs": 140.879,
+      "afterSortHydrationMs": 18.75
+    },
+    {
+      "mode": "keyword",
+      "label": "warm-repeat-query",
+      "beforeMs": 661.886,
+      "afterMs": 421.299,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": 467.82,
+      "afterCandidateIdsMs": 154.118,
+      "afterSortHydrationMs": 4.805
+    },
+    {
+      "mode": "keyword",
+      "label": "token-page",
+      "beforeMs": 8.856,
+      "afterMs": 7.146,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": null,
+      "afterCandidateIdsMs": null,
+      "afterSortHydrationMs": null
+    },
+    {
+      "mode": "semantic",
+      "label": "process-cold",
+      "beforeMs": 4928.995,
+      "afterMs": 4306.21,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": 491.974,
+      "afterCandidateIdsMs": 119.516,
+      "afterSortHydrationMs": null
+    },
+    {
+      "mode": "semantic",
+      "label": "warm-new-query-1",
+      "beforeMs": 2076.116,
+      "afterMs": 1500.796,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": 477.888,
+      "afterCandidateIdsMs": 121.947,
+      "afterSortHydrationMs": null
+    },
+    {
+      "mode": "semantic",
+      "label": "warm-new-query-2",
+      "beforeMs": 1695.713,
+      "afterMs": 1885.383,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": 475.016,
+      "afterCandidateIdsMs": 134.986,
+      "afterSortHydrationMs": null
+    },
+    {
+      "mode": "semantic",
+      "label": "warm-repeat-query",
+      "beforeMs": 1629.348,
+      "afterMs": 2532.641,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": 432.708,
+      "afterCandidateIdsMs": 229.88,
+      "afterSortHydrationMs": null
+    },
+    {
+      "mode": "semantic",
+      "label": "token-page",
+      "beforeMs": 5.563,
+      "afterMs": 11.454,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": null,
+      "afterCandidateIdsMs": null,
+      "afterSortHydrationMs": null
+    },
+    {
+      "mode": "semantic",
+      "label": "parent-refinement",
+      "beforeMs": 614.721,
+      "afterMs": 424.27,
+      "membershipEqual": true,
+      "orderedRowsAndScoresEqual": true,
+      "beforeCatalogMs": 427.463,
+      "afterCandidateIdsMs": 238.966,
+      "afterSortHydrationMs": 27.78
+    }
+  ],
+  "before": {
+    "label": "before",
+    "qaData": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-catalog-22a39e643fe8490982f002834d24776d\\data",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "method": "Separate process per mode; cold means new service/runtime, not flushed OS disk cache. cProfile enabled for every sample; cumulative segments overlap. Models verified normally; source audio unopened, personal matrices read-only. Query plans collected after timing. Samples are not p95; no packaged/native or concurrent-worker measurement.",
+    "runs": [
+      {
+        "mode": "keyword",
+        "counts": {
+          "files": 157738,
+          "vectors": 157518
+        },
+        "setupMs": 12.759,
+        "vectorStatsUnchanged": true,
+        "samples": [
+          {
+            "label": "process-cold",
+            "params": {
+              "query": "metal door",
+              "mode": "keyword",
+              "sort": "name",
+              "limit": 200
+            },
+            "wallMs": 867.175,
+            "elapsedMs": 860,
+            "total": 3065,
+            "warning": null,
+            "membershipSha256": "a4c55b66319c4601c5eef250ae34fb78cf3f9ec2363b36ff604e1fbf33d1b5f6",
+            "orderedRowsSha256": "b2e3fa2486b2aa70c441dffec34f1c56a915a05c7f1097239cfc991f57cfd6c5",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 12.778,
+                "cumulativeMs": 859.941
+              },
+              {
+                "function": "desktop_service.py:177:<dictcomp>",
+                "calls": 1,
+                "selfMs": 483.261,
+                "cumulativeMs": 483.261
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 15,
+                "selfMs": 0.018,
+                "cumulativeMs": 335.178
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.035,
+                "cumulativeMs": 335.13
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.021,
+                "cumulativeMs": 334.571
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 333.861,
+                "cumulativeMs": 333.861
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.014,
+                "cumulativeMs": 260.048
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.026,
+                "cumulativeMs": 75.707
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 212,
+                "selfMs": 15.027,
+                "cumulativeMs": 15.027
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 206,
+                "selfMs": 0.13,
+                "cumulativeMs": 14.75
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 1.013,
+                "cumulativeMs": 4.836
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 2.99,
+                "cumulativeMs": 3.708
+              },
+              {
+                "function": "desktop_service.py:239:_record",
+                "calls": 200,
+                "selfMs": 0.652,
+                "cumulativeMs": 3.443
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 0.883,
+                "cumulativeMs": 2.176
+              },
+              {
+                "function": "desktop_service.py:214:<listcomp>",
+                "calls": 1,
+                "selfMs": 1.975,
+                "cumulativeMs": 1.975
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 1.417,
+                "cumulativeMs": 1.745
+              },
+              {
+                "function": "desktop_service.py:224:<lambda>",
+                "calls": 3065,
+                "selfMs": 1.018,
+                "cumulativeMs": 1.294
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 0.861,
+                "cumulativeMs": 0.861
+              },
+              {
+                "function": "~:0:<method 'close' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 0.648,
+                "cumulativeMs": 0.648
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 12290,
+                "selfMs": 0.635,
+                "cumulativeMs": 0.635
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 7,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.62
+              },
+              {
+                "function": "~:0:<built-in method _sqlite3.connect>",
+                "calls": 4,
+                "selfMs": 0.47,
+                "cumulativeMs": 0.539
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id,a.file_name,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.available=1",
+                "plan": [
+                  "SCAN a",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-new-query-1",
+            "params": {
+              "query": "wind",
+              "mode": "keyword",
+              "sort": "name",
+              "limit": 200
+            },
+            "wallMs": 1023.143,
+            "elapsedMs": 1017,
+            "total": 6220,
+            "warning": null,
+            "membershipSha256": "45ae9ee1fe946467740a144b9a54c92fb24f9b6818b326395f6aa41114b2d0eb",
+            "orderedRowsSha256": "869ef0e4f884908e91b9687a5f61e21b4dddcdeb4690de075bf0dd76461ffc04",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 184.37,
+                "cumulativeMs": 1017.397
+              },
+              {
+                "function": "desktop_service.py:177:<dictcomp>",
+                "calls": 1,
+                "selfMs": 472.248,
+                "cumulativeMs": 472.248
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 212,
+                "selfMs": 206.954,
+                "cumulativeMs": 206.954
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 206,
+                "selfMs": 0.126,
+                "cumulativeMs": 206.688
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.016,
+                "cumulativeMs": 131.195
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.035,
+                "cumulativeMs": 131.15
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.02,
+                "cumulativeMs": 130.56
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 129.835,
+                "cumulativeMs": 129.835
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.014,
+                "cumulativeMs": 97.688
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.017,
+                "cumulativeMs": 33.979
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 4.301,
+                "cumulativeMs": 7.755
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 4.276,
+                "cumulativeMs": 5.332
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 0.944,
+                "cumulativeMs": 4.771
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 1.894,
+                "cumulativeMs": 4.51
+              },
+              {
+                "function": "desktop_service.py:239:_record",
+                "calls": 200,
+                "selfMs": 0.613,
+                "cumulativeMs": 3.395
+              },
+              {
+                "function": "desktop_service.py:194:<lambda>",
+                "calls": 6220,
+                "selfMs": 2.771,
+                "cumulativeMs": 2.771
+              },
+              {
+                "function": "desktop_service.py:224:<lambda>",
+                "calls": 6220,
+                "selfMs": 2.099,
+                "cumulativeMs": 2.615
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 24905,
+                "selfMs": 1.789,
+                "cumulativeMs": 1.789
+              },
+              {
+                "function": "desktop_service.py:214:<listcomp>",
+                "calls": 1,
+                "selfMs": 0.897,
+                "cumulativeMs": 0.897
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 0.818,
+                "cumulativeMs": 0.818
+              },
+              {
+                "function": "desktop_service.py:222:<lambda>",
+                "calls": 6220,
+                "selfMs": 0.683,
+                "cumulativeMs": 0.683
+              },
+              {
+                "function": "~:0:<method 'close' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 0.666,
+                "cumulativeMs": 0.666
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id,a.file_name,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.available=1",
+                "plan": [
+                  "SCAN a",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-new-query-2",
+            "params": {
+              "query": "water",
+              "mode": "keyword",
+              "sort": "name",
+              "limit": 200
+            },
+            "wallMs": 1343.626,
+            "elapsedMs": 1337,
+            "total": 9080,
+            "warning": null,
+            "membershipSha256": "7ba9fb03a1cd7c9dcce12913cf28e9e817ff20a2b74d8faa301f2a07aa41d97e",
+            "orderedRowsSha256": "d9f59d43d78ef8a36c148bce1fbd2d778b37e0b8c9a764cb49daeb113d5e47cf",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 288.386,
+                "cumulativeMs": 1337.413
+              },
+              {
+                "function": "desktop_service.py:177:<dictcomp>",
+                "calls": 1,
+                "selfMs": 455.577,
+                "cumulativeMs": 455.577
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.015,
+                "cumulativeMs": 398.658
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.034,
+                "cumulativeMs": 398.612
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.021,
+                "cumulativeMs": 397.993
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 397.375,
+                "cumulativeMs": 397.375
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.014,
+                "cumulativeMs": 320.499
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 212,
+                "selfMs": 169.496,
+                "cumulativeMs": 169.496
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 206,
+                "selfMs": 0.143,
+                "cumulativeMs": 169.241
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.019,
+                "cumulativeMs": 78.64
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 6.793,
+                "cumulativeMs": 8.528
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 2.358,
+                "cumulativeMs": 5.881
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 0.96,
+                "cumulativeMs": 4.824
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 3.853,
+                "cumulativeMs": 4.731
+              },
+              {
+                "function": "desktop_service.py:224:<lambda>",
+                "calls": 9080,
+                "selfMs": 2.803,
+                "cumulativeMs": 3.523
+              },
+              {
+                "function": "desktop_service.py:239:_record",
+                "calls": 200,
+                "selfMs": 0.616,
+                "cumulativeMs": 3.484
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 36345,
+                "selfMs": 2.034,
+                "cumulativeMs": 2.034
+              },
+              {
+                "function": "desktop_service.py:214:<listcomp>",
+                "calls": 1,
+                "selfMs": 1.185,
+                "cumulativeMs": 1.185
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 9082,
+                "selfMs": 1.006,
+                "cumulativeMs": 1.006
+              },
+              {
+                "function": "desktop_service.py:194:<lambda>",
+                "calls": 9080,
+                "selfMs": 0.871,
+                "cumulativeMs": 0.871
+              },
+              {
+                "function": "desktop_service.py:222:<lambda>",
+                "calls": 9080,
+                "selfMs": 0.864,
+                "cumulativeMs": 0.864
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 0.837,
+                "cumulativeMs": 0.837
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id,a.file_name,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.available=1",
+                "plan": [
+                  "SCAN a",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-repeat-query",
+            "params": {
+              "query": "metal door",
+              "mode": "keyword",
+              "sort": "name",
+              "limit": 200
+            },
+            "wallMs": 661.886,
+            "elapsedMs": 655,
+            "total": 3065,
+            "warning": null,
+            "membershipSha256": "a4c55b66319c4601c5eef250ae34fb78cf3f9ec2363b36ff604e1fbf33d1b5f6",
+            "orderedRowsSha256": "b2e3fa2486b2aa70c441dffec34f1c56a915a05c7f1097239cfc991f57cfd6c5",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 11.239,
+                "cumulativeMs": 654.515
+              },
+              {
+                "function": "desktop_service.py:177:<dictcomp>",
+                "calls": 1,
+                "selfMs": 467.82,
+                "cumulativeMs": 467.82
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.018,
+                "cumulativeMs": 147.205
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.038,
+                "cumulativeMs": 147.154
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.02,
+                "cumulativeMs": 146.363
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 145.694,
+                "cumulativeMs": 145.694
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.016,
+                "cumulativeMs": 113.597
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.02,
+                "cumulativeMs": 34.112
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 212,
+                "selfMs": 14.785,
+                "cumulativeMs": 14.785
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 206,
+                "selfMs": 0.148,
+                "cumulativeMs": 14.527
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 1.214,
+                "cumulativeMs": 6.053
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 3.071,
+                "cumulativeMs": 5.524
+              },
+              {
+                "function": "desktop_service.py:239:_record",
+                "calls": 200,
+                "selfMs": 0.738,
+                "cumulativeMs": 4.294
+              },
+              {
+                "function": "desktop_service.py:194:<lambda>",
+                "calls": 3065,
+                "selfMs": 2.157,
+                "cumulativeMs": 2.157
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 1.486,
+                "cumulativeMs": 1.855
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 0.799,
+                "cumulativeMs": 1.855
+              },
+              {
+                "function": "desktop_service.py:224:<lambda>",
+                "calls": 3065,
+                "selfMs": 0.83,
+                "cumulativeMs": 1.056
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 0.98,
+                "cumulativeMs": 0.98
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 7,
+                "selfMs": 0.006,
+                "cumulativeMs": 0.856
+              },
+              {
+                "function": "~:0:<built-in method _sqlite3.connect>",
+                "calls": 4,
+                "selfMs": 0.675,
+                "cumulativeMs": 0.755
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 12285,
+                "selfMs": 0.641,
+                "cumulativeMs": 0.641
+              },
+              {
+                "function": "~:0:<method 'close' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 0.609,
+                "cumulativeMs": 0.609
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id,a.file_name,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.available=1",
+                "plan": [
+                  "SCAN a",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "token-page",
+            "params": {
+              "session_id": "52137575-332c-4fb3-ae38-3d6a9ef020d0",
+              "offset": 200,
+              "limit": 200
+            },
+            "wallMs": 8.856,
+            "elapsedMs": 9,
+            "total": 3065,
+            "warning": null,
+            "membershipSha256": "a4c55b66319c4601c5eef250ae34fb78cf3f9ec2363b36ff604e1fbf33d1b5f6",
+            "orderedRowsSha256": "b2e3fa2486b2aa70c441dffec34f1c56a915a05c7f1097239cfc991f57cfd6c5",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 0.014,
+                "cumulativeMs": 8.845
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 2.091,
+                "cumulativeMs": 8.816
+              },
+              {
+                "function": "desktop_service.py:239:_record",
+                "calls": 200,
+                "selfMs": 1.176,
+                "cumulativeMs": 6.256
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 201,
+                "selfMs": 0.181,
+                "cumulativeMs": 3.688
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 202,
+                "selfMs": 3.447,
+                "cumulativeMs": 3.447
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 1.4,
+                "cumulativeMs": 1.4
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 4,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.415
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 2,
+                "selfMs": 0.005,
+                "cumulativeMs": 0.413
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 2,
+                "selfMs": 0.012,
+                "cumulativeMs": 0.398
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 2,
+                "selfMs": 0.002,
+                "cumulativeMs": 0.253
+              },
+              {
+                "function": "~:0:<built-in method _sqlite3.connect>",
+                "calls": 1,
+                "selfMs": 0.202,
+                "cumulativeMs": 0.225
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 2,
+                "selfMs": 0.006,
+                "cumulativeMs": 0.166
+              },
+              {
+                "function": "~:0:<method 'close' of 'sqlite3.Connection' objects>",
+                "calls": 1,
+                "selfMs": 0.134,
+                "cumulativeMs": 0.134
+              },
+              {
+                "function": "~:0:<method 'startswith' of 'str' objects>",
+                "calls": 201,
+                "selfMs": 0.047,
+                "cumulativeMs": 0.047
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 200,
+                "selfMs": 0.034,
+                "cumulativeMs": 0.034
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 200,
+                "selfMs": 0.025,
+                "cumulativeMs": 0.025
+              },
+              {
+                "function": "functools.py:518:decorating_function",
+                "calls": 1,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.018
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 1,
+                "selfMs": 0.015,
+                "cumulativeMs": 0.015
+              },
+              {
+                "function": "functools.py:35:update_wrapper",
+                "calls": 1,
+                "selfMs": 0.008,
+                "cumulativeMs": 0.014
+              },
+              {
+                "function": "search_sessions.py:35:get",
+                "calls": 1,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.013
+              },
+              {
+                "function": "contextlib.py:299:helper",
+                "calls": 2,
+                "selfMs": 0.003,
+                "cumulativeMs": 0.009
+              },
+              {
+                "function": "search_sessions.py:29:prune",
+                "calls": 1,
+                "selfMs": 0.008,
+                "cumulativeMs": 0.009
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": "semantic",
+        "counts": {
+          "files": 157738,
+          "vectors": 157518
+        },
+        "setupMs": 12.051,
+        "vectorStatsUnchanged": true,
+        "samples": [
+          {
+            "label": "process-cold",
+            "params": {
+              "query": "a heavy metal door slams shut",
+              "mode": "semantic",
+              "sort": "relevance",
+              "limit": 200
+            },
+            "wallMs": 4928.995,
+            "elapsedMs": 4910,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "d9decc4d4e857aecb24dfc7daafc6387b8e931ae8c591e1dbfeb6f70dd6a3435",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 73.986,
+                "cumulativeMs": 4910.395
+              },
+              {
+                "function": "runtime.py:93:embed_text",
+                "calls": 1,
+                "selfMs": 0.038,
+                "cumulativeMs": 2349.804
+              },
+              {
+                "function": "runtime.py:70:text_session",
+                "calls": 1,
+                "selfMs": 0.016,
+                "cumulativeMs": 1357.295
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:474:__init__",
+                "calls": 1,
+                "selfMs": 0.019,
+                "cumulativeMs": 1357.233
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:551:_create_inference_session",
+                "calls": 1,
+                "selfMs": 750.941,
+                "cumulativeMs": 1357.201
+              },
+              {
+                "function": "desktop_service.py:112:_semantic",
+                "calls": 1,
+                "selfMs": 174.045,
+                "cumulativeMs": 1174.137
+              },
+              {
+                "function": "~:0:<method 'fetchall' of 'sqlite3.Cursor' objects>",
+                "calls": 1,
+                "selfMs": 768.257,
+                "cumulativeMs": 768.257
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.initialize_session>",
+                "calls": 1,
+                "selfMs": 606.206,
+                "cumulativeMs": 606.206
+              },
+              {
+                "function": "desktop_service.py:55:models",
+                "calls": 1,
+                "selfMs": 0.028,
+                "cumulativeMs": 503.103
+              },
+              {
+                "function": "runtime.py:80:tokenizer",
+                "calls": 1,
+                "selfMs": 0.02,
+                "cumulativeMs": 501.728
+              },
+              {
+                "function": "~:0:<built-in method from_file>",
+                "calls": 1,
+                "selfMs": 501.209,
+                "cumulativeMs": 501.209
+              },
+              {
+                "function": "desktop_service.py:177:<dictcomp>",
+                "calls": 1,
+                "selfMs": 491.974,
+                "cumulativeMs": 491.974
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:308:run",
+                "calls": 1,
+                "selfMs": 0.009,
+                "cumulativeMs": 416.408
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.run>",
+                "calls": 1,
+                "selfMs": 416.359,
+                "cumulativeMs": 416.395
+              },
+              {
+                "function": "desktop_store.py:66:verify_models",
+                "calls": 1,
+                "selfMs": 0.204,
+                "cumulativeMs": 289.106
+              },
+              {
+                "function": "desktop_store.py:24:digest",
+                "calls": 23,
+                "selfMs": 0.159,
+                "cumulativeMs": 279.491
+              },
+              {
+                "function": "hashlib.py:257:file_digest",
+                "calls": 23,
+                "selfMs": 1.755,
+                "cumulativeMs": 278.259
+              },
+              {
+                "function": "~:0:<method 'update' of '_hashlib.HASH' objects>",
+                "calls": 1977,
+                "selfMs": 214.91,
+                "cumulativeMs": 214.91
+              },
+              {
+                "function": "runtime.py:29:__init__",
+                "calls": 1,
+                "selfMs": 16.73,
+                "cumulativeMs": 213.969
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.get_available_providers>",
+                "calls": 2,
+                "selfMs": 195.713,
+                "cumulativeMs": 195.713
+              },
+              {
+                "function": "runtime.py:46:_select_providers",
+                "calls": 1,
+                "selfMs": 0.006,
+                "cumulativeMs": 195.712
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 15,
+                "selfMs": 0.017,
+                "cumulativeMs": 155.346
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id,a.file_name,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.available=1",
+                "plan": [
+                  "SCAN a",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT * FROM vector_generations WHERE state='active'",
+                "plan": [
+                  "SCAN vector_generations"
+                ]
+              },
+              {
+                "sql": "SELECT row_index,file_id FROM vector_rows WHERE generation_id=? ORDER BY row_index",
+                "plan": [
+                  "SEARCH vector_rows USING INDEX sqlite_autoindex_vector_rows_1 (generation_id=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-new-query-1",
+            "params": {
+              "query": "wind blowing through trees",
+              "mode": "semantic",
+              "sort": "relevance",
+              "limit": 200
+            },
+            "wallMs": 2076.116,
+            "elapsedMs": 2050,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "b06d842b17d62916510e9d9ab0c065b6b2f2cf8bf53bec14d45c00d39d9e439b",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 77.203,
+                "cumulativeMs": 2050.395
+              },
+              {
+                "function": "desktop_service.py:177:<dictcomp>",
+                "calls": 1,
+                "selfMs": 477.888,
+                "cumulativeMs": 477.888
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.014,
+                "cumulativeMs": 463.635
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.038,
+                "cumulativeMs": 463.565
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.019,
+                "cumulativeMs": 462.65
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 462.063,
+                "cumulativeMs": 462.063
+              },
+              {
+                "function": "desktop_service.py:112:_semantic",
+                "calls": 1,
+                "selfMs": 57.919,
+                "cumulativeMs": 450.291
+              },
+              {
+                "function": "runtime.py:93:embed_text",
+                "calls": 1,
+                "selfMs": 0.026,
+                "cumulativeMs": 402.658
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:308:run",
+                "calls": 1,
+                "selfMs": 0.008,
+                "cumulativeMs": 402.433
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.run>",
+                "calls": 1,
+                "selfMs": 402.416,
+                "cumulativeMs": 402.416
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.02,
+                "cumulativeMs": 304.094
+              },
+              {
+                "function": "~:0:<method 'fetchall' of 'sqlite3.Cursor' objects>",
+                "calls": 1,
+                "selfMs": 184.718,
+                "cumulativeMs": 184.718
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.04,
+                "cumulativeMs": 160.022
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 61.608,
+                "cumulativeMs": 113.996
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 85.886,
+                "cumulativeMs": 105.708
+              },
+              {
+                "function": "~:0:<method 'extend' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 9.925,
+                "cumulativeMs": 81.956
+              },
+              {
+                "function": "desktop_service.py:131:<genexpr>",
+                "calls": 157519,
+                "selfMs": 72.031,
+                "cumulativeMs": 72.031
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 630097,
+                "selfMs": 40.753,
+                "cumulativeMs": 40.753
+              },
+              {
+                "function": "desktop_service.py:135:<lambda>",
+                "calls": 157518,
+                "selfMs": 28.078,
+                "cumulativeMs": 28.078
+              },
+              {
+                "function": "desktop_service.py:222:<lambda>",
+                "calls": 157518,
+                "selfMs": 24.31,
+                "cumulativeMs": 24.31
+              },
+              {
+                "function": "desktop_service.py:124:<listcomp>",
+                "calls": 1,
+                "selfMs": 20.408,
+                "cumulativeMs": 20.408
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 157520,
+                "selfMs": 13.763,
+                "cumulativeMs": 13.763
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id,a.file_name,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.available=1",
+                "plan": [
+                  "SCAN a",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT * FROM vector_generations WHERE state='active'",
+                "plan": [
+                  "SCAN vector_generations"
+                ]
+              },
+              {
+                "sql": "SELECT row_index,file_id FROM vector_rows WHERE generation_id=? ORDER BY row_index",
+                "plan": [
+                  "SEARCH vector_rows USING INDEX sqlite_autoindex_vector_rows_1 (generation_id=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-new-query-2",
+            "params": {
+              "query": "water splashing in a pool",
+              "mode": "semantic",
+              "sort": "relevance",
+              "limit": 200
+            },
+            "wallMs": 1695.713,
+            "elapsedMs": 1677,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "05595974a649ac654c8cc02af86114d3df230197178026358018fde7b3ebbdac",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 77.11,
+                "cumulativeMs": 1676.925
+              },
+              {
+                "function": "desktop_service.py:177:<dictcomp>",
+                "calls": 1,
+                "selfMs": 475.016,
+                "cumulativeMs": 475.016
+              },
+              {
+                "function": "desktop_service.py:112:_semantic",
+                "calls": 1,
+                "selfMs": 54.185,
+                "cumulativeMs": 434.091
+              },
+              {
+                "function": "runtime.py:93:embed_text",
+                "calls": 1,
+                "selfMs": 0.029,
+                "cumulativeMs": 391.559
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:308:run",
+                "calls": 1,
+                "selfMs": 0.011,
+                "cumulativeMs": 391.296
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.run>",
+                "calls": 1,
+                "selfMs": 391.273,
+                "cumulativeMs": 391.273
+              },
+              {
+                "function": "~:0:<method 'fetchall' of 'sqlite3.Cursor' objects>",
+                "calls": 1,
+                "selfMs": 170.982,
+                "cumulativeMs": 170.982
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.018,
+                "cumulativeMs": 140.06
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.039,
+                "cumulativeMs": 140.012
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.02,
+                "cumulativeMs": 139.233
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 138.619,
+                "cumulativeMs": 138.619
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 53.507,
+                "cumulativeMs": 103.227
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 77.632,
+                "cumulativeMs": 94.276
+              },
+              {
+                "function": "~:0:<method 'extend' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 10.561,
+                "cumulativeMs": 92.973
+              },
+              {
+                "function": "desktop_service.py:131:<genexpr>",
+                "calls": 157519,
+                "selfMs": 82.412,
+                "cumulativeMs": 82.412
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.023,
+                "cumulativeMs": 71.812
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.014,
+                "cumulativeMs": 68.775
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 630097,
+                "selfMs": 36.039,
+                "cumulativeMs": 36.039
+              },
+              {
+                "function": "desktop_service.py:135:<lambda>",
+                "calls": 157518,
+                "selfMs": 27.633,
+                "cumulativeMs": 27.633
+              },
+              {
+                "function": "desktop_service.py:222:<lambda>",
+                "calls": 157518,
+                "selfMs": 22.088,
+                "cumulativeMs": 22.088
+              },
+              {
+                "function": "desktop_service.py:124:<listcomp>",
+                "calls": 1,
+                "selfMs": 15.746,
+                "cumulativeMs": 15.746
+              },
+              {
+                "function": "fromnumeric.py:48:_wrapfunc",
+                "calls": 2,
+                "selfMs": 0.01,
+                "cumulativeMs": 14.053
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id,a.file_name,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.available=1",
+                "plan": [
+                  "SCAN a",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT * FROM vector_generations WHERE state='active'",
+                "plan": [
+                  "SCAN vector_generations"
+                ]
+              },
+              {
+                "sql": "SELECT row_index,file_id FROM vector_rows WHERE generation_id=? ORDER BY row_index",
+                "plan": [
+                  "SEARCH vector_rows USING INDEX sqlite_autoindex_vector_rows_1 (generation_id=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-repeat-query",
+            "params": {
+              "query": "a heavy metal door slams shut",
+              "mode": "semantic",
+              "sort": "relevance",
+              "limit": 200
+            },
+            "wallMs": 1629.348,
+            "elapsedMs": 1609,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "d9decc4d4e857aecb24dfc7daafc6387b8e931ae8c591e1dbfeb6f70dd6a3435",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 76.114,
+                "cumulativeMs": 1608.932
+              },
+              {
+                "function": "desktop_service.py:177:<dictcomp>",
+                "calls": 1,
+                "selfMs": 432.708,
+                "cumulativeMs": 432.708
+              },
+              {
+                "function": "desktop_service.py:112:_semantic",
+                "calls": 1,
+                "selfMs": 48.85,
+                "cumulativeMs": 405.798
+              },
+              {
+                "function": "runtime.py:93:embed_text",
+                "calls": 1,
+                "selfMs": 0.037,
+                "cumulativeMs": 365.766
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:308:run",
+                "calls": 1,
+                "selfMs": 0.009,
+                "cumulativeMs": 365.512
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.run>",
+                "calls": 1,
+                "selfMs": 365.494,
+                "cumulativeMs": 365.494
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.022,
+                "cumulativeMs": 155.783
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.046,
+                "cumulativeMs": 155.732
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.02,
+                "cumulativeMs": 154.954
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 154.312,
+                "cumulativeMs": 154.312
+              },
+              {
+                "function": "~:0:<method 'fetchall' of 'sqlite3.Cursor' objects>",
+                "calls": 1,
+                "selfMs": 152.806,
+                "cumulativeMs": 152.806
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.015,
+                "cumulativeMs": 111.253
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 54.786,
+                "cumulativeMs": 107.908
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 87.193,
+                "cumulativeMs": 106.462
+              },
+              {
+                "function": "~:0:<method 'extend' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 10.356,
+                "cumulativeMs": 85.58
+              },
+              {
+                "function": "desktop_service.py:131:<genexpr>",
+                "calls": 157519,
+                "selfMs": 75.224,
+                "cumulativeMs": 75.224
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.023,
+                "cumulativeMs": 45.465
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 630097,
+                "selfMs": 38.841,
+                "cumulativeMs": 38.841
+              },
+              {
+                "function": "desktop_service.py:135:<lambda>",
+                "calls": 157518,
+                "selfMs": 29.835,
+                "cumulativeMs": 29.835
+              },
+              {
+                "function": "desktop_service.py:222:<lambda>",
+                "calls": 157518,
+                "selfMs": 23.287,
+                "cumulativeMs": 23.287
+              },
+              {
+                "function": "desktop_service.py:124:<listcomp>",
+                "calls": 1,
+                "selfMs": 19.209,
+                "cumulativeMs": 19.209
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 157520,
+                "selfMs": 13.522,
+                "cumulativeMs": 13.522
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id,a.file_name,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.available=1",
+                "plan": [
+                  "SCAN a",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT * FROM vector_generations WHERE state='active'",
+                "plan": [
+                  "SCAN vector_generations"
+                ]
+              },
+              {
+                "sql": "SELECT row_index,file_id FROM vector_rows WHERE generation_id=? ORDER BY row_index",
+                "plan": [
+                  "SEARCH vector_rows USING INDEX sqlite_autoindex_vector_rows_1 (generation_id=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "token-page",
+            "params": {
+              "session_id": "b7c338e7-fea6-487e-8ea0-27151fae6e7d",
+              "offset": 200,
+              "limit": 200
+            },
+            "wallMs": 5.563,
+            "elapsedMs": 6,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "d9decc4d4e857aecb24dfc7daafc6387b8e931ae8c591e1dbfeb6f70dd6a3435",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 0.01,
+                "cumulativeMs": 5.555
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 1.171,
+                "cumulativeMs": 5.532
+              },
+              {
+                "function": "desktop_service.py:239:_record",
+                "calls": 200,
+                "selfMs": 0.647,
+                "cumulativeMs": 3.918
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 201,
+                "selfMs": 0.115,
+                "cumulativeMs": 2.378
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 202,
+                "selfMs": 2.239,
+                "cumulativeMs": 2.239
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 0.897,
+                "cumulativeMs": 0.897
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 4,
+                "selfMs": 0.003,
+                "cumulativeMs": 0.411
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 2,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.41
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 2,
+                "selfMs": 0.008,
+                "cumulativeMs": 0.4
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 2,
+                "selfMs": 0.001,
+                "cumulativeMs": 0.227
+              },
+              {
+                "function": "~:0:<built-in method _sqlite3.connect>",
+                "calls": 1,
+                "selfMs": 0.185,
+                "cumulativeMs": 0.202
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 2,
+                "selfMs": 0.003,
+                "cumulativeMs": 0.187
+              },
+              {
+                "function": "~:0:<method 'close' of 'sqlite3.Connection' objects>",
+                "calls": 1,
+                "selfMs": 0.161,
+                "cumulativeMs": 0.161
+              },
+              {
+                "function": "~:0:<method 'startswith' of 'str' objects>",
+                "calls": 201,
+                "selfMs": 0.024,
+                "cumulativeMs": 0.024
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 200,
+                "selfMs": 0.018,
+                "cumulativeMs": 0.018
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 200,
+                "selfMs": 0.015,
+                "cumulativeMs": 0.015
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 1,
+                "selfMs": 0.015,
+                "cumulativeMs": 0.015
+              },
+              {
+                "function": "functools.py:518:decorating_function",
+                "calls": 1,
+                "selfMs": 0.003,
+                "cumulativeMs": 0.013
+              },
+              {
+                "function": "search_sessions.py:35:get",
+                "calls": 1,
+                "selfMs": 0.003,
+                "cumulativeMs": 0.011
+              },
+              {
+                "function": "functools.py:35:update_wrapper",
+                "calls": 1,
+                "selfMs": 0.006,
+                "cumulativeMs": 0.009
+              },
+              {
+                "function": "search_sessions.py:29:prune",
+                "calls": 1,
+                "selfMs": 0.007,
+                "cumulativeMs": 0.008
+              },
+              {
+                "function": "contextlib.py:299:helper",
+                "calls": 2,
+                "selfMs": 0.002,
+                "cumulativeMs": 0.006
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "parent-refinement",
+            "params": {
+              "query": "metal door",
+              "mode": "keyword",
+              "sort": "duration",
+              "within_session": "b7c338e7-fea6-487e-8ea0-27151fae6e7d",
+              "limit": 200
+            },
+            "wallMs": 614.721,
+            "elapsedMs": 610,
+            "total": 3065,
+            "warning": null,
+            "membershipSha256": "a4c55b66319c4601c5eef250ae34fb78cf3f9ec2363b36ff604e1fbf33d1b5f6",
+            "orderedRowsSha256": "6780573c7069b4c1a5201cb17379eaa5a8765d4c8cea74292009d730f58309fd",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 12.223,
+                "cumulativeMs": 609.949
+              },
+              {
+                "function": "desktop_service.py:177:<dictcomp>",
+                "calls": 1,
+                "selfMs": 427.463,
+                "cumulativeMs": 427.463
+              },
+              {
+                "function": "~:0:<method 'intersection_update' of 'set' objects>",
+                "calls": 1,
+                "selfMs": 119.836,
+                "cumulativeMs": 139.205
+              },
+              {
+                "function": "desktop_service.py:180:<genexpr>",
+                "calls": 157519,
+                "selfMs": 19.369,
+                "cumulativeMs": 19.369
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 205,
+                "selfMs": 0.134,
+                "cumulativeMs": 15.295
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 207,
+                "selfMs": 15.129,
+                "cumulativeMs": 15.129
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 4.534,
+                "cumulativeMs": 7.27
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 1.352,
+                "cumulativeMs": 6.136
+              },
+              {
+                "function": "desktop_service.py:239:_record",
+                "calls": 200,
+                "selfMs": 0.757,
+                "cumulativeMs": 4.438
+              },
+              {
+                "function": "desktop_service.py:222:<lambda>",
+                "calls": 3065,
+                "selfMs": 2.39,
+                "cumulativeMs": 2.39
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 1.282,
+                "cumulativeMs": 1.605
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 0.762,
+                "cumulativeMs": 1.47
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 1.164,
+                "cumulativeMs": 1.164
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 12283,
+                "selfMs": 0.739,
+                "cumulativeMs": 0.739
+              },
+              {
+                "function": "desktop_service.py:226:<lambda>",
+                "calls": 3065,
+                "selfMs": 0.708,
+                "cumulativeMs": 0.708
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 9,
+                "selfMs": 0.008,
+                "cumulativeMs": 0.672
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 4,
+                "selfMs": 0.009,
+                "cumulativeMs": 0.669
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 4,
+                "selfMs": 0.014,
+                "cumulativeMs": 0.646
+              },
+              {
+                "function": "desktop_service.py:214:<listcomp>",
+                "calls": 1,
+                "selfMs": 0.364,
+                "cumulativeMs": 0.364
+              },
+              {
+                "function": "desktop_service.py:194:<lambda>",
+                "calls": 3065,
+                "selfMs": 0.346,
+                "cumulativeMs": 0.346
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 4,
+                "selfMs": 0.009,
+                "cumulativeMs": 0.343
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 4,
+                "selfMs": 0.003,
+                "cumulativeMs": 0.333
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id,a.file_name,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.available=1",
+                "plan": [
+                  "SCAN a",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "label": "after",
+    "qaData": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-catalog-22a39e643fe8490982f002834d24776d\\data",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "method": "Separate process per mode; cold means new service/runtime, not flushed OS disk cache. cProfile enabled for every sample; cumulative segments overlap. Models verified normally; source audio unopened, personal matrices read-only. Query plans collected after timing. Samples are not p95; no packaged/native or concurrent-worker measurement.",
+    "runs": [
+      {
+        "mode": "keyword",
+        "counts": {
+          "files": 157738,
+          "vectors": 157518
+        },
+        "setupMs": 11.871,
+        "vectorStatsUnchanged": true,
+        "samples": [
+          {
+            "label": "process-cold",
+            "params": {
+              "query": "metal door",
+              "mode": "keyword",
+              "sort": "name",
+              "limit": 200
+            },
+            "wallMs": 723.019,
+            "elapsedMs": 722,
+            "total": 3065,
+            "warning": null,
+            "membershipSha256": "a4c55b66319c4601c5eef250ae34fb78cf3f9ec2363b36ff604e1fbf33d1b5f6",
+            "orderedRowsSha256": "b2e3fa2486b2aa70c441dffec34f1c56a915a05c7f1097239cfc991f57cfd6c5",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 9.095,
+                "cumulativeMs": 721.681
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 15,
+                "selfMs": 0.017,
+                "cumulativeMs": 563.068
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.03,
+                "cumulativeMs": 563.023
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.044,
+                "cumulativeMs": 562.329
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 561.574,
+                "cumulativeMs": 561.574
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.013,
+                "cumulativeMs": 492.347
+              },
+              {
+                "function": "desktop_service.py:179:<setcomp>",
+                "calls": 1,
+                "selfMs": 115.623,
+                "cumulativeMs": 115.623
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.021,
+                "cumulativeMs": 71.244
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 219,
+                "selfMs": 14.734,
+                "cumulativeMs": 14.734
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 213,
+                "selfMs": 0.217,
+                "cumulativeMs": 14.562
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 1.326,
+                "cumulativeMs": 6.236
+              },
+              {
+                "function": "~:0:<method 'update' of 'dict' objects>",
+                "calls": 11,
+                "selfMs": 5.458,
+                "cumulativeMs": 5.458
+              },
+              {
+                "function": "desktop_service.py:247:_record",
+                "calls": 200,
+                "selfMs": 0.757,
+                "cumulativeMs": 4.536
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 2.324,
+                "cumulativeMs": 4.154
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 1.144,
+                "cumulativeMs": 2.321
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 1.338,
+                "cumulativeMs": 1.652
+              },
+              {
+                "function": "desktop_service.py:195:<lambda>",
+                "calls": 3065,
+                "selfMs": 1.499,
+                "cumulativeMs": 1.499
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 1.219,
+                "cumulativeMs": 1.219
+              },
+              {
+                "function": "desktop_service.py:232:<lambda>",
+                "calls": 3065,
+                "selfMs": 0.841,
+                "cumulativeMs": 1.177
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 7,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.776
+              },
+              {
+                "function": "~:0:<built-in method _sqlite3.connect>",
+                "calls": 4,
+                "selfMs": 0.603,
+                "cumulativeMs": 0.698
+              },
+              {
+                "function": "~:0:<method 'close' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 0.677,
+                "cumulativeMs": 0.677
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id FROM audio_files a WHERE a.available=1",
+                "plan": [
+                  "SCAN a"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,a.file_name FROM audio_files a WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,a.file_name FROM audio_files a WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-new-query-1",
+            "params": {
+              "query": "wind",
+              "mode": "keyword",
+              "sort": "name",
+              "limit": 200
+            },
+            "wallMs": 392.687,
+            "elapsedMs": 391,
+            "total": 6220,
+            "warning": null,
+            "membershipSha256": "45ae9ee1fe946467740a144b9a54c92fb24f9b6818b326395f6aa41114b2d0eb",
+            "orderedRowsSha256": "869ef0e4f884908e91b9687a5f61e21b4dddcdeb4690de075bf0dd76461ffc04",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 16.26,
+                "cumulativeMs": 391.309
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.014,
+                "cumulativeMs": 188.945
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.035,
+                "cumulativeMs": 188.901
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.019,
+                "cumulativeMs": 188.234
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 187.593,
+                "cumulativeMs": 187.593
+              },
+              {
+                "function": "desktop_service.py:179:<setcomp>",
+                "calls": 1,
+                "selfMs": 132.477,
+                "cumulativeMs": 132.477
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.014,
+                "cumulativeMs": 124.014
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.02,
+                "cumulativeMs": 66.131
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 225,
+                "selfMs": 24.565,
+                "cumulativeMs": 24.565
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 219,
+                "selfMs": 0.14,
+                "cumulativeMs": 23.609
+              },
+              {
+                "function": "~:0:<method 'update' of 'dict' objects>",
+                "calls": 17,
+                "selfMs": 10.375,
+                "cumulativeMs": 10.375
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 4.257,
+                "cumulativeMs": 6.141
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 0.921,
+                "cumulativeMs": 4.521
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 1.698,
+                "cumulativeMs": 3.555
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 2.832,
+                "cumulativeMs": 3.458
+              },
+              {
+                "function": "desktop_service.py:247:_record",
+                "calls": 200,
+                "selfMs": 0.596,
+                "cumulativeMs": 3.258
+              },
+              {
+                "function": "desktop_service.py:232:<lambda>",
+                "calls": 6220,
+                "selfMs": 1.288,
+                "cumulativeMs": 1.857
+              },
+              {
+                "function": "desktop_service.py:195:<lambda>",
+                "calls": 6220,
+                "selfMs": 1.28,
+                "cumulativeMs": 1.28
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 24909,
+                "selfMs": 1.269,
+                "cumulativeMs": 1.269
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 0.781,
+                "cumulativeMs": 0.781
+              },
+              {
+                "function": "~:0:<method 'join' of 'str' objects>",
+                "calls": 16,
+                "selfMs": 0.365,
+                "cumulativeMs": 0.732
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 7,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.723
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id FROM audio_files a WHERE a.available=1",
+                "plan": [
+                  "SCAN a"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,a.file_name FROM audio_files a WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,a.file_name FROM audio_files a WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-new-query-2",
+            "params": {
+              "query": "water",
+              "mode": "keyword",
+              "sort": "name",
+              "limit": 200
+            },
+            "wallMs": 607.97,
+            "elapsedMs": 606,
+            "total": 9080,
+            "warning": null,
+            "membershipSha256": "7ba9fb03a1cd7c9dcce12913cf28e9e817ff20a2b74d8faa301f2a07aa41d97e",
+            "orderedRowsSha256": "d9f59d43d78ef8a36c148bce1fbd2d778b37e0b8c9a764cb49daeb113d5e47cf",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 23.858,
+                "cumulativeMs": 605.915
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.015,
+                "cumulativeMs": 359.837
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.038,
+                "cumulativeMs": 359.79
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.019,
+                "cumulativeMs": 358.771
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 358.043,
+                "cumulativeMs": 358.043
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.015,
+                "cumulativeMs": 279.947
+              },
+              {
+                "function": "desktop_service.py:179:<setcomp>",
+                "calls": 1,
+                "selfMs": 140.879,
+                "cumulativeMs": 140.879
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.019,
+                "cumulativeMs": 80.384
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 19.218,
+                "cumulativeMs": 20.821
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 231,
+                "selfMs": 19.595,
+                "cumulativeMs": 19.595
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 225,
+                "selfMs": 0.257,
+                "cumulativeMs": 19.478
+              },
+              {
+                "function": "~:0:<method 'update' of 'dict' objects>",
+                "calls": 23,
+                "selfMs": 18.75,
+                "cumulativeMs": 18.75
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 6.593,
+                "cumulativeMs": 8.036
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 1.411,
+                "cumulativeMs": 6.7
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 2.629,
+                "cumulativeMs": 5.403
+              },
+              {
+                "function": "desktop_service.py:247:_record",
+                "calls": 200,
+                "selfMs": 0.782,
+                "cumulativeMs": 4.755
+              },
+              {
+                "function": "desktop_service.py:232:<lambda>",
+                "calls": 9080,
+                "selfMs": 1.965,
+                "cumulativeMs": 2.774
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 36349,
+                "selfMs": 2.435,
+                "cumulativeMs": 2.435
+              },
+              {
+                "function": "~:0:<method 'join' of 'str' objects>",
+                "calls": 22,
+                "selfMs": 0.629,
+                "cumulativeMs": 1.197
+              },
+              {
+                "function": "desktop_service.py:215:<listcomp>",
+                "calls": 1,
+                "selfMs": 1.169,
+                "cumulativeMs": 1.169
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 1.145,
+                "cumulativeMs": 1.145
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 7,
+                "selfMs": 0.005,
+                "cumulativeMs": 1.08
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id FROM audio_files a WHERE a.available=1",
+                "plan": [
+                  "SCAN a"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,a.file_name FROM audio_files a WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,a.file_name FROM audio_files a WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-repeat-query",
+            "params": {
+              "query": "metal door",
+              "mode": "keyword",
+              "sort": "name",
+              "limit": 200
+            },
+            "wallMs": 421.299,
+            "elapsedMs": 420,
+            "total": 3065,
+            "warning": null,
+            "membershipSha256": "a4c55b66319c4601c5eef250ae34fb78cf3f9ec2363b36ff604e1fbf33d1b5f6",
+            "orderedRowsSha256": "b2e3fa2486b2aa70c441dffec34f1c56a915a05c7f1097239cfc991f57cfd6c5",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 10.246,
+                "cumulativeMs": 419.805
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.014,
+                "cumulativeMs": 222.107
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.032,
+                "cumulativeMs": 222.065
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.019,
+                "cumulativeMs": 221.212
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 220.605,
+                "cumulativeMs": 220.605
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.014,
+                "cumulativeMs": 186.666
+              },
+              {
+                "function": "desktop_service.py:179:<setcomp>",
+                "calls": 1,
+                "selfMs": 154.118,
+                "cumulativeMs": 154.118
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.021,
+                "cumulativeMs": 36.071
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 219,
+                "selfMs": 16.423,
+                "cumulativeMs": 16.423
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 213,
+                "selfMs": 0.137,
+                "cumulativeMs": 16.02
+              },
+              {
+                "function": "~:0:<method 'update' of 'dict' objects>",
+                "calls": 11,
+                "selfMs": 4.805,
+                "cumulativeMs": 4.805
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 2.823,
+                "cumulativeMs": 4.572
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 0.915,
+                "cumulativeMs": 4.438
+              },
+              {
+                "function": "desktop_service.py:247:_record",
+                "calls": 200,
+                "selfMs": 0.598,
+                "cumulativeMs": 3.194
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 0.856,
+                "cumulativeMs": 1.658
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 1.328,
+                "cumulativeMs": 1.637
+              },
+              {
+                "function": "desktop_service.py:195:<lambda>",
+                "calls": 3065,
+                "selfMs": 1.47,
+                "cumulativeMs": 1.47
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 7,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.908
+              },
+              {
+                "function": "~:0:<built-in method _sqlite3.connect>",
+                "calls": 4,
+                "selfMs": 0.746,
+                "cumulativeMs": 0.822
+              },
+              {
+                "function": "desktop_service.py:232:<lambda>",
+                "calls": 3065,
+                "selfMs": 0.582,
+                "cumulativeMs": 0.802
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 0.779,
+                "cumulativeMs": 0.779
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 12289,
+                "selfMs": 0.661,
+                "cumulativeMs": 0.661
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id FROM audio_files a WHERE a.available=1",
+                "plan": [
+                  "SCAN a"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,a.file_name FROM audio_files a WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,a.file_name FROM audio_files a WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "token-page",
+            "params": {
+              "session_id": "6e4e94a4-d972-430b-98eb-a39217eb9962",
+              "offset": 200,
+              "limit": 200
+            },
+            "wallMs": 7.146,
+            "elapsedMs": 7,
+            "total": 3065,
+            "warning": null,
+            "membershipSha256": "a4c55b66319c4601c5eef250ae34fb78cf3f9ec2363b36ff604e1fbf33d1b5f6",
+            "orderedRowsSha256": "b2e3fa2486b2aa70c441dffec34f1c56a915a05c7f1097239cfc991f57cfd6c5",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 0.009,
+                "cumulativeMs": 7.139
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 1.625,
+                "cumulativeMs": 7.122
+              },
+              {
+                "function": "desktop_service.py:247:_record",
+                "calls": 200,
+                "selfMs": 0.998,
+                "cumulativeMs": 4.977
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 201,
+                "selfMs": 0.119,
+                "cumulativeMs": 2.567
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 202,
+                "selfMs": 2.361,
+                "cumulativeMs": 2.361
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 1.416,
+                "cumulativeMs": 1.416
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 4,
+                "selfMs": 0.003,
+                "cumulativeMs": 0.489
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 2,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.488
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 2,
+                "selfMs": 0.008,
+                "cumulativeMs": 0.478
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 2,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.36
+              },
+              {
+                "function": "~:0:<method 'close' of 'sqlite3.Connection' objects>",
+                "calls": 1,
+                "selfMs": 0.338,
+                "cumulativeMs": 0.338
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 2,
+                "selfMs": 0.001,
+                "cumulativeMs": 0.132
+              },
+              {
+                "function": "~:0:<built-in method _sqlite3.connect>",
+                "calls": 1,
+                "selfMs": 0.103,
+                "cumulativeMs": 0.116
+              },
+              {
+                "function": "~:0:<method 'startswith' of 'str' objects>",
+                "calls": 201,
+                "selfMs": 0.056,
+                "cumulativeMs": 0.056
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 200,
+                "selfMs": 0.038,
+                "cumulativeMs": 0.038
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 200,
+                "selfMs": 0.018,
+                "cumulativeMs": 0.018
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 1,
+                "selfMs": 0.011,
+                "cumulativeMs": 0.011
+              },
+              {
+                "function": "functools.py:518:decorating_function",
+                "calls": 1,
+                "selfMs": 0.002,
+                "cumulativeMs": 0.01
+              },
+              {
+                "function": "functools.py:35:update_wrapper",
+                "calls": 1,
+                "selfMs": 0.005,
+                "cumulativeMs": 0.008
+              },
+              {
+                "function": "search_sessions.py:35:get",
+                "calls": 1,
+                "selfMs": 0.002,
+                "cumulativeMs": 0.007
+              },
+              {
+                "function": "search_sessions.py:29:prune",
+                "calls": 1,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.005
+              },
+              {
+                "function": "contextlib.py:299:helper",
+                "calls": 2,
+                "selfMs": 0.002,
+                "cumulativeMs": 0.005
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "mode": "semantic",
+        "counts": {
+          "files": 157738,
+          "vectors": 157518
+        },
+        "setupMs": 17.379,
+        "vectorStatsUnchanged": true,
+        "samples": [
+          {
+            "label": "process-cold",
+            "params": {
+              "query": "a heavy metal door slams shut",
+              "mode": "semantic",
+              "sort": "relevance",
+              "limit": 200
+            },
+            "wallMs": 4306.21,
+            "elapsedMs": 4292,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "d9decc4d4e857aecb24dfc7daafc6387b8e931ae8c591e1dbfeb6f70dd6a3435",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 72.466,
+                "cumulativeMs": 4291.519
+              },
+              {
+                "function": "desktop_service.py:55:models",
+                "calls": 1,
+                "selfMs": 0.016,
+                "cumulativeMs": 2169.859
+              },
+              {
+                "function": "desktop_store.py:66:verify_models",
+                "calls": 1,
+                "selfMs": 0.193,
+                "cumulativeMs": 2168.648
+              },
+              {
+                "function": "desktop_store.py:24:digest",
+                "calls": 23,
+                "selfMs": 0.147,
+                "cumulativeMs": 2159.612
+              },
+              {
+                "function": "hashlib.py:257:file_digest",
+                "calls": 23,
+                "selfMs": 3.371,
+                "cumulativeMs": 2158.55
+              },
+              {
+                "function": "~:0:<method 'readinto' of '_io.BufferedReader' objects>",
+                "calls": 2000,
+                "selfMs": 1939.571,
+                "cumulativeMs": 1939.571
+              },
+              {
+                "function": "runtime.py:93:embed_text",
+                "calls": 1,
+                "selfMs": 0.032,
+                "cumulativeMs": 896.071
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 15,
+                "selfMs": 0.03,
+                "cumulativeMs": 444.237
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.08,
+                "cumulativeMs": 444.173
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.024,
+                "cumulativeMs": 443.291
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 442.523,
+                "cumulativeMs": 442.523
+              },
+              {
+                "function": "runtime.py:70:text_session",
+                "calls": 1,
+                "selfMs": 0.013,
+                "cumulativeMs": 436.801
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:474:__init__",
+                "calls": 1,
+                "selfMs": 0.016,
+                "cumulativeMs": 436.743
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:551:_create_inference_session",
+                "calls": 1,
+                "selfMs": 109.634,
+                "cumulativeMs": 436.713
+              },
+              {
+                "function": "desktop_service.py:112:_semantic",
+                "calls": 1,
+                "selfMs": 61.54,
+                "cumulativeMs": 428.922
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:308:run",
+                "calls": 1,
+                "selfMs": 0.009,
+                "cumulativeMs": 401.058
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.run>",
+                "calls": 1,
+                "selfMs": 401.009,
+                "cumulativeMs": 401.045
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.016,
+                "cumulativeMs": 381.905
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.initialize_session>",
+                "calls": 1,
+                "selfMs": 327.027,
+                "cumulativeMs": 327.027
+              },
+              {
+                "function": "~:0:<method 'update' of '_hashlib.HASH' objects>",
+                "calls": 1977,
+                "selfMs": 215.486,
+                "cumulativeMs": 215.486
+              },
+              {
+                "function": "~:0:<method 'fetchall' of 'sqlite3.Cursor' objects>",
+                "calls": 1,
+                "selfMs": 150.398,
+                "cumulativeMs": 150.398
+              },
+              {
+                "function": "desktop_service.py:179:<setcomp>",
+                "calls": 1,
+                "selfMs": 119.516,
+                "cumulativeMs": 119.516
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id FROM audio_files a WHERE a.available=1",
+                "plan": [
+                  "SCAN a"
+                ]
+              },
+              {
+                "sql": "SELECT * FROM vector_generations WHERE state='active'",
+                "plan": [
+                  "SCAN vector_generations"
+                ]
+              },
+              {
+                "sql": "SELECT row_index,file_id FROM vector_rows WHERE generation_id=? ORDER BY row_index",
+                "plan": [
+                  "SEARCH vector_rows USING INDEX sqlite_autoindex_vector_rows_1 (generation_id=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-new-query-1",
+            "params": {
+              "query": "wind blowing through trees",
+              "mode": "semantic",
+              "sort": "relevance",
+              "limit": 200
+            },
+            "wallMs": 1500.796,
+            "elapsedMs": 1487,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "b06d842b17d62916510e9d9ab0c065b6b2f2cf8bf53bec14d45c00d39d9e439b",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 76.074,
+                "cumulativeMs": 1486.712
+              },
+              {
+                "function": "desktop_service.py:112:_semantic",
+                "calls": 1,
+                "selfMs": 62.663,
+                "cumulativeMs": 451.704
+              },
+              {
+                "function": "runtime.py:93:embed_text",
+                "calls": 1,
+                "selfMs": 0.022,
+                "cumulativeMs": 400.642
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:308:run",
+                "calls": 1,
+                "selfMs": 0.008,
+                "cumulativeMs": 400.431
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.run>",
+                "calls": 1,
+                "selfMs": 400.414,
+                "cumulativeMs": 400.414
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.017,
+                "cumulativeMs": 263.653
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.121,
+                "cumulativeMs": 263.576
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.024,
+                "cumulativeMs": 262.845
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 261.371,
+                "cumulativeMs": 261.371
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.042,
+                "cumulativeMs": 188.679
+              },
+              {
+                "function": "~:0:<method 'fetchall' of 'sqlite3.Cursor' objects>",
+                "calls": 1,
+                "selfMs": 169.13,
+                "cumulativeMs": 169.13
+              },
+              {
+                "function": "desktop_service.py:179:<setcomp>",
+                "calls": 1,
+                "selfMs": 121.947,
+                "cumulativeMs": 121.947
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 58.93,
+                "cumulativeMs": 111.726
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 83.343,
+                "cumulativeMs": 101.657
+              },
+              {
+                "function": "~:0:<method 'extend' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 11.951,
+                "cumulativeMs": 97.442
+              },
+              {
+                "function": "desktop_service.py:131:<genexpr>",
+                "calls": 157519,
+                "selfMs": 85.491,
+                "cumulativeMs": 85.491
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.024,
+                "cumulativeMs": 75.485
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 630101,
+                "selfMs": 40.515,
+                "cumulativeMs": 40.515
+              },
+              {
+                "function": "desktop_service.py:135:<lambda>",
+                "calls": 157518,
+                "selfMs": 29.563,
+                "cumulativeMs": 29.563
+              },
+              {
+                "function": "desktop_service.py:223:<lambda>",
+                "calls": 157518,
+                "selfMs": 23.233,
+                "cumulativeMs": 23.233
+              },
+              {
+                "function": "desktop_service.py:124:<listcomp>",
+                "calls": 1,
+                "selfMs": 17.424,
+                "cumulativeMs": 17.424
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 157520,
+                "selfMs": 16.091,
+                "cumulativeMs": 16.091
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id FROM audio_files a WHERE a.available=1",
+                "plan": [
+                  "SCAN a"
+                ]
+              },
+              {
+                "sql": "SELECT * FROM vector_generations WHERE state='active'",
+                "plan": [
+                  "SCAN vector_generations"
+                ]
+              },
+              {
+                "sql": "SELECT row_index,file_id FROM vector_rows WHERE generation_id=? ORDER BY row_index",
+                "plan": [
+                  "SEARCH vector_rows USING INDEX sqlite_autoindex_vector_rows_1 (generation_id=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-new-query-2",
+            "params": {
+              "query": "water splashing in a pool",
+              "mode": "semantic",
+              "sort": "relevance",
+              "limit": 200
+            },
+            "wallMs": 1885.383,
+            "elapsedMs": 1856,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "05595974a649ac654c8cc02af86114d3df230197178026358018fde7b3ebbdac",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 83.114,
+                "cumulativeMs": 1855.56
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.023,
+                "cumulativeMs": 532.57
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.057,
+                "cumulativeMs": 532.498
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.033,
+                "cumulativeMs": 531.456
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 530.315,
+                "cumulativeMs": 530.315
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.02,
+                "cumulativeMs": 465.187
+              },
+              {
+                "function": "desktop_service.py:112:_semantic",
+                "calls": 1,
+                "selfMs": 54.983,
+                "cumulativeMs": 424.019
+              },
+              {
+                "function": "runtime.py:93:embed_text",
+                "calls": 1,
+                "selfMs": 0.024,
+                "cumulativeMs": 382.126
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:308:run",
+                "calls": 1,
+                "selfMs": 0.009,
+                "cumulativeMs": 381.822
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.run>",
+                "calls": 1,
+                "selfMs": 381.805,
+                "cumulativeMs": 381.805
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 170.25,
+                "cumulativeMs": 206.817
+              },
+              {
+                "function": "~:0:<method 'fetchall' of 'sqlite3.Cursor' objects>",
+                "calls": 1,
+                "selfMs": 169.517,
+                "cumulativeMs": 169.517
+              },
+              {
+                "function": "desktop_service.py:179:<setcomp>",
+                "calls": 1,
+                "selfMs": 134.986,
+                "cumulativeMs": 134.986
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 63.308,
+                "cumulativeMs": 124.412
+              },
+              {
+                "function": "~:0:<method 'extend' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 9.955,
+                "cumulativeMs": 84.223
+              },
+              {
+                "function": "desktop_service.py:131:<genexpr>",
+                "calls": 157519,
+                "selfMs": 74.269,
+                "cumulativeMs": 74.269
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.031,
+                "cumulativeMs": 68.335
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 630101,
+                "selfMs": 57.392,
+                "cumulativeMs": 57.392
+              },
+              {
+                "function": "desktop_service.py:223:<lambda>",
+                "calls": 157518,
+                "selfMs": 32.596,
+                "cumulativeMs": 32.596
+              },
+              {
+                "function": "desktop_service.py:135:<lambda>",
+                "calls": 157518,
+                "selfMs": 28.508,
+                "cumulativeMs": 28.508
+              },
+              {
+                "function": "desktop_service.py:124:<listcomp>",
+                "calls": 1,
+                "selfMs": 16.267,
+                "cumulativeMs": 16.267
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 157520,
+                "selfMs": 14.648,
+                "cumulativeMs": 14.648
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id FROM audio_files a WHERE a.available=1",
+                "plan": [
+                  "SCAN a"
+                ]
+              },
+              {
+                "sql": "SELECT * FROM vector_generations WHERE state='active'",
+                "plan": [
+                  "SCAN vector_generations"
+                ]
+              },
+              {
+                "sql": "SELECT row_index,file_id FROM vector_rows WHERE generation_id=? ORDER BY row_index",
+                "plan": [
+                  "SEARCH vector_rows USING INDEX sqlite_autoindex_vector_rows_1 (generation_id=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "warm-repeat-query",
+            "params": {
+              "query": "a heavy metal door slams shut",
+              "mode": "semantic",
+              "sort": "relevance",
+              "limit": 200
+            },
+            "wallMs": 2532.641,
+            "elapsedMs": 2503,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "d9decc4d4e857aecb24dfc7daafc6387b8e931ae8c591e1dbfeb6f70dd6a3435",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 121.507,
+                "cumulativeMs": 2502.559
+              },
+              {
+                "function": "desktop_service.py:112:_semantic",
+                "calls": 1,
+                "selfMs": 87.396,
+                "cumulativeMs": 673.478
+              },
+              {
+                "function": "runtime.py:93:embed_text",
+                "calls": 1,
+                "selfMs": 0.035,
+                "cumulativeMs": 585.313
+              },
+              {
+                "function": "onnxruntime_inference_collection.py:308:run",
+                "calls": 1,
+                "selfMs": 0.013,
+                "cumulativeMs": 585.021
+              },
+              {
+                "function": "~:0:<built-in method onnxruntime.capi.onnxruntime_pybind11_state.run>",
+                "calls": 1,
+                "selfMs": 584.995,
+                "cumulativeMs": 584.995
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 14,
+                "selfMs": 0.024,
+                "cumulativeMs": 561.577
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 8,
+                "selfMs": 0.056,
+                "cumulativeMs": 561.503
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 7,
+                "selfMs": 0.032,
+                "cumulativeMs": 560.533
+              },
+              {
+                "function": "~:0:<method '__exit__' of 'sqlite3.Connection' objects>",
+                "calls": 4,
+                "selfMs": 559.575,
+                "cumulativeMs": 559.575
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 6,
+                "selfMs": 0.022,
+                "cumulativeMs": 524.784
+              },
+              {
+                "function": "~:0:<method 'fetchall' of 'sqlite3.Cursor' objects>",
+                "calls": 1,
+                "selfMs": 252.517,
+                "cumulativeMs": 252.517
+              },
+              {
+                "function": "desktop_service.py:179:<setcomp>",
+                "calls": 1,
+                "selfMs": 229.88,
+                "cumulativeMs": 229.88
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 179.372,
+                "cumulativeMs": 216.819
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 95.595,
+                "cumulativeMs": 175.307
+              },
+              {
+                "function": "~:0:<method 'extend' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 15.568,
+                "cumulativeMs": 140.445
+              },
+              {
+                "function": "desktop_service.py:131:<genexpr>",
+                "calls": 157519,
+                "selfMs": 124.876,
+                "cumulativeMs": 124.876
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 630101,
+                "selfMs": 67.699,
+                "cumulativeMs": 67.699
+              },
+              {
+                "function": "desktop_service.py:135:<lambda>",
+                "calls": 157518,
+                "selfMs": 41.345,
+                "cumulativeMs": 41.345
+              },
+              {
+                "function": "desktop_service.py:223:<lambda>",
+                "calls": 157518,
+                "selfMs": 38.366,
+                "cumulativeMs": 38.366
+              },
+              {
+                "function": "organization.py:235:record_search",
+                "calls": 1,
+                "selfMs": 0.027,
+                "cumulativeMs": 37.607
+              },
+              {
+                "function": "desktop_service.py:124:<listcomp>",
+                "calls": 1,
+                "selfMs": 35.059,
+                "cumulativeMs": 35.059
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 157520,
+                "selfMs": 21.691,
+                "cumulativeMs": 21.691
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id FROM audio_files a WHERE a.available=1",
+                "plan": [
+                  "SCAN a"
+                ]
+              },
+              {
+                "sql": "SELECT * FROM vector_generations WHERE state='active'",
+                "plan": [
+                  "SCAN vector_generations"
+                ]
+              },
+              {
+                "sql": "SELECT row_index,file_id FROM vector_rows WHERE generation_id=? ORDER BY row_index",
+                "plan": [
+                  "SEARCH vector_rows USING INDEX sqlite_autoindex_vector_rows_1 (generation_id=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "token-page",
+            "params": {
+              "session_id": "5acc4912-9ada-4a11-98ec-f9d42a1e9115",
+              "offset": 200,
+              "limit": 200
+            },
+            "wallMs": 11.454,
+            "elapsedMs": 11,
+            "total": 157518,
+            "warning": null,
+            "membershipSha256": "848c61d7218a5f9590f63e1ae0e0df50af31dd344447277b1dcfb0bf3d1c558a",
+            "orderedRowsSha256": "d9decc4d4e857aecb24dfc7daafc6387b8e931ae8c591e1dbfeb6f70dd6a3435",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 0.017,
+                "cumulativeMs": 11.441
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 2.642,
+                "cumulativeMs": 11.406
+              },
+              {
+                "function": "desktop_service.py:247:_record",
+                "calls": 200,
+                "selfMs": 1.352,
+                "cumulativeMs": 7.946
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 201,
+                "selfMs": 0.2,
+                "cumulativeMs": 4.97
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 202,
+                "selfMs": 4.703,
+                "cumulativeMs": 4.703
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 1.633,
+                "cumulativeMs": 1.633
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 4,
+                "selfMs": 0.005,
+                "cumulativeMs": 0.686
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 2,
+                "selfMs": 0.007,
+                "cumulativeMs": 0.684
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 2,
+                "selfMs": 0.016,
+                "cumulativeMs": 0.664
+              },
+              {
+                "function": "contextlib.py:132:__enter__",
+                "calls": 2,
+                "selfMs": 0.006,
+                "cumulativeMs": 0.407
+              },
+              {
+                "function": "~:0:<built-in method _sqlite3.connect>",
+                "calls": 1,
+                "selfMs": 0.278,
+                "cumulativeMs": 0.356
+              },
+              {
+                "function": "contextlib.py:141:__exit__",
+                "calls": 2,
+                "selfMs": 0.005,
+                "cumulativeMs": 0.286
+              },
+              {
+                "function": "~:0:<method 'close' of 'sqlite3.Connection' objects>",
+                "calls": 1,
+                "selfMs": 0.25,
+                "cumulativeMs": 0.25
+              },
+              {
+                "function": "contextlib.py:299:helper",
+                "calls": 2,
+                "selfMs": 0.007,
+                "cumulativeMs": 0.083
+              },
+              {
+                "function": "contextlib.py:104:__init__",
+                "calls": 2,
+                "selfMs": 0.065,
+                "cumulativeMs": 0.075
+              },
+              {
+                "function": "~:0:<method 'startswith' of 'str' objects>",
+                "calls": 201,
+                "selfMs": 0.058,
+                "cumulativeMs": 0.058
+              },
+              {
+                "function": "functools.py:518:decorating_function",
+                "calls": 1,
+                "selfMs": 0.006,
+                "cumulativeMs": 0.054
+              },
+              {
+                "function": "functools.py:35:update_wrapper",
+                "calls": 1,
+                "selfMs": 0.016,
+                "cumulativeMs": 0.049
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 200,
+                "selfMs": 0.035,
+                "cumulativeMs": 0.035
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 200,
+                "selfMs": 0.032,
+                "cumulativeMs": 0.032
+              },
+              {
+                "function": "~:0:<built-in method builtins.getattr>",
+                "calls": 9,
+                "selfMs": 0.029,
+                "cumulativeMs": 0.029
+              },
+              {
+                "function": "pathlib.py:546:__fspath__",
+                "calls": 1,
+                "selfMs": 0.004,
+                "cumulativeMs": 0.019
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "parent-refinement",
+            "params": {
+              "query": "metal door",
+              "mode": "keyword",
+              "sort": "duration",
+              "within_session": "5acc4912-9ada-4a11-98ec-f9d42a1e9115",
+              "limit": 200
+            },
+            "wallMs": 424.27,
+            "elapsedMs": 419,
+            "total": 3065,
+            "warning": null,
+            "membershipSha256": "a4c55b66319c4601c5eef250ae34fb78cf3f9ec2363b36ff604e1fbf33d1b5f6",
+            "orderedRowsSha256": "6780573c7069b4c1a5201cb17379eaa5a8765d4c8cea74292009d730f58309fd",
+            "profile": [
+              {
+                "function": "desktop_service.py:153:search",
+                "calls": 1,
+                "selfMs": 20.292,
+                "cumulativeMs": 419.364
+              },
+              {
+                "function": "desktop_service.py:179:<setcomp>",
+                "calls": 1,
+                "selfMs": 238.966,
+                "cumulativeMs": 238.966
+              },
+              {
+                "function": "~:0:<method 'intersection_update' of 'set' objects>",
+                "calls": 1,
+                "selfMs": 44.357,
+                "cumulativeMs": 76.07
+              },
+              {
+                "function": "desktop_service.py:181:<genexpr>",
+                "calls": 157519,
+                "selfMs": 31.713,
+                "cumulativeMs": 31.713
+              },
+              {
+                "function": "~:0:<method 'update' of 'dict' objects>",
+                "calls": 9,
+                "selfMs": 27.78,
+                "cumulativeMs": 27.78
+              },
+              {
+                "function": "profile_search.py:51:execute",
+                "calls": 212,
+                "selfMs": 0.268,
+                "cumulativeMs": 27.24
+              },
+              {
+                "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+                "calls": 214,
+                "selfMs": 26.873,
+                "cumulativeMs": 26.873
+              },
+              {
+                "function": "~:0:<built-in method builtins.sorted>",
+                "calls": 2,
+                "selfMs": 11.061,
+                "cumulativeMs": 12.293
+              },
+              {
+                "function": "desktop_service.py:137:_search_page",
+                "calls": 1,
+                "selfMs": 2.659,
+                "cumulativeMs": 10.86
+              },
+              {
+                "function": "desktop_service.py:247:_record",
+                "calls": 200,
+                "selfMs": 1.351,
+                "cumulativeMs": 7.662
+              },
+              {
+                "function": "search_sessions.py:42:put",
+                "calls": 1,
+                "selfMs": 3.051,
+                "cumulativeMs": 3.745
+              },
+              {
+                "function": "~:0:<method 'sort' of 'list' objects>",
+                "calls": 1,
+                "selfMs": 1.341,
+                "cumulativeMs": 2.434
+              },
+              {
+                "function": "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>",
+                "calls": 200,
+                "selfMs": 1.644,
+                "cumulativeMs": 1.644
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 12287,
+                "selfMs": 1.38,
+                "cumulativeMs": 1.38
+              },
+              {
+                "function": "desktop_service.py:234:<lambda>",
+                "calls": 3065,
+                "selfMs": 1.093,
+                "cumulativeMs": 1.093
+              },
+              {
+                "function": "~:0:<built-in method builtins.next>",
+                "calls": 9,
+                "selfMs": 0.009,
+                "cumulativeMs": 1.059
+              },
+              {
+                "function": "profile_search.py:56:observed_connect",
+                "calls": 4,
+                "selfMs": 0.01,
+                "cumulativeMs": 1.054
+              },
+              {
+                "function": "desktop_store.py:29:connect",
+                "calls": 4,
+                "selfMs": 0.021,
+                "cumulativeMs": 1.028
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 3072,
+                "selfMs": 0.782,
+                "cumulativeMs": 0.782
+              },
+              {
+                "function": "desktop_service.py:215:<listcomp>",
+                "calls": 1,
+                "selfMs": 0.764,
+                "cumulativeMs": 0.764
+              },
+              {
+                "function": "~:0:<method 'join' of 'str' objects>",
+                "calls": 9,
+                "selfMs": 0.35,
+                "cumulativeMs": 0.653
+              },
+              {
+                "function": "desktop_service.py:223:<lambda>",
+                "calls": 3065,
+                "selfMs": 0.644,
+                "cumulativeMs": 0.644
+              }
+            ],
+            "sqlPlans": [
+              {
+                "sql": "SELECT a.id FROM audio_files a WHERE a.available=1",
+                "plan": [
+                  "SCAN a"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(detail_fts) FROM detail_fts JOIN audio_files a ON a.id=detail_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE detail_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN detail_fts VIRTUAL TABLE INDEX 0:M5",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,bm25(audio_files_fts) FROM audio_files_fts JOIN audio_files a ON a.id=audio_files_fts.rowid LEFT JOIN audio_details d ON d.file_id=a.id WHERE d.file_id IS NULL AND audio_files_fts MATCH ? AND a.available=1",
+                "plan": [
+                  "SCAN audio_files_fts VIRTUAL TABLE INDEX 0:M3",
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.id,d.duration_ms FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+                ]
+              },
+              {
+                "sql": "SELECT a.*,d.*,EXISTS(SELECT 1 FROM favorites f WHERE f.file_id=a.id) AS favorite FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id WHERE a.id=?",
+                "plan": [
+                  "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+                  "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+                  "CORRELATED SCALAR SUBQUERY 1",
+                  "SEARCH f USING INTEGER PRIMARY KEY (rowid=?)"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

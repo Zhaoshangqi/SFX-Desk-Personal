@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "recordedAt": "2026-09-09T05:26:07.6993229+08:00",
+  "disposition": "accepted_increment_preview_only",
+  "candidate": "portable-candidates/browse-read-20260909-0445/SFX Desk Personal",
+  "fullGoalComplete": false,
+  "fullPerformanceParityProven": false,
+  "masterPhase": "R2 in_progress; remaining R2/R3-R9 and all57 rows retained",
+  "sourceManifest": "reports/browse-read-source-manifest-2026-09-09.json",
+  "sourceManifestSha256": "dbccaf4a6c06685a5c221d9ae362f103395049735438a7bfafe0d2f751422f7e",
+  "sourceFiles": 254,
+  "sourceMatched": true,
+  "packageManifest": "reports/browse-read-package-manifest-2026-09-09.json",
+  "packageManifestSha256": "aa8a561fbbd2bcbe7afaafbf7431ecc401a084a41d8684169fb5784e98b5efb7",
+  "packageFiles": 297,
+  "appSha256": "09cad36be933508ce3ba88a5ecc796640cc07d0af4118107d0527abddf2dcaee",
+  "workerSha256": "833f45169e5e6f7579b12e4876fe9e2d8a73197772f51f72903d1103e806f46e",
+  "schemaVersion": 6,
+  "ownerVersion": 1,
+  "previousPreview": {
+    "candidate": "result-columns-owned-20260909-0400",
+    "appSha256": "07589c5d3a92cb3f9c32585bec4cc5d9db614094cfd71f5cddcd72a52625229f",
+    "workerSha256": "b2b43a25414503cbaae75665f11a72dc14e47c6049d1c4573f339f30decc22d7",
+    "hashesUnchanged": true
+  },
+  "productionChangeScope": "desktop_service.py only; native/frontend sources unchanged, strict frontend/release builds pass; full frontend/native suites not rerun this increment",
+  "tests": {
+    "browse": {
+      "passed": 32,
+      "runs": [
+        {
+          "passed": 31,
+          "seconds": 867.58,
+          "log": ".cache/browse-catalog-read-green.log"
+        },
+        {
+          "passed": 1,
+          "seconds": 49.39,
+          "log": ".cache/browse-catalog-read-review-guard.log"
+        }
+      ]
+    },
+    "existingSearchRegression": {
+      "passed": 36,
+      "seconds": 636.69,
+      "log": ".cache/browse-search-regressions.log"
+    },
+    "benchmarkGuards": {
+      "passed": 81,
+      "seconds": 68.88,
+      "log": ".cache/browse-benchmark-guards-accepted.log"
+    }
+  },
+  "paired": {
+    "report": "reports/browse-read-paired-2026-09-09.json",
+    "passed": true,
+    "families": 6,
+    "firstCallsPerFamilyAndWorker": 1,
+    "warmSamplesPerFamilyAndWorker": 20,
+    "initialCompleteOrderedRowsEqual": true,
+    "proofScope": "Initial snapshot per query and Worker only; repeated samples compare first50 rows, total and stable diagnostics, not every repeated tail.",
+    "originalAppCompared": false,
+    "modelInferenceIncluded": false,
+    "nativeGuiTiming": false
+  },
+  "scopes": {
+    "report": "reports/search-scopes-2026-09-08-210333-702357-43824.json",
+    "passed": true,
+    "calls": 321,
+    "warmCoverageComplete": true,
+    "counts": {
+      "availableFiles": 157738,
+      "activeAvailableVectorFiles": 157518
+    },
+    "catalogInputsUnchanged": true,
+    "sourceUnchanged": true,
+    "vectorStatsUnchanged": true,
+    "historyDrains": 4
+  },
+  "packaged": {
+    "report": "reports/packaged-worker-2026-09-09-050932.json",
+    "exitCode": 0,
+    "ownersReturned": true,
+    "clipSamplesExact": true,
+    "sourceAudioUnchanged": true,
+    "modelFreeRestart": {
+      "nodeId": "ad0b4ea6-b304-4ccb-9ac9-605d24b63686",
+      "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-1d72c243-e598-4c30-b018-aa17066547fa\\tree-restart-empty-models",
+      "emptyModelDirectory": true,
+      "orderedIdsAndScoresExact": true,
+      "diagnosticsExact": true,
+      "total": 1,
+      "livePageExact": true,
+      "process": {
+        "label": "tree-model-free-restart",
+        "pid": 8736,
+        "outcome": "normal_eof",
+        "exitCode": 0,
+        "readerStopped": true,
+        "exited": true,
+        "requests": {
+          "health": 1,
+          "search": 2
+        }
+      }
+    }
+  },
+  "defaultDataExists": false,
+  "desktopControlled": false,
+  "actualDawDropTested": false
+}

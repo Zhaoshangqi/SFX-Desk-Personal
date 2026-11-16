@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "passed": true,
+  "createdAt": "2026-09-08T17:51:15.778194+00:00",
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-tree-verifier-b24492c6-922f-4500-b9a6-99c9ca335d02",
+  "mode": "packaged-worker",
+  "workerPath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable-candidates\\identity-cache-reviewed-20260909-0145\\SFX Desk Personal\\resources\\worker\\sfx-worker.exe",
+  "workerSha256": "57b8d6cd20431420b1728078f08d10d7bd6f3254adca0c55f0e7c8cce91da9b4",
+  "processes": [
+    {
+      "label": "save",
+      "pid": 27308,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search": 2,
+        "save_search_node": 3,
+        "update_search_node": 1
+      }
+    },
+    {
+      "label": "restore",
+      "pid": 19048,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "list_search_nodes": 2,
+        "search": 4,
+        "delete_search_node": 1
+      }
+    },
+    {
+      "label": "deleted-restart",
+      "pid": 27576,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "list_search_nodes": 1
+      }
+    }
+  ],
+  "checks": {
+    "completeOrderedRows": true,
+    "duplicateSave": true,
+    "viewState": true,
+    "restart": true,
+    "noModelsAvailable": true,
+    "pageAfterRestore": true,
+    "fullParentRefinement": true,
+    "subtreeDeletionDurable": true,
+    "catalogUnchanged": true,
+    "noExtraRootHistory": true
+  },
+  "saveSeconds": 0.36613450000004377,
+  "restoreSeconds": 0.035888900005375035
+}

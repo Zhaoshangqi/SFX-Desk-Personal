@@ -1,0 +1,18 @@
+{
+  "title": "SFX Desk Personal",
+  "url": "http://tauri.localhost/",
+  "resultCount": 200,
+  "audio": {
+    "duration": 15.199688,
+    "currentTime": 0.161123,
+    "readyState": 4,
+    "src": "http://asset.localhost/E%3A%5Czhaoshangqi%5CAI%5Csoundseeker-model-kit%5Cportable%5CSFX%20Desk%20Personal%5Cdata%5Ccache%5Cpreviews%5C226853d6ba0a455e01608e9ac83e86d2eba027213bb3de7f1c23023d2709155f.wav"
+  },
+  "alerts": [],
+  "layout": {
+    "scrollWidth": 1440,
+    "width": 1440,
+    "scrollHeight": 900,
+    "height": 900
+  }
+}

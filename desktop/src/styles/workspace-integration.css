@@ -1,0 +1,11 @@
+.workspace-selector { display: inline-flex; align-items: center; gap: 5px; color: var(--text-muted); font-size: 11px; }
+.workspace-selector select { min-width: 110px; max-width: 175px; height: 28px; padding: 3px 7px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 4px; }
+.library-management__sections { display: flex; gap: 7px; padding: 8px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.library-management__sections [aria-pressed="true"] { color: var(--accent-strong); background: var(--selected); }
+.library-import-page { padding: 10px 0; }
+.workspace-mismatch { margin: 0; padding: 3px 9px; color: var(--text-muted); font-size: 11px; border-bottom: 1px solid var(--line); }
+@media (max-width: 1350px) {
+  .workspace-selector > span { display: none; }
+  .workspace-selector select { min-width: 100px; max-width: 135px; }
+  .workbench-topbar__actions { gap: 4px; }
+}

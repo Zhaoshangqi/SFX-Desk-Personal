@@ -1,0 +1,178 @@
+[
+  {
+    "failureTimeUtc": "2026-10-12T04:53:31.1449280+00:00",
+    "failureTimeChina": "2026-10-12 12:53:31.144",
+    "workerPid": 28144,
+    "eventCountWithinOneSecond": 2,
+    "securityEvents": [
+      {
+        "recordId": 2653,
+        "eventId": 4662,
+        "timeUtc": "2026-10-12T04:53:31.1520096Z",
+        "message": "Number: \"369941\"\nName: \"28808cb6\"\nConfidence: \"00000006\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.11 21:09:00:000\"\n",
+        "deltaMilliseconds": 7.082
+      },
+      {
+        "recordId": 2652,
+        "eventId": 4662,
+        "timeUtc": "2026-10-12T04:53:31.1043266Z",
+        "message": "Number: \"369941\"\nName: \"32d87a95\"\nConfidence: \"00000000\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.11 21:09:00:000\"\n",
+        "deltaMilliseconds": -40.601
+      }
+    ]
+  },
+  {
+    "failureTimeUtc": "2026-10-12T10:24:17.9837917+00:00",
+    "failureTimeChina": "2026-10-12 18:24:17.983",
+    "workerPid": 70704,
+    "eventCountWithinOneSecond": 2,
+    "securityEvents": [
+      {
+        "recordId": 2655,
+        "eventId": 4662,
+        "timeUtc": "2026-10-12T10:24:17.9120722Z",
+        "message": "Number: \"369941\"\nName: \"28808cb6\"\nConfidence: \"00000006\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.11 21:09:00:000\"\n",
+        "deltaMilliseconds": -71.72
+      },
+      {
+        "recordId": 2654,
+        "eventId": 4662,
+        "timeUtc": "2026-10-12T10:24:17.8439116Z",
+        "message": "Number: \"369941\"\nName: \"32d87a95\"\nConfidence: \"00000000\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.11 21:09:00:000\"\n",
+        "deltaMilliseconds": -139.88
+      }
+    ]
+  },
+  {
+    "failureTimeUtc": "2026-10-13T03:07:21.0923205+00:00",
+    "failureTimeChina": "2026-10-13 11:07:21.092",
+    "workerPid": 40220,
+    "eventCountWithinOneSecond": 2,
+    "securityEvents": [
+      {
+        "recordId": 2657,
+        "eventId": 4662,
+        "timeUtc": "2026-10-13T03:07:21.0357402Z",
+        "message": "Number: \"369941\"\nName: \"28808cb6\"\nConfidence: \"00000006\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.12 20:16:00:000\"\n",
+        "deltaMilliseconds": -56.58
+      },
+      {
+        "recordId": 2656,
+        "eventId": 4662,
+        "timeUtc": "2026-10-13T03:07:20.9777343Z",
+        "message": "Number: \"369941\"\nName: \"32d87a95\"\nConfidence: \"00000000\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.12 20:16:00:000\"\n",
+        "deltaMilliseconds": -114.586
+      }
+    ]
+  },
+  {
+    "failureTimeUtc": "2026-10-13T04:09:51.1179569+00:00",
+    "failureTimeChina": "2026-10-13 12:09:51.117",
+    "workerPid": 33684,
+    "eventCountWithinOneSecond": 2,
+    "securityEvents": [
+      {
+        "recordId": 2659,
+        "eventId": 4662,
+        "timeUtc": "2026-10-13T04:09:51.1253263Z",
+        "message": "Number: \"369941\"\nName: \"28808cb6\"\nConfidence: \"00000006\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.12 20:16:00:000\"\n",
+        "deltaMilliseconds": 7.369
+      },
+      {
+        "recordId": 2658,
+        "eventId": 4662,
+        "timeUtc": "2026-10-13T04:09:51.0701189Z",
+        "message": "Number: \"369941\"\nName: \"32d87a95\"\nConfidence: \"00000000\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.12 20:16:00:000\"\n",
+        "deltaMilliseconds": -47.838
+      }
+    ]
+  },
+  {
+    "failureTimeUtc": "2026-10-13T08:28:10.1435390+00:00",
+    "failureTimeChina": "2026-10-13 16:28:10.143",
+    "workerPid": 54280,
+    "eventCountWithinOneSecond": 2,
+    "securityEvents": [
+      {
+        "recordId": 2661,
+        "eventId": 4662,
+        "timeUtc": "2026-10-13T08:28:10.0600649Z",
+        "message": "Number: \"369941\"\nName: \"28808cb6\"\nConfidence: \"00000006\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.12 23:45:00:000\"\n",
+        "deltaMilliseconds": -83.474
+      },
+      {
+        "recordId": 2660,
+        "eventId": 4662,
+        "timeUtc": "2026-10-13T08:28:09.9779965Z",
+        "message": "Number: \"369941\"\nName: \"32d87a95\"\nConfidence: \"00000000\"\nProcessSha256: \"E8F6591616A79B7869221EF2A55CFA7BAF6BD569D062B925304A65954D01D792\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 3e3ea9f2-6959-4cfb-a8a5-edcaaa5ce084\"\nBases: \"2026.10.12 23:45:00:000\"\n",
+        "deltaMilliseconds": -165.542
+      }
+    ]
+  },
+  {
+    "failureTimeUtc": "2026-10-13T17:40:29.3377110+00:00",
+    "failureTimeChina": "2026-10-14 01:40:29.337",
+    "workerPid": 59620,
+    "eventCountWithinOneSecond": 2,
+    "securityEvents": [
+      {
+        "recordId": 2663,
+        "eventId": 4662,
+        "timeUtc": "2026-10-13T17:40:29.3673768Z",
+        "message": "Number: \"369941\"\nName: \"28808cb6\"\nConfidence: \"00000006\"\nProcessSha256: \"738F199055423858673653C1D5915290AFE7D183B876A1C36F05B5D96DAE15BB\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 55ee58b5-16d7-4853-befe-c715a1898db4\"\nBases: \"2026.10.13 14:25:00:000\"\n",
+        "deltaMilliseconds": 29.666
+      },
+      {
+        "recordId": 2662,
+        "eventId": 4662,
+        "timeUtc": "2026-10-13T17:40:29.3063753Z",
+        "message": "Number: \"369941\"\nName: \"32d87a95\"\nConfidence: \"00000000\"\nProcessSha256: \"738F199055423858673653C1D5915290AFE7D183B876A1C36F05B5D96DAE15BB\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session 55ee58b5-16d7-4853-befe-c715a1898db4\"\nBases: \"2026.10.13 14:25:00:000\"\n",
+        "deltaMilliseconds": -31.336
+      }
+    ]
+  },
+  {
+    "failureTimeUtc": "2026-10-14T07:16:06.5678288+00:00",
+    "failureTimeChina": "2026-10-14 15:16:06.567",
+    "workerPid": 59336,
+    "eventCountWithinOneSecond": 2,
+    "securityEvents": [
+      {
+        "recordId": 2665,
+        "eventId": 4662,
+        "timeUtc": "2026-10-14T07:16:06.4941423Z",
+        "message": "Number: \"369941\"\nName: \"28808cb6\"\nConfidence: \"00000006\"\nProcessSha256: \"738F199055423858673653C1D5915290AFE7D183B876A1C36F05B5D96DAE15BB\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session a96e9f39-0492-4607-8d2a-d2477f2b8d26\"\nBases: \"2026.10.13 19:35:00:000\"\n",
+        "deltaMilliseconds": -73.686
+      },
+      {
+        "recordId": 2664,
+        "eventId": 4662,
+        "timeUtc": "2026-10-14T07:16:06.4310707Z",
+        "message": "Number: \"369941\"\nName: \"32d87a95\"\nConfidence: \"00000000\"\nProcessSha256: \"738F199055423858673653C1D5915290AFE7D183B876A1C36F05B5D96DAE15BB\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session a96e9f39-0492-4607-8d2a-d2477f2b8d26\"\nBases: \"2026.10.13 19:35:00:000\"\n",
+        "deltaMilliseconds": -136.758
+      }
+    ]
+  },
+  {
+    "failureTimeUtc": "2026-10-14T11:09:04.2059426+00:00",
+    "failureTimeChina": "2026-10-14 19:09:04.205",
+    "workerPid": 44868,
+    "eventCountWithinOneSecond": 2,
+    "securityEvents": [
+      {
+        "recordId": 2667,
+        "eventId": 4662,
+        "timeUtc": "2026-10-14T11:09:04.2731211Z",
+        "message": "Number: \"369941\"\nName: \"28808cb6\"\nConfidence: \"00000006\"\nProcessSha256: \"738F199055423858673653C1D5915290AFE7D183B876A1C36F05B5D96DAE15BB\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session a96e9f39-0492-4607-8d2a-d2477f2b8d26\"\nBases: \"2026.10.14 08:41:00:000\"\n",
+        "deltaMilliseconds": 67.178
+      },
+      {
+        "recordId": 2666,
+        "eventId": 4662,
+        "timeUtc": "2026-10-14T11:09:04.2070512Z",
+        "message": "Number: \"369941\"\nName: \"32d87a95\"\nConfidence: \"00000000\"\nProcessSha256: \"738F199055423858673653C1D5915290AFE7D183B876A1C36F05B5D96DAE15BB\"\nProcessPath: \"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker\\sfx-worker.exe\"\nProcessCommandLine: \"\"f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\worker/sfx-worker.exe\" --data f:\\sfx-desk-personal\\data --models f:\\sfx-desk-personal\\app-library-controls-v31\\resources\\models --desktop-session a96e9f39-0492-4607-8d2a-d2477f2b8d26\"\nBases: \"2026.10.14 08:41:00:000\"\n",
+        "deltaMilliseconds": 1.109
+      }
+    ]
+  }
+]

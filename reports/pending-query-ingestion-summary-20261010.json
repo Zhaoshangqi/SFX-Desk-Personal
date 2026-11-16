@@ -1,0 +1,34 @@
+[
+  {
+    "report": "window-ingestion-1791603252139596600",
+    "files": 2662,
+    "stateReader": 0,
+    "means": {
+      "auto": 68.97063825000077,
+      "path": 59.53845625000395
+    },
+    "pendingSeconds": {
+      "auto": 8.503073599989875,
+      "path": 0.1420288000299479
+    },
+    "reductionPercent": 13.675648419850194,
+    "sourceUnchanged": true,
+    "allExact": true
+  },
+  {
+    "report": "window-ingestion-1791603598919969600",
+    "files": 2662,
+    "stateReader": 1,
+    "means": {
+      "auto": 62.484887749989866,
+      "path": 55.91682220000803
+    },
+    "pendingSeconds": {
+      "auto": 8.874245000071824,
+      "path": 0.11805879990424728
+    },
+    "reductionPercent": 10.511446505691936,
+    "sourceUnchanged": true,
+    "allExact": true
+  }
+]

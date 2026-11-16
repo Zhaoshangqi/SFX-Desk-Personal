@@ -1,0 +1,44 @@
+# Python and local development dependencies
+.venv/
+.venv-gpu/
+__pycache__/
+*.py[cod]
+*.egg-info/
+node_modules/
+.pytest_cache/
+.toolchains/
+
+# Imported libraries, indexes, profiles, and generated previews
+/indexes/
+/personal-data/
+/local-data/
+/data/
+
+# Rebuildable caches and historical build copies
+/.cache/
+/.tmp/
+dist/
+build/
+target/
+/portable/
+/portable-candidates/
+/releases/
+*.log
+*.dmp
+
+# Local credentials and editor/OS files
+.env
+.env.*
+!.env.example
+*.api_key
+.DS_Store
+Thumbs.db
+
+# This is the selected runnable distribution, not a build cache.
+# Its compiled Python extensions are required at runtime.
+!/distribution/
+!/distribution/windows-x64/
+!/distribution/windows-x64/**
+/distribution/windows-x64/data/
+/distribution/windows-x64/data-location.json
+/distribution/windows-x64/resources/worker-backup*/

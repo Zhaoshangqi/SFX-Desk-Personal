@@ -1,0 +1,45 @@
+<style>
+  .theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .theme-card{border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--surface);transition:.18s ease}
+  .theme-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.18)}
+  .theme-card.selected{outline:2px solid var(--accent);outline-offset:2px}
+  .shot{height:330px;padding:10px;font:10px/1.3 system-ui,sans-serif;display:flex;flex-direction:column;gap:7px}
+  .shot.teal{--bg:#0b0e13;--panel:#141922;--panel2:#1c2330;--line:#2c3543;--fg:#e8edf3;--muted:#7f8b9b;--hot:#6fe1bc;background:var(--bg);color:var(--fg)}
+  .shot.amber{--bg:#11100e;--panel:#1d1a16;--panel2:#29231c;--line:#3d3428;--fg:#f1ece5;--muted:#9b8d7b;--hot:#f2b75f;background:var(--bg);color:var(--fg)}
+  .shot.light{--bg:#edf1f5;--panel:#ffffff;--panel2:#f3f6f8;--line:#cbd3dc;--fg:#1e2935;--muted:#6e7a88;--hot:#287bda;background:var(--bg);color:var(--fg)}
+  .top,.bottom,.left,.center,.right{border:1px solid var(--line);background:var(--panel);border-radius:7px}
+  .top{height:34px;display:flex;align-items:center;gap:8px;padding:0 9px}
+  .logo{width:9px;height:9px;border-radius:50%;background:var(--hot);box-shadow:0 0 12px color-mix(in srgb,var(--hot) 65%,transparent)}
+  .query{flex:1;height:21px;background:var(--panel2);color:var(--muted);border-radius:5px;display:flex;align-items:center;padding:0 8px}
+  .body{flex:1;display:grid;grid-template-columns:22% 1fr 25%;gap:7px;min-height:0}
+  .left,.right{padding:7px}.center{padding:7px}
+  .nav{height:20px;padding:3px 6px;border-radius:4px;color:var(--muted);margin-bottom:3px}.nav.on{background:color-mix(in srgb,var(--hot) 18%,var(--panel));color:var(--fg)}
+  .thead,.row{display:grid;grid-template-columns:1.7fr .72fr .55fr .48fr;gap:4px;align-items:center;height:23px;border-bottom:1px solid var(--line)}
+  .thead{font-size:8px;color:var(--muted);letter-spacing:.06em}.row.on{background:color-mix(in srgb,var(--hot) 13%,var(--panel));color:var(--fg)}
+  .wave{height:44px;margin-top:14px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--hot) 0 2px,transparent 2px 5px);opacity:.72}
+  .art{height:70px;border-radius:7px;background:linear-gradient(135deg,color-mix(in srgb,var(--hot) 35%,var(--panel)),var(--panel2));display:grid;place-items:center;color:var(--hot);font-size:24px}
+  .meta{height:7px;border-radius:5px;background:var(--panel2);margin-top:8px}.meta.short{width:64%}
+  .bottom{height:38px;display:flex;align-items:center;gap:8px;padding:0 9px}.play{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--hot);color:var(--bg)}.seek{height:5px;flex:1;border-radius:4px;background:linear-gradient(90deg,var(--hot) 40%,var(--panel2) 40%)}
+  .copy{padding:15px}.copy h3{font-size:16px;margin:0 0 6px}.copy p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}.badge{display:inline-block;margin-top:9px;padding:3px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-size:11px;font-weight:700}
+  @media(max-width:1050px){.theme-grid{grid-template-columns:1fr}.shot{height:300px}}
+</style>
+
+<h2>A 型工作台：选择视觉气质</h2>
+<p class="subtitle">布局保持一致，只比较长期使用时的对比度、疲劳度和专业感。</p>
+
+<div class="theme-grid">
+  <div class="theme-card option" data-choice="teal" onclick="toggleSelect(this)">
+    <div class="shot teal"><div class="top"><span class="logo"></span><b>SFX Desk</b><div class="query">搜索：heavy mechanical impact</div><span>⌘K</span></div><div class="body"><div class="left"><div class="nav on">智能搜索</div><div class="nav">全部素材</div><div class="nav">收藏与标签</div><div class="nav">播放列表</div><div class="nav">效果与分层</div><div class="nav">DAW 发送</div></div><div class="center"><div class="thead"><span>名称</span><span>UCS</span><span>时长</span><span>评分</span></div><div class="row on"><span>Machine_Impact_Heavy</span><span>MACH</span><span>1.8s</span><span>.91</span></div><div class="row"><span>Metal_Hit_Industrial</span><span>METL</span><span>2.1s</span><span>.86</span></div><div class="row"><span>Hydraulic_Stop_03</span><span>MECH</span><span>1.4s</span><span>.79</span></div><div class="wave"></div></div><div class="right"><div class="art">⌁</div><b style="display:block;margin-top:9px">Machine Impact</b><div class="meta"></div><div class="meta"></div><div class="meta short"></div></div></div><div class="bottom"><span class="play">▶</span><span>Machine_Impact_Heavy.wav</span><div class="seek"></div><span>1.8s</span></div></div>
+    <div class="copy"><h3>冷黑 · 薄荷绿</h3><p>现代、克制，波形和选中态清晰；暗房与长时间声音工作最舒适。</p><span class="badge">推荐</span></div>
+  </div>
+
+  <div class="theme-card option" data-choice="amber" onclick="toggleSelect(this)">
+    <div class="shot amber"><div class="top"><span class="logo"></span><b>SFX Desk</b><div class="query">搜索：heavy mechanical impact</div><span>⌘K</span></div><div class="body"><div class="left"><div class="nav on">智能搜索</div><div class="nav">全部素材</div><div class="nav">收藏与标签</div><div class="nav">播放列表</div><div class="nav">效果与分层</div><div class="nav">DAW 发送</div></div><div class="center"><div class="thead"><span>名称</span><span>UCS</span><span>时长</span><span>评分</span></div><div class="row on"><span>Machine_Impact_Heavy</span><span>MACH</span><span>1.8s</span><span>.91</span></div><div class="row"><span>Metal_Hit_Industrial</span><span>METL</span><span>2.1s</span><span>.86</span></div><div class="row"><span>Hydraulic_Stop_03</span><span>MECH</span><span>1.4s</span><span>.79</span></div><div class="wave"></div></div><div class="right"><div class="art">◉</div><b style="display:block;margin-top:9px">Machine Impact</b><div class="meta"></div><div class="meta"></div><div class="meta short"></div></div></div><div class="bottom"><span class="play">▶</span><span>Machine_Impact_Heavy.wav</span><div class="seek"></div><span>1.8s</span></div></div>
+    <div class="copy"><h3>暖黑 · 琥珀橙</h3><p>更像传统录音棚硬件，温暖且有个性；高亮信息没有薄荷绿那么锐利。</p></div>
+  </div>
+
+  <div class="theme-card option" data-choice="light" onclick="toggleSelect(this)">
+    <div class="shot light"><div class="top"><span class="logo"></span><b>SFX Desk</b><div class="query">搜索：heavy mechanical impact</div><span>⌘K</span></div><div class="body"><div class="left"><div class="nav on">智能搜索</div><div class="nav">全部素材</div><div class="nav">收藏与标签</div><div class="nav">播放列表</div><div class="nav">效果与分层</div><div class="nav">DAW 发送</div></div><div class="center"><div class="thead"><span>名称</span><span>UCS</span><span>时长</span><span>评分</span></div><div class="row on"><span>Machine_Impact_Heavy</span><span>MACH</span><span>1.8s</span><span>.91</span></div><div class="row"><span>Metal_Hit_Industrial</span><span>METL</span><span>2.1s</span><span>.86</span></div><div class="row"><span>Hydraulic_Stop_03</span><span>MECH</span><span>1.4s</span><span>.79</span></div><div class="wave"></div></div><div class="right"><div class="art">⌁</div><b style="display:block;margin-top:9px">Machine Impact</b><div class="meta"></div><div class="meta"></div><div class="meta short"></div></div></div><div class="bottom"><span class="play">▶</span><span>Machine_Impact_Heavy.wav</span><div class="seek"></div><span>1.8s</span></div></div>
+    <div class="copy"><h3>浅灰 · 工具蓝</h3><p>白天办公清晰，接近专业资产管理工具；暗环境下更容易产生视觉疲劳。</p></div>
+  </div>
+</div>

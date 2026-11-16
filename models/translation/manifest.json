@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "architecture": "MarianMT",
+  "model": "Helsinki-NLP/opus-mt-zh-en",
+  "configSource": "https://huggingface.co/Helsinki-NLP/opus-mt-zh-en/blob/main/config.json",
+  "sourceWeightsSha256": "fb0882a1df575b2726aaae376bd570968128749bbf9fad78c543a9928db5463d",
+  "vocabSize": 65001,
+  "startId": 65000,
+  "padId": 65000,
+  "eosId": 0,
+  "maxSourceTokens": 256,
+  "maxTargetTokens": 96,
+  "beamSize": 4,
+  "files": {
+    "encoder.onnx": "fd43fd8ec66086d3525c9a71bc2409318837b3aef39824b166e8224491ecc394",
+    "decoder.onnx": "d843c01b903f0eadc8fcd10137e678097eef15b25f32544fd00171fa63d344b9",
+    "tokenizer-source.json": "e4b6a94a8b8471a1b440250ab0fe06ee82704d98f3b3cebdded4cce42fbf920e",
+    "tokenizer-target.json": "ab4761883775d6eb64fee34757db7452b5cd662552ee3c6f50e8d78a7a30594c",
+    "source-vocab.json": "c0f79ee4c413ccb24cd808a0c727eec85b2130f23c82802cc1caeb07b5f0d458"
+  },
+  "onnxParity": [
+    {
+      "batch": 1,
+      "sourceLength": 5,
+      "targetLength": 1,
+      "maxLogitError": 2.0503997802734375e-05
+    },
+    {
+      "batch": 1,
+      "sourceLength": 12,
+      "targetLength": 8,
+      "maxLogitError": 2.0742416381835938e-05
+    },
+    {
+      "batch": 4,
+      "sourceLength": 9,
+      "targetLength": 17,
+      "maxLogitError": 3.62396240234375e-05
+    }
+  ]
+}

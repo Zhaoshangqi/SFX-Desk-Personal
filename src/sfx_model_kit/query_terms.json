@@ -1,0 +1,852 @@
+{
+  "version": 1,
+  "sourceSha256": "4e3a37edb82b64bedf3bdc657f999944c232ee9bfbbba2b2d0f4fe435c4f7839",
+  "tableAddress": "0x143d0cdb8",
+  "entryCount": 211,
+  "terms": [
+    [
+      "迪吉里杜管",
+      "didgeridoo"
+    ],
+    [
+      "迪吉里杜笛",
+      "didgeridoo"
+    ],
+    [
+      "日本太鼓",
+      "taiko"
+    ],
+    [
+      "桶胴太鼓",
+      "okedo daiko"
+    ],
+    [
+      "团扇太鼓",
+      "uchiwa daiko"
+    ],
+    [
+      "巴拉莱卡",
+      "balalaika"
+    ],
+    [
+      "比利亚鼓",
+      "udu"
+    ],
+    [
+      "塔布拉鼓",
+      "darbuka"
+    ],
+    [
+      "迪吉里杜",
+      "didgeridoo"
+    ],
+    [
+      "噼里啪啦",
+      "crackling firecracker popping sizzle"
+    ],
+    [
+      "淅淅沥沥",
+      "drizzle light rain pattering"
+    ],
+    [
+      "滴滴答答",
+      "dripping water pattering ticking"
+    ],
+    [
+      "叽叽喳喳",
+      "birds chirping tweet chatter"
+    ],
+    [
+      "嘁哩喀喳",
+      "clattering rustling snapping crisp"
+    ],
+    [
+      "哐当哐当",
+      "clanking rattling metal rhythmic"
+    ],
+    [
+      "咔嚓咔嚓",
+      "cracking snapping crunching"
+    ],
+    [
+      "咕嘟咕嘟",
+      "bubbling boiling glugging"
+    ],
+    [
+      "噼啪噼啪",
+      "fire crackling popping sizzle"
+    ],
+    [
+      "伺服电机",
+      "servo motor"
+    ],
+    [
+      "推弹入膛",
+      "gun chamber round load"
+    ],
+    [
+      "枪机复进",
+      "gun bolt forward slide"
+    ],
+    [
+      "嘀嗒嘀嗒",
+      "ticking clock dripping"
+    ],
+    [
+      "赛博朋克",
+      "cyberpunk synth"
+    ],
+    [
+      "和太鼓",
+      "wadaiko"
+    ],
+    [
+      "三味线",
+      "shamisen"
+    ],
+    [
+      "曼陀铃",
+      "mandolin"
+    ],
+    [
+      "葫芦丝",
+      "hulusi"
+    ],
+    [
+      "金贝鼓",
+      "djembe"
+    ],
+    [
+      "卡宏鼓",
+      "cajon"
+    ],
+    [
+      "木箱鼓",
+      "cajon"
+    ],
+    [
+      "达布卡",
+      "darbuka"
+    ],
+    [
+      "卡巴萨",
+      "cabasa"
+    ],
+    [
+      "颤音琴",
+      "vibraphone"
+    ],
+    [
+      "钢片琴",
+      "glockenspiel"
+    ],
+    [
+      "陶罐鼓",
+      "udu"
+    ],
+    [
+      "维纳琴",
+      "veena"
+    ],
+    [
+      "嗵嗵鼓",
+      "tom-tom"
+    ],
+    [
+      "大太鼓",
+      "odaiko"
+    ],
+    [
+      "宫太鼓",
+      "miya daiko"
+    ],
+    [
+      "缔太鼓",
+      "shime daiko"
+    ],
+    [
+      "马头琴",
+      "morin khuur"
+    ],
+    [
+      "杜杜克",
+      "duduk"
+    ],
+    [
+      "都都克",
+      "duduk"
+    ],
+    [
+      "巴拉莱",
+      "balalaika"
+    ],
+    [
+      "乌德琴",
+      "oud"
+    ],
+    [
+      "金贝琴",
+      "djembe"
+    ],
+    [
+      "刚果鼓",
+      "conga"
+    ],
+    [
+      "钢舌鼓",
+      "tongue drum"
+    ],
+    [
+      "拍子木",
+      "hyoshigi"
+    ],
+    [
+      "冬不拉",
+      "dombra"
+    ],
+    [
+      "锡塔尔",
+      "sitar"
+    ],
+    [
+      "迪吉里",
+      "didgeridoo"
+    ],
+    [
+      "非洲鼓",
+      "djembe"
+    ],
+    [
+      "拇指琴",
+      "kalimba"
+    ],
+    [
+      "塔布拉",
+      "tabla"
+    ],
+    [
+      "手碟琴",
+      "handpan"
+    ],
+    [
+      "葫芦笙",
+      "hulusi"
+    ],
+    [
+      "颂钵琴",
+      "singing bowl"
+    ],
+    [
+      "轰隆隆",
+      "rumbling deep rumble rolling thunder"
+    ],
+    [
+      "哗啦啦",
+      "water rushing splash pouring clatter"
+    ],
+    [
+      "砰砰砰",
+      "rapid banging pounding knocking"
+    ],
+    [
+      "呼啦啦",
+      "flag flapping wind gust whoosh"
+    ],
+    [
+      "沙沙沙",
+      "rustling leaves grass rustle"
+    ],
+    [
+      "知更鸟",
+      "robin bird song"
+    ],
+    [
+      "猫头鹰",
+      "owl hoot"
+    ],
+    [
+      "加特林",
+      "gatling gun rapid fire"
+    ],
+    [
+      "消音枪",
+      "silenced gunshot suppressor"
+    ],
+    [
+      "响尾蛇",
+      "rattlesnake rattle hiss"
+    ],
+    [
+      "半兽人",
+      "orc creature growl"
+    ],
+    [
+      "魔鬼鱼",
+      "manta ray underwater"
+    ],
+    [
+      "换弹夹",
+      "gun magazine reload"
+    ],
+    [
+      "退弹夹",
+      "gun magazine eject"
+    ],
+    [
+      "插弹夹",
+      "gun magazine insert click"
+    ],
+    [
+      "开保险",
+      "gun safety switch off click"
+    ],
+    [
+      "拉套筒",
+      "pistol slide rack"
+    ],
+    [
+      "上发条",
+      "wind up clockwork ratchet"
+    ],
+    [
+      "换弹匣",
+      "gun magazine reload mag swap"
+    ],
+    [
+      "哒哒哒",
+      "machine gun rapid fire gunfire"
+    ],
+    [
+      "突突突",
+      "machine gun automatic gunfire engine"
+    ],
+    [
+      "电磁炮",
+      "railgun"
+    ],
+    [
+      "机械臂",
+      "robot arm servo"
+    ],
+    [
+      "太鼓",
+      "taiko"
+    ],
+    [
+      "战鼓",
+      "war drum"
+    ],
+    [
+      "唢呐",
+      "suona"
+    ],
+    [
+      "尺八",
+      "shakuhachi"
+    ],
+    [
+      "沙锤",
+      "maracas"
+    ],
+    [
+      "沙球",
+      "maracas"
+    ],
+    [
+      "颂钵",
+      "singing bowl"
+    ],
+    [
+      "钢舌",
+      "tongue drum"
+    ],
+    [
+      "风铃",
+      "furin"
+    ],
+    [
+      "能管",
+      "nohkan"
+    ],
+    [
+      "筱笛",
+      "shinobue"
+    ],
+    [
+      "筚篥",
+      "guanzi"
+    ],
+    [
+      "篳篥",
+      "hichiriki"
+    ],
+    [
+      "班卓",
+      "banjo"
+    ],
+    [
+      "金贝",
+      "djembe"
+    ],
+    [
+      "卡宏",
+      "cajon"
+    ],
+    [
+      "洞箫",
+      "dongxiao"
+    ],
+    [
+      "瑶琴",
+      "guqin"
+    ],
+    [
+      "扬琴",
+      "yangqin"
+    ],
+    [
+      "柳琴",
+      "liuqin"
+    ],
+    [
+      "月琴",
+      "yueqin"
+    ],
+    [
+      "古琴",
+      "guqin"
+    ],
+    [
+      "古筝",
+      "guzheng"
+    ],
+    [
+      "二胡",
+      "erhu"
+    ],
+    [
+      "板胡",
+      "banhu"
+    ],
+    [
+      "京胡",
+      "jinghu"
+    ],
+    [
+      "编钟",
+      "bianzhong"
+    ],
+    [
+      "梆子",
+      "bangzi"
+    ],
+    [
+      "木鱼",
+      "wooden fish"
+    ],
+    [
+      "三线",
+      "sanshin"
+    ],
+    [
+      "笛子",
+      "dizi"
+    ],
+    [
+      "手碟",
+      "handpan"
+    ],
+    [
+      "风笛",
+      "bagpipes"
+    ],
+    [
+      "排箫",
+      "panpipes"
+    ],
+    [
+      "潘笛",
+      "panpipes"
+    ],
+    [
+      "口簧",
+      "jew's harp"
+    ],
+    [
+      "口弦",
+      "jew's harp"
+    ],
+    [
+      "锯琴",
+      "musical saw"
+    ],
+    [
+      "巴乌",
+      "bawu"
+    ],
+    [
+      "钢鼓",
+      "steelpan"
+    ],
+    [
+      "琵琶",
+      "pipa"
+    ],
+    [
+      "嗷呜",
+      "wolf howl beast howl"
+    ],
+    [
+      "哈欠",
+      "yawn"
+    ],
+    [
+      "哐当",
+      "clang clatter metal crash"
+    ],
+    [
+      "哐啷",
+      "clang clatter metal rattle"
+    ],
+    [
+      "当啷",
+      "clang metal clatter"
+    ],
+    [
+      "叮当",
+      "jingle clink ding metal"
+    ],
+    [
+      "咔嚓",
+      "snap crack crunch shutter"
+    ],
+    [
+      "咔嗒",
+      "click clack latch snap"
+    ],
+    [
+      "喀嚓",
+      "snap crack shutter click"
+    ],
+    [
+      "铿锵",
+      "clang metal clash ringing"
+    ],
+    [
+      "哗啦",
+      "splash clatter rattle rustle"
+    ],
+    [
+      "哗哗",
+      "rushing water flowing gushing"
+    ],
+    [
+      "淅沥",
+      "light rain drizzle pattering"
+    ],
+    [
+      "潺潺",
+      "babbling gurgling stream flowing"
+    ],
+    [
+      "汩汩",
+      "gurgling bubbling water flow"
+    ],
+    [
+      "咕嘟",
+      "bubbling boiling gurgle glug"
+    ],
+    [
+      "咕咚",
+      "plop thud water drop splash"
+    ],
+    [
+      "扑通",
+      "splash plop water fall"
+    ],
+    [
+      "滴答",
+      "dripping drip ticking clock"
+    ],
+    [
+      "嘀嗒",
+      "drip dripping ticking tick"
+    ],
+    [
+      "呼呼",
+      "wind howling whooshing gust"
+    ],
+    [
+      "呼啦",
+      "whoosh flapping rushing wind"
+    ],
+    [
+      "呜呜",
+      "wind howling moaning whistle"
+    ],
+    [
+      "飕飕",
+      "wind whistling cold gust whoosh"
+    ],
+    [
+      "嗖嗖",
+      "whoosh swoosh fast wind"
+    ],
+    [
+      "簌簌",
+      "rustling soft leaves falling"
+    ],
+    [
+      "瑟瑟",
+      "rustling wind shivering leaves"
+    ],
+    [
+      "噼啪",
+      "crackle pop snapping sizzle"
+    ],
+    [
+      "劈啪",
+      "crackling snapping fire crackle"
+    ],
+    [
+      "毕剥",
+      "fire crackling sputtering pop"
+    ],
+    [
+      "隆隆",
+      "rumbling low roar thunder"
+    ],
+    [
+      "哧溜",
+      "slide slip whoosh sliding"
+    ],
+    [
+      "滋滋",
+      "sizzling frying fizz hiss"
+    ],
+    [
+      "滋啦",
+      "sizzle searing frying crackle"
+    ],
+    [
+      "喵喵",
+      "cat meow"
+    ],
+    [
+      "咕咕",
+      "pigeon coo bird call"
+    ],
+    [
+      "啾啾",
+      "bird chirp tweet"
+    ],
+    [
+      "咩咩",
+      "sheep goat bleat baa"
+    ],
+    [
+      "嘎嘎",
+      "duck quack"
+    ],
+    [
+      "喔喔",
+      "rooster crow cock-a-doodle"
+    ],
+    [
+      "咯咯",
+      "hen cluck chicken"
+    ],
+    [
+      "呱呱",
+      "frog croak ribbit"
+    ],
+    [
+      "嗡嗡",
+      "buzz hum insect"
+    ],
+    [
+      "嘶嘶",
+      "hiss snake steam"
+    ],
+    [
+      "嘟嘟",
+      "car horn beep toot"
+    ],
+    [
+      "咔哒",
+      "click latch snap"
+    ],
+    [
+      "沙沙",
+      "rustle leaves footsteps"
+    ],
+    [
+      "知了",
+      "cicada chirp call"
+    ],
+    [
+      "蝉鸣",
+      "cicada call buzz"
+    ],
+    [
+      "蝙蝠",
+      "bat squeak screech"
+    ],
+    [
+      "翼龙",
+      "pterodactyl dinosaur screech"
+    ],
+    [
+      "兽人",
+      "orc grunt roar"
+    ],
+    [
+      "地雷",
+      "landmine explosion"
+    ],
+    [
+      "炮弹",
+      "artillery shell explosion"
+    ],
+    [
+      "弓箭",
+      "bow and arrow shoot"
+    ],
+    [
+      "光剑",
+      "lightsaber"
+    ],
+    [
+      "出鞘",
+      "sword draw unsheathe metal"
+    ],
+    [
+      "机甲",
+      "mech robot servo"
+    ],
+    [
+      "电弧",
+      "electric arc zap"
+    ],
+    [
+      "放电",
+      "electric discharge zap spark"
+    ],
+    [
+      "漏电",
+      "electric leak buzz crackle"
+    ],
+    [
+      "连发",
+      "gun rapid fire burst"
+    ],
+    [
+      "点射",
+      "gun burst fire short"
+    ],
+    [
+      "跳弹",
+      "bullet ricochet"
+    ],
+    [
+      "抛壳",
+      "gun shell casing eject"
+    ],
+    [
+      "走火",
+      "gun accidental discharge gunshot"
+    ],
+    [
+      "卡壳",
+      "gun jam misfire stuck"
+    ],
+    [
+      "换挡",
+      "gear shift gearbox change"
+    ],
+    [
+      "打火",
+      "lighter flick ignite spark"
+    ],
+    [
+      "跳闸",
+      "circuit breaker trip switch"
+    ],
+    [
+      "拧盖",
+      "twist cap unscrew lid"
+    ],
+    [
+      "拆封",
+      "unwrap open package tear"
+    ],
+    [
+      "减震",
+      "shock absorber suspension bounce"
+    ],
+    [
+      "轴承",
+      "bearing spin metal whir"
+    ],
+    [
+      "卡扣",
+      "clip snap buckle clasp click"
+    ],
+    [
+      "投币",
+      "coin drop insert slot"
+    ],
+    [
+      "封箱",
+      "packing tape seal box"
+    ],
+    [
+      "戳破",
+      "poke pop puncture burst"
+    ],
+    [
+      "压扁",
+      "crush squash flatten"
+    ],
+    [
+      "铰链",
+      "hinge creak squeak swing"
+    ],
+    [
+      "发条",
+      "clockwork wind up tick"
+    ],
+    [
+      "打气",
+      "air pump inflate hiss"
+    ],
+    [
+      "放气",
+      "air release hiss deflate valve"
+    ],
+    [
+      "笙",
+      "sheng"
+    ],
+    [
+      "埙",
+      "xun"
+    ],
+    [
+      "箫",
+      "xiao"
+    ],
+    [
+      "阮",
+      "ruan"
+    ],
+    [
+      "钹",
+      "cymbals"
+    ],
+    [
+      "锣",
+      "gong"
+    ]
+  ]
+}

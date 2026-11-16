@@ -1,0 +1,56 @@
+SoundSeeker — 内置模型与词表组件许可
+================================================================================
+
+本软件随附下列预训练词表 / 词典组件, 各依其许可证授权; 相关著作权归各自著作权
+人所有, 本公司不拥有这些组件的著作权。
+
+--------------------------------------------------------------------------------
+
+1) SoundSeeker CLAP text encoder (LAION-CLAP + SoundSeeker LoRA)
+   上游:     LAION-AI/CLAP, 630k-audioset-best
+              (https://github.com/LAION-AI/CLAP)
+              (https://huggingface.co/lukewys/laion_clap)
+   许可证:   CC0-1.0
+   修改声明: SoundSeeker 在上游权重上训练自有 SFX LoRA，将权重合并并转换为
+             ONNX/fp16；LAN 包在构建时移除不影响执行的导出调试元数据。
+   全文:     https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+2) opus-mt-zh-en (MarianMT)
+   来源:     Helsinki-NLP
+   许可证:   CC-BY-4.0  —  须署名
+   署名:     Helsinki-NLP, opus-mt-zh-en
+             (https://huggingface.co/Helsinki-NLP/opus-mt-zh-en)
+   修改声明: LAN Server 将模型转换为 ONNX 运行时格式随附；未改变模型参数。
+   全文:     https://creativecommons.org/licenses/by/4.0/legalcode
+
+3) roberta-base
+   来源:     Facebook AI (FacebookAI/roberta-base)
+   许可证:   MIT (许可证全文见本文件末尾; 版权人 Facebook, Inc.)
+
+4) Universal Category System (UCS)
+   来源:     universalcategorysystem.com (Tim Nielsen 等)
+   许可证:   公有领域 / 免费使用倡议
+
+================================================================================
+MIT License
+(适用于上表标注 MIT 的组件)
+
+Copyright (c) Facebook, Inc. and its affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

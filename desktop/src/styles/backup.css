@@ -1,0 +1,19 @@
+.backup-panel { border: 1px solid #294b3b; border-radius: 8px; padding: 12px; margin-bottom: 18px; color: #a9c6b7; font-size: 12px; }
+.backup-panel > summary { cursor: pointer; color: #a1e5c1; font-weight: 600; }
+.backup-panel p { line-height: 1.7; overflow-wrap: anywhere; }
+.backup-panel fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.backup-panel label { display: grid; gap: 6px; margin: 10px 0; min-width: 0; }
+.backup-panel input:not([type=checkbox]), .backup-panel select { min-width: 0; width: 100%; box-sizing: border-box; background: #0b1812; border: 1px solid #315441; border-radius: 5px; padding: 8px; color: #bfdfcd; font: inherit; }
+.backup-export, .backup-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.backup-export label, .backup-actions label { flex: 1; min-width: 170px; }
+.backup-warning { color: #ecc585; border-left: 3px solid #a28244; padding-left: 10px; }
+.backup-mapping { padding: 12px 0; border-top: 1px solid #294534; }
+.backup-mapping summary { cursor: pointer; }
+.backup-mapping small { overflow-wrap: anywhere; color: #8bb59e; }
+.backup-preview table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 11px; }
+.backup-preview th, .backup-preview td { padding: 6px; border-bottom: 1px solid #294534; text-align: left; }
+.backup-missing { max-height: 180px; overflow: auto; color: #dbc295; }
+.backup-missing strong, .backup-missing span, .backup-missing small { display: block; }
+.backup-panel .backup-confirm { display: flex; align-items: center; gap: 8px; }
+.backup-confirm input { accent-color: #7fddb1; }
+.backup-notice { color: #a3dfbe; padding: 10px; background: #163326; border-radius: 6px; }

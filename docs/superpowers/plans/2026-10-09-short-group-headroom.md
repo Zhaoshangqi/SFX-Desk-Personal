@@ -1,0 +1,9 @@
+# Exact scan scheduling headroom
+
+Continuation of the approved complete-ingestion optimization. Preserve original weights, complete audio windows, float32 raw bits, metadata/UCS and original source files. Tests use independent databases; no formal scan is started and no package is overwritten.
+
+- Completed: network intra-op2/1/1/2 ABBA:2=58.335/63.846s,1=61.705/66.616s. Candidate is slower; retain2. All outputs/source signatures match. Report: F:/SFX-Scan-Isolated-QA/window-ingestion-1791524144710526000/report.json. Do not treat filesystem-cache timing across separate runs as a code speedup.
+- Completed: short-first order ABBA id66.838/60.577s versus short63.046/64.826s; mean63.708 versus63.936s. No stable gain despite2555 short files and60 underfilled contiguous groups; do not modify production ordering. All outputs/source signatures match. Report: F:/SFX-Scan-Isolated-QA/window-ingestion-1791524443567888300/report.json.
+- Completed: long-window4/16/16/4 ABBA:4=65.702/68.778s,16=66.691/68.547s. Mean67.240 versus67.619s; no stable whole-flow benefit. Retain network long-window4 and bounded decode4. Exact output/source signatures match. Report: F:/SFX-Scan-Isolated-QA/window-ingestion-1791524765156009100/report.json.
+- Completed:89 scanner/tooling regressions pass in14.58s. All three candidates rejected; production defaults remain unchanged from the prior accepted source status-reader improvement. Experimental short ordering exists only in benchmark tooling. Formal pkg SHA4830a92fcd395ab30d8b8d71f88da41a5a57abee9100bd001bcbaa03c78d0327 remains unchanged.
+- Deferred: no new candidate qualifies for packaging/deployment in this iteration. True model batching requires separate fixed-shape/attention rewriting and original float32 raw-bit acceptance; it has not been implemented or benchmarked, and is not a claimed speedup or a proven hardware limit. See docs/scan-scheduling-headroom-2026-10-09.md.

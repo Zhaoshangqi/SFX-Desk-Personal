@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "recordedAt": "2026-09-09T06:04:22.0374621+08:00",
+  "disposition": "evidence_progress_not_product_quality_acceptance",
+  "fullGoalComplete": false,
+  "masterPhase": "R2 in_progress; R3-R9 and all57 acceptance rows retained",
+  "report": ".cache/search-quality-affd7b8dce71409482126618eeef3f64/report.json",
+  "reportSha256": "44f13f4849fae191ad963bbcfea58672828f32a673b47a3dd1149b3e2d9be035",
+  "reportVersion": 2,
+  "collectionComplete": true,
+  "cases": 59,
+  "untimedMatchingGateControls": 3,
+  "top50ReviewRows": 2950,
+  "humanRelevance": "not_scored",
+  "qualityParityProven": false,
+  "counts": {
+    "availableFiles": 157738,
+    "activeVectorFiles": 157518
+  },
+  "worksheet": {
+    "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-quality-affd7b8dce71409482126618eeef3f64\\review.csv",
+    "rows": 2950,
+    "sha256": "cb7642bbd3d24aa98a282262be9d6d1bea5613942e855316529d41113bd8962e",
+    "humanRelevance": "not_scored"
+  },
+  "sourceFilesMatched": 254,
+  "packageFilesMatched": 297,
+  "candidate": "portable-candidates/browse-read-20260909-0445/SFX Desk Personal",
+  "candidateUnchanged": true,
+  "sourcePhysicalBytesUnchanged": true,
+  "cloneLogicalInputsUnchanged": true,
+  "collectorAndServiceSourcesUnchanged": true,
+  "modelFilesUnchanged": true,
+  "historyDrains": 64,
+  "postflightErrors": [],
+  "firstEnglishMs": 3489.8967999906745,
+  "firstChineseMs": 3247.9626000131248,
+  "followingEnglish": {
+    "samples": 20,
+    "medianMs": 909.7357999999076,
+    "p95Ms": 1239.5614999884872,
+    "firstCaseId": "en-metal-door",
+    "firstQueryMs": 3489.8967999906745,
+    "subsequentSamples": 19,
+    "subsequentMedianMs": 909.5780000061495,
+    "subsequentP95Ms": 1120.276259999082,
+    "scope": "sequential corpus, shared caches across families; first family call is not OS-cold and followups are not independent cache-cold queries"
+  },
+  "followingChinese": {
+    "samples": 20,
+    "medianMs": 1209.0612499960116,
+    "p95Ms": 2785.776104995603,
+    "firstCaseId": "zh-metal-door",
+    "firstQueryMs": 3247.9626000131248,
+    "subsequentSamples": 19,
+    "subsequentMedianMs": 1201.457399991341,
+    "subsequentP95Ms": 1568.0492399973418,
+    "scope": "sequential corpus, shared caches across families; first family call is not OS-cold and followups are not independent cache-cold queries"
+  },
+  "testLog": ".cache/search-quality-reviewed-green.log",
+  "testsPassed": 44,
+  "testSeconds": 0.57,
+  "originalAppCompared": false,
+  "desktopControlled": false,
+  "actualDawDropTested": false,
+  "nextGaps": [
+    "QF-01 keyword-refinement grammar",
+    "QF-03 stable parent rank",
+    "QF-02 semantic ancestor context",
+    "QF-04 include/exclude constraints",
+    "Observed Chinese SFX translation loss"
+  ]
+}

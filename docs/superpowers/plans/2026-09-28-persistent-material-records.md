@@ -1,0 +1,8 @@
+# Persistent list preparation
+
+1. Completed: persist bounded list records with catalog/file identity binding and corruption fallback; startup restores only and never builds.
+2. Completed: refresh after scan under the existing cancellation/foreground-priority controls; retain an explicit feature gate until measured.
+3. Completed: 28 cache/warmup and 33 enabled-feature scan regression tests pass. Four full ranking hashes match on real catalog. Restored readiness 1.49–1.68 seconds and first unseen query 0.46–0.88 seconds; a slow baseline vector-read outlier remains in the report.
+4. Completed: hardware verification identifies E: as ST2000DM008 SATA HDD. User-selected F: Samsung 990 PRO NVMe isolated experiment passes full ranking and material-field parity. Two SSD source trials: 403–446 ms unseen queries; actual v28 worker: 436–462 ms, normal exit, first-page parity 4/4. Formal profile/launchers remain untouched; production migration requires separate authorization and a consistent stopped-app snapshot. Material cache stays experimental. Evidence and failed diagnostic attempts are retained in docs/verification/2026-09-28-persistent-records-and-storage.md. Stable 300–400 ms remains unachieved; production migration and further query-stage optimization are deferred, not marked complete.
+
+Reuse the disposable RestartCache with its SHA256 integrity check. Store a bounded versioned binary framing of compressed JSON rows, never pickle. A failed/missing/outdated cache means SQL fallback, not stale results. Favorites remain live. Existing libraries need one explicit preparation; do not insert a full rebuild into startup. No production catalog or app restart is required for experiments.

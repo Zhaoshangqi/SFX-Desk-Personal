@@ -1,0 +1,87 @@
+{
+  "scope": "Read-only exact pending-batch SQL; no audio inference or production writes; warm connections; not whole-ingestion speed",
+  "runs": [
+    {
+      "database": "F:\\SFX-Scan-Isolated-QA\\full-library-54969c737c\\run\\data\\app.sqlite3",
+      "files": 37369,
+      "samplesPerVariant": 28,
+      "medianSeconds": {
+        "before": 0.01779329999408219,
+        "after": 0.00026774999423651025
+      },
+      "meanSeconds": {
+        "before": 0.017785589285527488,
+        "after": 0.0003101535694440827
+      },
+      "plans": {
+        "before": [
+          "MATERIALIZE v",
+          "SEARCH r USING INDEX idx_vector_rows_file (file_id=?)",
+          "LIST SUBQUERY 1",
+          "SEARCH audio_files USING COVERING INDEX sqlite_autoindex_audio_files_1 (path=?)",
+          "SEARCH g USING INDEX sqlite_autoindex_vector_generations_1 (id=?)",
+          "SEARCH a USING INDEX idx_audio_files_available (available=?)",
+          "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+          "BLOOM FILTER ON v (file_id=?)",
+          "SEARCH v USING AUTOMATIC COVERING INDEX (file_id=?) LEFT-JOIN",
+          "SEARCH c USING INDEX sqlite_autoindex_component_state_1 (audio_file_id=? AND component=?) LEFT-JOIN"
+        ],
+        "after": [
+          "MATERIALIZE v",
+          "SEARCH r USING INDEX idx_vector_rows_file (file_id=?)",
+          "LIST SUBQUERY 1",
+          "SEARCH audio_files USING COVERING INDEX sqlite_autoindex_audio_files_1 (path=?)",
+          "SEARCH g USING INDEX sqlite_autoindex_vector_generations_1 (id=?)",
+          "SEARCH a USING INDEX sqlite_autoindex_audio_files_1 (path=?)",
+          "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+          "BLOOM FILTER ON v (file_id=?)",
+          "SEARCH v USING AUTOMATIC COVERING INDEX (file_id=?) LEFT-JOIN",
+          "SEARCH c USING INDEX sqlite_autoindex_component_state_1 (audio_file_id=? AND component=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "resultParity": true
+    },
+    {
+      "database": "F:\\SFX-Desk-Personal\\data\\app.sqlite3",
+      "files": 296899,
+      "samplesPerVariant": 28,
+      "medianSeconds": {
+        "before": 0.116972200004966,
+        "after": 0.00025069999537663534
+      },
+      "meanSeconds": {
+        "before": 0.11674966428628457,
+        "after": 0.0002963321432097083
+      },
+      "plans": {
+        "before": [
+          "MATERIALIZE v",
+          "SEARCH r USING INDEX idx_vector_rows_file (file_id=?)",
+          "LIST SUBQUERY 1",
+          "SEARCH audio_files USING COVERING INDEX sqlite_autoindex_audio_files_1 (path=?)",
+          "SEARCH g USING INDEX sqlite_autoindex_vector_generations_1 (id=?)",
+          "SEARCH a USING INDEX idx_audio_files_available (available=?)",
+          "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+          "BLOOM FILTER ON v (file_id=?)",
+          "SEARCH v USING AUTOMATIC COVERING INDEX (file_id=?) LEFT-JOIN",
+          "SEARCH c USING INDEX sqlite_autoindex_component_state_1 (audio_file_id=? AND component=?) LEFT-JOIN"
+        ],
+        "after": [
+          "MATERIALIZE v",
+          "SEARCH r USING INDEX idx_vector_rows_file (file_id=?)",
+          "LIST SUBQUERY 1",
+          "SEARCH audio_files USING COVERING INDEX sqlite_autoindex_audio_files_1 (path=?)",
+          "SEARCH g USING INDEX sqlite_autoindex_vector_generations_1 (id=?)",
+          "SEARCH a USING INDEX sqlite_autoindex_audio_files_1 (path=?)",
+          "SEARCH d USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+          "BLOOM FILTER ON v (file_id=?)",
+          "SEARCH v USING AUTOMATIC COVERING INDEX (file_id=?) LEFT-JOIN",
+          "SEARCH c USING INDEX sqlite_autoindex_component_state_1 (audio_file_id=? AND component=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "resultParity": true
+    }
+  ]
+}

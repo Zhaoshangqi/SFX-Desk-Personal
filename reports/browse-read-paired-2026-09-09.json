@@ -1,0 +1,1745 @@
+{
+  "version": 2,
+  "passed": true,
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\identity-paired-cf8f67c36d7a4e49afd59c998e5bd607",
+  "sourceCatalog": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-catalog-22a39e643fe8490982f002834d24776d\\data\\app.sqlite3",
+  "design": "Two live owned Workers; serial ABBA-balanced query order; one first request plus 20 measurements per query and Worker",
+  "limits": "First request is after health, not an OS disk-cold or model-cold measurement. Complete pages are verified outside timings and warm catalog pages before repeated measurements. No model inference, scanning, source-audio decoding, GUI, original-app comparison or human relevance claim. Host load remains uncontrolled. Complete ranking equality is checked between these two packages, not against an independent original-product oracle.",
+  "completeProofScope": "Initial snapshot per query and Worker only; repeated samples compare first50 rows, total and stable diagnostics, not every repeated tail.",
+  "runs": {
+    "baseline": {
+      "files": 157738,
+      "workerSha256": "b2b43a25414503cbaae75665f11a72dc14e47c6049d1c4573f339f30decc22d7",
+      "queries": {
+        "<browse>": {
+          "total": 157738,
+          "firstRequestWallMs": 1701.0014999978011,
+          "firstRequestServiceMs": 1680,
+          "samples": 20,
+          "wallMs": [
+            655.4378000000725,
+            627.4056999973254,
+            661.0457999922801,
+            637.6247000007425,
+            641.4710999961244,
+            635.8860000036657,
+            625.8306999952765,
+            651.4577999914763,
+            636.4130000001751,
+            643.1995000020834,
+            619.8569999978645,
+            646.7752000025939,
+            635.4838999977801,
+            635.4472000093665,
+            627.2782000014558,
+            643.2703000027686,
+            638.1424000137486,
+            622.0232000050601,
+            620.592300008866,
+            618.8036999956239
+          ],
+          "serviceMs": [
+            618,
+            610,
+            615,
+            610,
+            610,
+            607,
+            607,
+            613,
+            607,
+            613,
+            607,
+            613,
+            608,
+            608,
+            610,
+            613,
+            610,
+            607,
+            602,
+            607
+          ],
+          "firstPageSha256": "df771f045af8aa9048a55345477fd5f7f2998e3d532e27f23ba149aa07fb0538",
+          "completeResultProof": {
+            "total": 157738,
+            "pagesIncludingEmptyEnd": 790,
+            "completeRowsSha256": "2f07053da719d71d3b931395bc010d6c4d2076f922208e51bd75b4d34cab3cde",
+            "orderedIdsSha256": "f3adf59accbba367a444e9e104724ad5ea4cbae6116f24df5b41e111dcbc8776"
+          },
+          "wallMedianMs": 636.1495000019204,
+          "wallP95Ms": 655.7181999996828,
+          "serviceMedianMs": 610,
+          "serviceP95Ms": 615.15
+        },
+        "<browse-duration>": {
+          "total": 157738,
+          "firstRequestWallMs": 1443.2439999945927,
+          "firstRequestServiceMs": 1401,
+          "samples": 20,
+          "wallMs": [
+            1463.2647999969777,
+            1454.8022000089986,
+            1447.8260000032606,
+            1456.4320999925258,
+            1454.48889999534,
+            1464.0254999976605,
+            1471.860400008154,
+            1460.2444000047399,
+            1440.369500007364,
+            1488.6924999882467,
+            1457.4675999901956,
+            1447.3804000008386,
+            1451.929700007895,
+            1468.1449000054272,
+            1479.477400003816,
+            1470.751200002269,
+            1451.7532999889227,
+            1469.8288000072353,
+            1457.0807999989484,
+            1460.8335999946576
+          ],
+          "serviceMs": [
+            1422,
+            1422,
+            1418,
+            1421,
+            1425,
+            1434,
+            1439,
+            1419,
+            1422,
+            1451,
+            1425,
+            1421,
+            1424,
+            1432,
+            1431,
+            1426,
+            1418,
+            1435,
+            1425,
+            1417
+          ],
+          "firstPageSha256": "e0c08ff5b5e37503513e4f6aa91b84e18f761a993a5087ec16c98984e41c9365",
+          "completeResultProof": {
+            "total": 157738,
+            "pagesIncludingEmptyEnd": 790,
+            "completeRowsSha256": "16dd2a78a35420de07a748a483285486e4a7fc380bc3588bb1849b25350a0adb",
+            "orderedIdsSha256": "287dd00998194c08431868c55205067c363afb05f97814af66740be8a7bf3e98"
+          },
+          "wallMedianMs": 1458.8559999974677,
+          "wallP95Ms": 1479.9381550030375,
+          "serviceMedianMs": 1424.5,
+          "serviceP95Ms": 1439.6
+        },
+        "metal": {
+          "total": 29145,
+          "firstRequestWallMs": 673.6117000109516,
+          "firstRequestServiceMs": 665,
+          "samples": 20,
+          "wallMs": [
+            1097.8541999938898,
+            422.8858999995282,
+            446.353099992848,
+            433.4547000034945,
+            419.4408999901498,
+            452.39269999729004,
+            451.3278999947943,
+            421.04629999084864,
+            409.6843000006629,
+            427.73850000230595,
+            443.73369999811985,
+            429.3800999876112,
+            389.3218000011984,
+            421.3350999925751,
+            454.6790000022156,
+            432.4084999971092,
+            464.39229999668896,
+            415.6804999947781,
+            456.30950000486337,
+            431.4866999920923
+          ],
+          "serviceMs": [
+            1064,
+            411,
+            422,
+            403,
+            386,
+            418,
+            416,
+            409,
+            382,
+            399,
+            406,
+            414,
+            381,
+            396,
+            417,
+            400,
+            427,
+            397,
+            418,
+            400
+          ],
+          "firstPageSha256": "6b668647f0debd3b871fc0eb92829d263b88435adf758a7534f9c92bca78995e",
+          "completeResultProof": {
+            "total": 29145,
+            "pagesIncludingEmptyEnd": 147,
+            "completeRowsSha256": "90cb43c4b1f73f97c032302fece01a675c7996604c223df46ae96bdd54c1daed",
+            "orderedIdsSha256": "f4fbd8364f5aa8b9f5c9284413c493d46a7e1a9dc733cac85d5118d74e520bf5"
+          },
+          "wallMedianMs": 431.94759999460075,
+          "wallP95Ms": 496.06539499654946,
+          "serviceMedianMs": 407.5,
+          "serviceP95Ms": 458.8500000000005
+        },
+        "door": {
+          "total": 7374,
+          "firstRequestWallMs": 260.18820000172127,
+          "firstRequestServiceMs": 227,
+          "samples": 20,
+          "wallMs": [
+            242.34400001296308,
+            234.40020000271033,
+            270.94519999809563,
+            251.1201000015717,
+            263.1420999969123,
+            232.07199999887962,
+            271.23300000675954,
+            231.3505000056466,
+            268.1464000052074,
+            238.02469999645837,
+            258.59199999831617,
+            229.37390000151936,
+            276.0950999945635,
+            258.0240999959642,
+            276.0868999903323,
+            240.27110000315588,
+            222.63650000968482,
+            453.70319999346975,
+            231.44240000692662,
+            256.66140000976156
+          ],
+          "serviceMs": [
+            225,
+            216,
+            238,
+            219,
+            232,
+            218,
+            242,
+            216,
+            236,
+            222,
+            233,
+            217,
+            245,
+            224,
+            252,
+            233,
+            205,
+            444,
+            208,
+            232
+          ],
+          "firstPageSha256": "f80d9dc5c4f8b5fa012927386272884c51f3c77d53f6854382ad6bc8b3c33bc7",
+          "completeResultProof": {
+            "total": 7374,
+            "pagesIncludingEmptyEnd": 38,
+            "completeRowsSha256": "f19a771959b9658458d805415b1be18a0c48da9eb5a59b0fc727babef2ec4f9c",
+            "orderedIdsSha256": "d3fcd43942d57cd87052d5e4f3589668e76d8bbfbeef8929994271418b22e677"
+          },
+          "wallMedianMs": 253.89075000566663,
+          "wallP95Ms": 284.9755049945089,
+          "serviceMedianMs": 228.5,
+          "serviceP95Ms": 261.60000000000014
+        },
+        "wind": {
+          "total": 6220,
+          "firstRequestWallMs": 212.91630000632722,
+          "firstRequestServiceMs": 196,
+          "samples": 20,
+          "wallMs": [
+            252.17910000355914,
+            233.2682999985991,
+            214.94450001046062,
+            457.26500000455417,
+            205.93020001251716,
+            246.55779999739025,
+            247.19149999145884,
+            221.06969999731518,
+            202.36039999872446,
+            231.526000003214,
+            223.24439999647439,
+            250.17629998910706,
+            269.583600005717,
+            508.956700010458,
+            258.5566000052495,
+            250.5960000125924,
+            215.02839999448042,
+            264.4966999941971,
+            222.14110000641085,
+            216.24880000308622
+          ],
+          "serviceMs": [
+            219,
+            215,
+            194,
+            441,
+            195,
+            213,
+            211,
+            208,
+            193,
+            208,
+            196,
+            221,
+            240,
+            473,
+            233,
+            215,
+            195,
+            234,
+            208,
+            209
+          ],
+          "firstPageSha256": "f4a512382200b5758c542194c7d45e45a53a6b9a2bcff3dd9bdd3d303a82e12d",
+          "completeResultProof": {
+            "total": 6220,
+            "pagesIncludingEmptyEnd": 33,
+            "completeRowsSha256": "a84aea36849bb6f1e61d50a12ae77b91bcd7406b0070096eb7a072233da02bf3",
+            "orderedIdsSha256": "524ec9cead1bb9ed07027a915bf9b3e7c6a163e62305856b4e1ed99216a19a9a"
+          },
+          "wallMedianMs": 239.91304999799468,
+          "wallP95Ms": 459.8495850048494,
+          "serviceMedianMs": 212,
+          "serviceP95Ms": 442.6
+        },
+        "boom": {
+          "total": 157738,
+          "firstRequestWallMs": 1789.5052999956533,
+          "firstRequestServiceMs": 1733,
+          "samples": 20,
+          "wallMs": [
+            2151.0416000091936,
+            1749.673400001484,
+            1998.9568000019062,
+            1993.2373000046937,
+            1775.7370000035735,
+            1749.0846000000602,
+            2011.723699994036,
+            1983.517100001336,
+            1794.152300004498,
+            1750.2008000010392,
+            1761.1232999915956,
+            1776.0254000022542,
+            2016.0004000063054,
+            1767.0933999906993,
+            1758.6152000003494,
+            1766.6501000057906,
+            2012.064000009559,
+            1774.7878000081982,
+            1775.7794999924954,
+            1760.4922000027727
+          ],
+          "serviceMs": [
+            2104,
+            1711,
+            1943,
+            1947,
+            1712,
+            1712,
+            1957,
+            1940,
+            1739,
+            1715,
+            1728,
+            1721,
+            1986,
+            1717,
+            1730,
+            1724,
+            1961,
+            1736,
+            1720,
+            1717
+          ],
+          "firstPageSha256": "2ffa9bf44bb8edf88cc6859d633e7a7f05ba1c1867d2be04eb643b53dbd3625f",
+          "completeResultProof": {
+            "total": 157738,
+            "pagesIncludingEmptyEnd": 790,
+            "completeRowsSha256": "4e2032e46ed6d5deac569702f420e01b3741504c7c6df7eb4ea57e5c58e43c59",
+            "orderedIdsSha256": "8bd0819a0fdb1cf998b7e6a224cf4a0fd4efa7488c474ebe5b396ac092a419e0"
+          },
+          "wallMedianMs": 1775.7582499980344,
+          "wallP95Ms": 2022.7524600064498,
+          "serviceMedianMs": 1729,
+          "serviceP95Ms": 1991.9
+        }
+      }
+    },
+    "candidate": {
+      "files": 157738,
+      "workerSha256": "833f45169e5e6f7579b12e4876fe9e2d8a73197772f51f72903d1103e806f46e",
+      "queries": {
+        "<browse>": {
+          "total": 157738,
+          "firstRequestWallMs": 761.7202999972505,
+          "firstRequestServiceMs": 729,
+          "samples": 20,
+          "wallMs": [
+            484.085199990659,
+            465.0110999937169,
+            465.48949999851175,
+            471.20060000452213,
+            474.7739000013098,
+            452.58409999951255,
+            459.843800010276,
+            472.1939000010025,
+            460.59729999979027,
+            461.6348999988986,
+            457.6459999952931,
+            471.94869999657385,
+            458.09500000905246,
+            462.66749998903833,
+            481.0042000026442,
+            457.8279000124894,
+            468.49139999540057,
+            465.51729999191593,
+            463.63389999896754,
+            476.9841999950586
+          ],
+          "serviceMs": [
+            446,
+            441,
+            441,
+            444,
+            443,
+            440,
+            441,
+            445,
+            445,
+            440,
+            442,
+            446,
+            442,
+            441,
+            440,
+            441,
+            442,
+            440,
+            443,
+            451
+          ],
+          "firstPageSha256": "df771f045af8aa9048a55345477fd5f7f2998e3d532e27f23ba149aa07fb0538",
+          "completeResultProof": {
+            "total": 157738,
+            "pagesIncludingEmptyEnd": 790,
+            "completeRowsSha256": "2f07053da719d71d3b931395bc010d6c4d2076f922208e51bd75b4d34cab3cde",
+            "orderedIdsSha256": "f3adf59accbba367a444e9e104724ad5ea4cbae6116f24df5b41e111dcbc8776"
+          },
+          "wallMedianMs": 465.25029999611434,
+          "wallP95Ms": 481.15825000204495,
+          "serviceMedianMs": 442,
+          "serviceP95Ms": 446.25
+        },
+        "<browse-duration>": {
+          "total": 157738,
+          "firstRequestWallMs": 1154.4322999980068,
+          "firstRequestServiceMs": 1134,
+          "samples": 20,
+          "wallMs": [
+            1214.1133999975864,
+            1214.0909000008833,
+            1194.4259000010788,
+            1205.752299996675,
+            1198.844200000167,
+            1196.3246999948751,
+            1192.3230000102194,
+            1215.1225999987219,
+            1202.6471999997739,
+            1192.651699995622,
+            2209.1133000067202,
+            1185.7241000107024,
+            1177.7127999957884,
+            1205.6362000002991,
+            1201.0691000032239,
+            1210.2611000009347,
+            1189.078299998073,
+            1210.625899999286,
+            1171.8103000021074,
+            1175.7858999917516
+          ],
+          "serviceMs": [
+            1169,
+            1165,
+            1159,
+            1154,
+            1156,
+            1151,
+            1159,
+            1160,
+            1173,
+            1149,
+            2169,
+            1159,
+            1150,
+            1183,
+            1164,
+            1159,
+            1158,
+            1165,
+            1150,
+            1155
+          ],
+          "firstPageSha256": "e0c08ff5b5e37503513e4f6aa91b84e18f761a993a5087ec16c98984e41c9365",
+          "completeResultProof": {
+            "total": 157738,
+            "pagesIncludingEmptyEnd": 790,
+            "completeRowsSha256": "16dd2a78a35420de07a748a483285486e4a7fc380bc3588bb1849b25350a0adb",
+            "orderedIdsSha256": "287dd00998194c08431868c55205067c363afb05f97814af66740be8a7bf3e98"
+          },
+          "wallMedianMs": 1199.9566500016954,
+          "wallP95Ms": 1264.8221349991225,
+          "serviceMedianMs": 1159,
+          "serviceP95Ms": 1232.3000000000006
+        },
+        "metal": {
+          "total": 29145,
+          "firstRequestWallMs": 445.9260000003269,
+          "firstRequestServiceMs": 425,
+          "samples": 20,
+          "wallMs": [
+            447.2088999900734,
+            408.721500003594,
+            413.6597000033362,
+            681.3867000018945,
+            442.2998999943957,
+            423.10750001342967,
+            443.023700005142,
+            451.34929999767337,
+            717.4383999954443,
+            398.033099991153,
+            422.1219999890309,
+            451.13519999722484,
+            412.51959999499377,
+            459.26719999988563,
+            456.67349999712314,
+            630.0957999919774,
+            431.75760000303853,
+            463.6247000016738,
+            443.4041999920737,
+            415.0994000083301
+          ],
+          "serviceMs": [
+            421,
+            393,
+            398,
+            643,
+            420,
+            402,
+            408,
+            423,
+            707,
+            388,
+            405,
+            422,
+            402,
+            423,
+            417,
+            609,
+            405,
+            433,
+            423,
+            405
+          ],
+          "firstPageSha256": "6b668647f0debd3b871fc0eb92829d263b88435adf758a7534f9c92bca78995e",
+          "completeResultProof": {
+            "total": 29145,
+            "pagesIncludingEmptyEnd": 147,
+            "completeRowsSha256": "90cb43c4b1f73f97c032302fece01a675c7996604c223df46ae96bdd54c1daed",
+            "orderedIdsSha256": "f4fbd8364f5aa8b9f5c9284413c493d46a7e1a9dc733cac85d5118d74e520bf5"
+          },
+          "wallMedianMs": 443.21394999860786,
+          "wallP95Ms": 683.189285001572,
+          "serviceMedianMs": 418.5,
+          "serviceP95Ms": 646.2
+        },
+        "door": {
+          "total": 7374,
+          "firstRequestWallMs": 255.10160000703763,
+          "firstRequestServiceMs": 219,
+          "samples": 20,
+          "wallMs": [
+            226.79110000899527,
+            279.6665000059875,
+            247.36680000205524,
+            263.142700001481,
+            280.6544000050053,
+            218.94279999833088,
+            393.10699999623466,
+            223.59290000167675,
+            238.74420000356622,
+            259.5580999914091,
+            239.42169999645557,
+            259.41480000619777,
+            226.98779999336693,
+            276.418499997817,
+            246.99460000556428,
+            240.2418999990914,
+            233.5451999970246,
+            235.75170000549406,
+            232.71229999954812,
+            250.07280000136234
+          ],
+          "serviceMs": [
+            217,
+            248,
+            220,
+            236,
+            249,
+            204,
+            384,
+            203,
+            225,
+            234,
+            222,
+            234,
+            219,
+            244,
+            219,
+            210,
+            222,
+            207,
+            221,
+            223
+          ],
+          "firstPageSha256": "f80d9dc5c4f8b5fa012927386272884c51f3c77d53f6854382ad6bc8b3c33bc7",
+          "completeResultProof": {
+            "total": 7374,
+            "pagesIncludingEmptyEnd": 38,
+            "completeRowsSha256": "f19a771959b9658458d805415b1be18a0c48da9eb5a59b0fc727babef2ec4f9c",
+            "orderedIdsSha256": "d3fcd43942d57cd87052d5e4f3589668e76d8bbfbeef8929994271418b22e677"
+          },
+          "wallMedianMs": 243.61825000232784,
+          "wallP95Ms": 286.2770300045668,
+          "serviceMedianMs": 222,
+          "serviceP95Ms": 255.75000000000009
+        },
+        "wind": {
+          "total": 6220,
+          "firstRequestWallMs": 232.86939998797607,
+          "firstRequestServiceMs": 211,
+          "samples": 20,
+          "wallMs": [
+            242.84669999906328,
+            250.87299999722745,
+            232.2721999953501,
+            211.56619999965187,
+            215.92400000372436,
+            254.8677000013413,
+            233.7885000015376,
+            255.84510000771843,
+            223.7843999901088,
+            215.4041000030702,
+            262.31920000282116,
+            259.79609999922104,
+            249.3113000091398,
+            222.51500000129454,
+            251.47359998663887,
+            259.0295999980299,
+            245.56909999228083,
+            275.5888999963645,
+            224.93900000699796,
+            214.31109998957254
+          ],
+          "serviceMs": [
+            212,
+            214,
+            207,
+            201,
+            208,
+            230,
+            212,
+            219,
+            213,
+            194,
+            225,
+            234,
+            225,
+            198,
+            220,
+            229,
+            223,
+            250,
+            216,
+            196
+          ],
+          "firstPageSha256": "f4a512382200b5758c542194c7d45e45a53a6b9a2bcff3dd9bdd3d303a82e12d",
+          "completeResultProof": {
+            "total": 6220,
+            "pagesIncludingEmptyEnd": 33,
+            "completeRowsSha256": "a84aea36849bb6f1e61d50a12ae77b91bcd7406b0070096eb7a072233da02bf3",
+            "orderedIdsSha256": "524ec9cead1bb9ed07027a915bf9b3e7c6a163e62305856b4e1ed99216a19a9a"
+          },
+          "wallMedianMs": 244.20789999567205,
+          "wallP95Ms": 262.98268500249833,
+          "serviceMedianMs": 215,
+          "serviceP95Ms": 234.8
+        },
+        "boom": {
+          "total": 157738,
+          "firstRequestWallMs": 1747.1016000054078,
+          "firstRequestServiceMs": 1695,
+          "samples": 20,
+          "wallMs": [
+            1990.763900001184,
+            1773.5595000121975,
+            1748.7145000050077,
+            1780.3569999960018,
+            1748.6365999939153,
+            2006.179100004374,
+            1774.2377999966266,
+            1792.1158999961335,
+            1782.0919000077993,
+            2038.4323999896878,
+            2010.7550999964587,
+            1801.225400005933,
+            1772.380599999451,
+            2061.850600002799,
+            2005.4142000008142,
+            1793.7603000027593,
+            1777.796100010164,
+            2012.5431999913417,
+            1991.0063999996055,
+            1767.8221999958623
+          ],
+          "serviceMs": [
+            1946,
+            1722,
+            1698,
+            1718,
+            1712,
+            1956,
+            1733,
+            1731,
+            1727,
+            1975,
+            1980,
+            1737,
+            1735,
+            2000,
+            1958,
+            1737,
+            1726,
+            1956,
+            1961,
+            1738
+          ],
+          "firstPageSha256": "2ffa9bf44bb8edf88cc6859d633e7a7f05ba1c1867d2be04eb643b53dbd3625f",
+          "completeResultProof": {
+            "total": 157738,
+            "pagesIncludingEmptyEnd": 790,
+            "completeRowsSha256": "4e2032e46ed6d5deac569702f420e01b3741504c7c6df7eb4ea57e5c58e43c59",
+            "orderedIdsSha256": "8bd0819a0fdb1cf998b7e6a224cf4a0fd4efa7488c474ebe5b396ac092a419e0"
+          },
+          "wallMedianMs": 1792.9380999994464,
+          "wallP95Ms": 2039.6033099903434,
+          "serviceMedianMs": 1737,
+          "serviceP95Ms": 1981
+        }
+      }
+    }
+  },
+  "requestOrder": [
+    {
+      "query": "<browse>",
+      "iteration": 0,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 1,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 2,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 3,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 4,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 5,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 6,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 7,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 8,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 9,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 10,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 11,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 12,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 13,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 14,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 15,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 16,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 17,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 18,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse>",
+      "iteration": 19,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 0,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 1,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 2,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 3,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 4,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 5,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 6,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 7,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 8,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 9,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 10,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 11,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 12,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 13,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 14,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 15,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 16,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 17,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 18,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "<browse-duration>",
+      "iteration": 19,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 0,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 1,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 2,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 3,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 4,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 5,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 6,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 7,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 8,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 9,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 10,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 11,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 12,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 13,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 14,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 15,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 16,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 17,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 18,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "metal",
+      "iteration": 19,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 0,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 1,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 2,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 3,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 4,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 5,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 6,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 7,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 8,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 9,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 10,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 11,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 12,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 13,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 14,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 15,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 16,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 17,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 18,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "door",
+      "iteration": 19,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 0,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 1,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 2,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 3,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 4,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 5,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 6,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 7,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 8,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 9,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 10,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 11,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 12,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 13,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 14,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 15,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 16,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 17,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 18,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "wind",
+      "iteration": 19,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 0,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 1,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 2,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 3,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 4,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 5,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 6,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 7,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 8,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 9,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 10,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 11,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 12,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 13,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 14,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 15,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 16,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 17,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 18,
+      "order": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    {
+      "query": "boom",
+      "iteration": 19,
+      "order": [
+        "candidate",
+        "baseline"
+      ]
+    }
+  ],
+  "firstPagesAndCompleteCountsEqual": true,
+  "initialCompleteOrderedRowsEqual": true,
+  "processes": [
+    {
+      "label": "baseline",
+      "pid": 21884,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search": 2714
+      }
+    },
+    {
+      "label": "candidate",
+      "pid": 27884,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search": 2714
+      }
+    }
+  ]
+}

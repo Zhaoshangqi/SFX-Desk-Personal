@@ -1,0 +1,84 @@
+{
+  "label": "browse-read-schema6-20260909",
+  "startedAt": "2026-09-08T20:59:32.205158+00:00",
+  "method": "Sequential Python DesktopService calls only, not a worker or HTTP benchmark. No audio upload, source-audio reads, model inference, desktop concurrency/queues, GUI, native drag, or manual listening/search-quality acceptance. Fixtures and independent expected memberships come from mode=ro/query_only QA catalog reads; folders use indexed PurePath ancestry, never filesystem traversal. No annotation, playlist or tag fixtures are created. Normal service initialization and reference search history writes occur ONLY in the fixed QA primary/history databases and are not deleted. Exact raw/ro/rw database targets and their WAL/SHM/journal sidecars are checked for redirects; the schema6 IdentityCache probe alone also uses a private :memory: database. Wall timings include safety guards, hydration and normal service writes, but exclude fixture derivation, vector proof, hashes, assertions and bounded history drain/receipt checks. The normal history projector can overlap calls within each reference batch (at most 128 receipts). Drains precede scope-history hashes; the logical full history journal is included. Schema6 identity capture/validation stays enabled. Setup is reported separately. The first service call is service-first-call-after-preflight, not process/OS/model cold. The first reference call has an empty service vector cache, but read-only vector proof and other processes may already have warmed OS pages. Each other family has a separate first-use primer; only subsequent warm samples enter warm median/p95. No cache flush, subprocess, baseline launch, thread-setting change or concurrency isolation is performed. The Windows version import probe uses sys.getwindowsversion rather than launching cmd/ver. Run after competing performance/tests finish; these guarded timings are not directly interchangeable with benchmark_search.py. Full structured snapshot bytes are SHA256'd in row order; top50 means the returned page's first 50 records. Pagination sweeps a name-sorted snapshot in full, then repeats middle/tail/empty pages. Rejections have no result snapshot. Reference membership is independently checked against active mappings, not an independent CLAP quality oracle. Source hashes cover code; catalog input hashes exclude mutable histories. Vector size/mtime/device/inode checks detect drift, not cryptographic whole-matrix equivalence.",
+  "qaData": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-catalog-22a39e643fe8490982f002834d24776d\\data",
+  "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "requestedWarmSamples": 20,
+  "pageSize": 200,
+  "threadEnvironment": {
+    "OMP_NUM_THREADS": null,
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  },
+  "sourceHashesBefore": {
+    "src\\sfx_model_kit\\desktop_service.py": "fcfdb2de8567380e8ef4434a4e0c7288e17c36437cf0057bcf3b0ccdb8f45b8a",
+    "src\\sfx_model_kit\\desktop_store.py": "581332c56628921dd8bae7729e914b283eb578f3e55d932cbc6ae13e92e2fbeb",
+    "src\\sfx_model_kit\\desktop_schema.sql": "355d2e52e746c0f18e2ca9169e94f4bc3a999c97383ca6c4497e74be0ca457d5",
+    "src\\sfx_model_kit\\runtime.py": "86eb6142c4efcf0aad813db6a970c4e04ccb06fd1e4af39231a24d8d42fa2432",
+    "src\\sfx_model_kit\\vector_search.py": "40b107e7ae6cc7d970d8d6a722ddec3fae21abbed01e94111ce5b04627b849a2",
+    "src\\sfx_model_kit\\search_sessions.py": "ca8da602e727420b580dadf889710dcf9e93262d622bae6efb3c4ceb854734ca",
+    "src\\sfx_model_kit\\organization.py": "7a263c82a0d461e13936419122545045f0d5897a6f5d2dc1336bd9220636bafa",
+    "src\\sfx_model_kit\\path_navigation.py": "15f8bd4f2831fffdf3be39824e6eceaa07bcff65a6d6565596c3467cc8998235",
+    "src\\sfx_model_kit\\desktop_indexer.py": "3fa8eb4a5abcb74db2b49fa38b11bff9b94f7caa329cb76ab97c7751d3712169",
+    "src\\sfx_model_kit\\studio.py": "91a2295b68dac02d1fe5a1a9eff3c1f3518ca1e2c3eaa391aab03f677942fe28",
+    "src\\sfx_model_kit\\personal_backup.py": "efb0cad33fad5677e148b5af8e45b4ef012949b6b30c400cfb1d6ffddcef2c6a",
+    "src\\sfx_model_kit\\search_identity.py": "3076cee3b725b04f4cf60fdfb2a54628b8d8354549db5038970f324c78f92a87",
+    "src\\sfx_model_kit\\search_tree.py": "eab3b64eafe4bb4f9332ec766cb99aa3e97647fe1fc533d60d6313e0f199ad81",
+    "src\\sfx_model_kit\\search_history.py": "b92560e4042a5f05b01ba6cb4960b5571bf28185587e9d93107ac555312b4430",
+    "src\\sfx_model_kit\\request_context.py": "05891e3455df481d48edca7536eeca97bd77e1f1bcc46544797002d205b22502",
+    "src\\sfx_model_kit\\retrieval_policy.py": "e2bfe4dbc2b44aee5e19d3d6aaeb40357100a8d996dc78b128b5460537c054e4",
+    "src\\sfx_model_kit\\search_personalization.py": "82159d8533578955eab51585e8a1f6f5944cbb723c527ab9b268b0c6a434ec18",
+    "src\\sfx_model_kit\\catalog_status.py": "e93ef73bc61f62cfb509e18ae1f66a220a00ef77f775e1953593b02433802db1",
+    "scripts\\benchmark_search.py": "50b0546641a30c46ccb004a21398631393a8cf14add46eda73d33a242734b0a7",
+    "scripts\\benchmark_search_scopes.py": "326151bdaca27d1eb5587bf6c75c04572bbceb39d66c4f6de9a1f5ff5a1d48f3"
+  },
+  "samples": [],
+  "passed": false,
+  "guards": {
+    "blockedCalls": 0,
+    "readOnlyMemmaps": 0
+  },
+  "error": {
+    "type": "AssertionError",
+    "message": "Benchmark must not launch processes",
+    "traceback": "Traceback (most recent call last):\n  File \"E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\scripts\\benchmark_search_scopes.py\", line 721, in main\n    state = catalog_state()\n            ^^^^^^^^^^^^^^^\n  File \"E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\scripts\\benchmark_search_scopes.py\", line 173, in catalog_state\n    from sfx_model_kit.search_identity import OBJECT_NAMES, OBJECT_SQL, trusted_revision\n  File \"E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\__init__.py\", line 1, in <module>\n    from .index import VectorIndex, build_index\n  File \"E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\index.py\", line 11, in <module>\n    from .runtime import ClapRuntime, normalize_rows\n  File \"E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\runtime.py\", line 9, in <module>\n    import onnxruntime as ort\n  File \"E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.venv\\Lib\\site-packages\\onnxruntime\\__init__.py\", line 78, in <module>\n    raise import_capi_exception\n  File \"E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.venv\\Lib\\site-packages\\onnxruntime\\__init__.py\", line 26, in <module>\n    from onnxruntime.capi._pybind_state import (\n  File \"E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.venv\\Lib\\site-packages\\onnxruntime\\capi\\_pybind_state.py\", line 14, in <module>\n    if platform.system() == \"Windows\":\n       ^^^^^^^^^^^^^^^^^\n  File \"E:\\Python\\Lib\\platform.py\", line 921, in system\n    return uname().system\n           ^^^^^^^\n  File \"E:\\Python\\Lib\\platform.py\", line 856, in uname\n    release, version, csd, ptype = win32_ver()\n                                   ^^^^^^^^^^^\n  File \"E:\\Python\\Lib\\platform.py\", line 371, in win32_ver\n    major, minor, build = map(int, _syscmd_ver()[2].split('.'))\n                                   ^^^^^^^^^^^^^\n  File \"E:\\Python\\Lib\\platform.py\", line 284, in _syscmd_ver\n    info = subprocess.check_output(cmd,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Python\\Lib\\subprocess.py\", line 466, in check_output\n    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Python\\Lib\\subprocess.py\", line 548, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Python\\Lib\\subprocess.py\", line 1026, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n  File \"E:\\Python\\Lib\\subprocess.py\", line 1534, in _execute_child\n    sys.audit(\"subprocess.Popen\", executable, args, cwd, env)\n  File \"E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\scripts\\benchmark_search_scopes.py\", line 692, in audit\n    raise AssertionError(\"Benchmark must not launch processes\")\nAssertionError: Benchmark must not launch processes\n"
+  },
+  "sourceHashesAfter": {
+    "src\\sfx_model_kit\\desktop_service.py": "fcfdb2de8567380e8ef4434a4e0c7288e17c36437cf0057bcf3b0ccdb8f45b8a",
+    "src\\sfx_model_kit\\desktop_store.py": "581332c56628921dd8bae7729e914b283eb578f3e55d932cbc6ae13e92e2fbeb",
+    "src\\sfx_model_kit\\desktop_schema.sql": "355d2e52e746c0f18e2ca9169e94f4bc3a999c97383ca6c4497e74be0ca457d5",
+    "src\\sfx_model_kit\\runtime.py": "86eb6142c4efcf0aad813db6a970c4e04ccb06fd1e4af39231a24d8d42fa2432",
+    "src\\sfx_model_kit\\vector_search.py": "40b107e7ae6cc7d970d8d6a722ddec3fae21abbed01e94111ce5b04627b849a2",
+    "src\\sfx_model_kit\\search_sessions.py": "ca8da602e727420b580dadf889710dcf9e93262d622bae6efb3c4ceb854734ca",
+    "src\\sfx_model_kit\\organization.py": "7a263c82a0d461e13936419122545045f0d5897a6f5d2dc1336bd9220636bafa",
+    "src\\sfx_model_kit\\path_navigation.py": "15f8bd4f2831fffdf3be39824e6eceaa07bcff65a6d6565596c3467cc8998235",
+    "src\\sfx_model_kit\\desktop_indexer.py": "3fa8eb4a5abcb74db2b49fa38b11bff9b94f7caa329cb76ab97c7751d3712169",
+    "src\\sfx_model_kit\\studio.py": "91a2295b68dac02d1fe5a1a9eff3c1f3518ca1e2c3eaa391aab03f677942fe28",
+    "src\\sfx_model_kit\\personal_backup.py": "efb0cad33fad5677e148b5af8e45b4ef012949b6b30c400cfb1d6ffddcef2c6a",
+    "src\\sfx_model_kit\\search_identity.py": "3076cee3b725b04f4cf60fdfb2a54628b8d8354549db5038970f324c78f92a87",
+    "src\\sfx_model_kit\\search_tree.py": "eab3b64eafe4bb4f9332ec766cb99aa3e97647fe1fc533d60d6313e0f199ad81",
+    "src\\sfx_model_kit\\search_history.py": "b92560e4042a5f05b01ba6cb4960b5571bf28185587e9d93107ac555312b4430",
+    "src\\sfx_model_kit\\request_context.py": "05891e3455df481d48edca7536eeca97bd77e1f1bcc46544797002d205b22502",
+    "src\\sfx_model_kit\\retrieval_policy.py": "e2bfe4dbc2b44aee5e19d3d6aaeb40357100a8d996dc78b128b5460537c054e4",
+    "src\\sfx_model_kit\\search_personalization.py": "82159d8533578955eab51585e8a1f6f5944cbb723c527ab9b268b0c6a434ec18",
+    "src\\sfx_model_kit\\catalog_status.py": "e93ef73bc61f62cfb509e18ae1f66a220a00ef77f775e1953593b02433802db1",
+    "scripts\\benchmark_search.py": "50b0546641a30c46ccb004a21398631393a8cf14add46eda73d33a242734b0a7",
+    "scripts\\benchmark_search_scopes.py": "326151bdaca27d1eb5587bf6c75c04572bbceb39d66c4f6de9a1f5ff5a1d48f3"
+  },
+  "finalizationErrors": [
+    {
+      "check": "catalogInputSha256After",
+      "message": "Benchmark must not launch processes"
+    }
+  ],
+  "vectorStatsAfter": {},
+  "vectorStatsBefore": {},
+  "sourcesUnchanged": true,
+  "catalogInputsUnchanged": false,
+  "vectorStatsUnchanged": false,
+  "summary": [],
+  "warmCoverageComplete": false,
+  "finishedAt": "2026-09-08T20:59:32.259221+00:00"
+}

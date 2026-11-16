@@ -1,0 +1,43 @@
+{
+  "appPid": 51572,
+  "applicationSha256": "e628ae75766b3bfd85847d812e015878453833e80386729b63e353e018239a7c",
+  "workerSha256": "cf2182d6edf3fc36d33af03adaff073cdbc083f56d2db63ee315362fe630ce41",
+  "passed": true,
+  "health": {
+    "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\data",
+    "dimension": 512,
+    "embeddingSpaceId": "clap-lora-v3",
+    "ffmpeg": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+    "files": 157738,
+    "freeBytes": 709668179968,
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+    "protocolVersion": 1,
+    "translationAvailable": true,
+    "vectors": 157518
+  },
+  "audio": {
+    "duration": 9.683375,
+    "currentTime": 0.154711,
+    "readyState": 4
+  },
+  "playlist": {
+    "id": "398ca9f0-7c24-488e-a9af-5e23a943c8db",
+    "parentId": "97cb3ccb-21b2-4c12-9dcc-7ee44df05b5d",
+    "orderedFileIds": [
+      131785,
+      131807
+    ]
+  },
+  "layout": {
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900
+  },
+  "reloadRestored": true,
+  "sourceUnchanged": true,
+  "alerts": [],
+  "temporaryRecordsRemoved": true,
+  "originalAnnotationsRestored": true,
+  "remainingOwnedPids": []
+}

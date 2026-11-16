@@ -1,0 +1,240 @@
+.app-frame,
+.results-panel {
+  background: var(--background);
+}
+
+.navigation-rail,
+.detail-panel,
+.player-bar,
+.organization-tree,
+.organization-content,
+.organization-inspector,
+.studio-arrangement,
+.studio-inspector {
+  background: var(--surface-1);
+  border-color: var(--line);
+}
+
+.result-table__header,
+.index-card,
+.studio-track-title,
+.studio-effect {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+.filter-toolbar select,
+.search-field,
+.waveform-controls input[type="number"],
+.studio-workspace input,
+.studio-workspace select,
+.organization-inspector input,
+.organization-inspector textarea,
+.organization-inspector select,
+.metadata-editor input,
+.metadata-editor textarea,
+.saved-search-controls input,
+.extra-search-controls input,
+.extra-search-controls select,
+.backup-panel input:not([type=checkbox]),
+.backup-panel select {
+  background: var(--background);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.search-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+
+.quiet-button,
+.waveform-controls button,
+.playlist-move button {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--line);
+}
+
+.quiet-button:hover,
+.waveform-controls button:not(:disabled):hover,
+.playlist-move button:hover,
+.mode-button:hover,
+.nav-item:hover,
+.result-row:hover {
+  background: var(--selected);
+  color: var(--accent);
+}
+
+.nav-item--active,
+.mode-button--active,
+.result-row--selected,
+.collection-node--active,
+.playlist-file--selected,
+.resource-choice[aria-pressed="true"],
+.resource-shortcuts [aria-pressed="true"],
+.category-language [aria-pressed="true"],
+.search-nodes [aria-current="page"],
+.persistent-search-tree [aria-current="page"],
+.result-columns-layout__tab[aria-selected="true"] {
+  background: var(--selected);
+  color: var(--text);
+}
+
+.brand-mark,
+.library-button,
+.search-submit,
+.transport-button {
+  background: var(--accent);
+  color: var(--background);
+}
+
+.brand-mark {
+  box-shadow: none;
+}
+
+.library-button:hover {
+  background: var(--accent-strong);
+}
+
+.migration-card:not(.migration-card--warning) {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+.migration-card__refresh {
+  background: var(--surface-2);
+}
+
+.migration-card__refresh:hover {
+  background: var(--selected);
+}
+
+.migration-card__library + .migration-card__library,
+.result-row,
+.detail-list div,
+.waveform-channel,
+.playlist-row,
+.metadata-editor,
+.organization-history,
+.history-entry,
+.organization-selected-name,
+.studio-track,
+.studio-presets,
+.studio-automation,
+.studio-render-settings,
+.studio-render-bar,
+.backup-panel,
+.backup-mapping,
+.backup-preview th,
+.backup-preview td {
+  border-color: var(--line);
+}
+
+.translation-preview,
+.collection-node,
+.playlist-file,
+.saved-search-row > button:first-child,
+.history-entry,
+.studio-track-title {
+  color: var(--text);
+}
+
+.translation-preview span,
+.diagnostic-card,
+.index-jobs small,
+.organization-heading small,
+.organization-hint,
+.metadata-editor > small,
+.collection-node > span,
+.organization-library > button:last-child,
+.organization-section-heading,
+.playlist-file small,
+.organization-inspector label,
+.metadata-editor label,
+.tag-chips,
+.saved-search-row small,
+.history-entry small,
+.organization-empty,
+.saved-search-controls,
+.extra-search-controls,
+.studio-field,
+.studio-empty,
+.studio-track-title span,
+.studio-track-title small,
+.studio-timeline-ruler,
+.studio-hint,
+.studio-path,
+.backup-panel,
+.backup-mapping small {
+  color: var(--text-muted);
+}
+
+.playlist-grip {
+  color: var(--text-faint);
+}
+
+.success-banner,
+.organization-history summary,
+.studio-workspace summary,
+.backup-panel > summary {
+  color: var(--accent);
+}
+
+.tag-chips span,
+.tag-chips button,
+.backup-notice {
+  background: var(--surface-2);
+  color: var(--accent-strong);
+  border-color: var(--line);
+}
+
+.selectable-row > input,
+.index-jobs progress,
+.playlist-row input,
+.studio-workspace input[type=checkbox],
+.backup-confirm input {
+  accent-color: var(--accent);
+}
+
+.real-waveform,
+.selection-waveform {
+  background: var(--background);
+}
+
+.waveform-channel-label {
+  background: var(--background);
+}
+
+.real-waveform path,
+.selection-waveform path,
+.reference-waveform path {
+  stroke: var(--accent);
+}
+
+.result-waveform svg {
+  color: var(--accent);
+}
+
+.waveform-selection {
+  background: rgba(120, 162, 255, 0.18);
+}
+
+.studio-track--active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-dim);
+}
+
+.studio-timeline {
+  background: repeating-linear-gradient(90deg, transparent 0, transparent calc(10% - 1px), var(--line) calc(10% - 1px), var(--line) 10%);
+}
+
+.studio-timeline > span {
+  background: var(--selected);
+  border-color: var(--line-strong);
+  color: var(--accent-strong);
+}
+
+.reference-overlay {
+  background: rgba(0, 0, 0, 0.78);
+}

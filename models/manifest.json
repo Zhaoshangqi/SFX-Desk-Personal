@@ -1,0 +1,193 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-09-02T04:24:53.041071+00:00",
+  "purpose": "personal local reuse",
+  "source_root": "D:\\soundseeker\\models",
+  "embedding_space_id": "clap-lora-v3",
+  "files": [
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/onnx/quantized/clap_audio_encoder_f32.onnx",
+      "size": 124417796,
+      "sha256": "27496699dda78e084b5726f63188a57283c570f67464ce9385d0cbc696a275c6",
+      "status": "verified",
+      "relative_path": "onnx/quantized/clap_audio_encoder_f32.onnx",
+      "source": "D:\\soundseeker\\models\\onnx\\quantized\\clap_audio_encoder_f32.onnx"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/onnx/quantized/clap_text_encoder_f16.onnx",
+      "size": 255322435,
+      "sha256": "00c9eb83dc527d9b26c9100bfee7ae9915942b95d49d1b9b32aadb7a9b9ea3c8",
+      "status": "verified",
+      "relative_path": "onnx/quantized/clap_text_encoder_f16.onnx",
+      "source": "D:\\soundseeker\\models\\onnx\\quantized\\clap_text_encoder_f16.onnx"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/onnx/quantized/ucs_classifier_f32.onnx",
+      "size": 4714469,
+      "sha256": "dad8d237b2b4fcf927e65042cb60e79d13d9a226f32a0566724965bca3cd2df9",
+      "status": "verified",
+      "relative_path": "onnx/quantized/ucs_classifier_f32.onnx",
+      "source": "D:\\soundseeker\\models\\onnx\\quantized\\ucs_classifier_f32.onnx"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/onnx/quantized/ucs_classifier_labels.json",
+      "size": 40385,
+      "sha256": "aa857cc4de106c0dde9f2cefc1867deec3ab9261e67549ab47a2497af892a93a",
+      "status": "verified",
+      "relative_path": "onnx/quantized/ucs_classifier_labels.json",
+      "source": "D:\\soundseeker\\models\\onnx\\quantized\\ucs_classifier_labels.json"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tokenizer/roberta-base/config.json",
+      "size": 481,
+      "sha256": "ef0185e2aae6e06c5f105a285006952c340e20c7dbf43c86ec82601b13fc45e9",
+      "status": "verified",
+      "relative_path": "tokenizer/roberta-base/config.json",
+      "source": "D:\\soundseeker\\models\\tokenizer\\roberta-base\\config.json"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tokenizer/roberta-base/merges.txt",
+      "size": 456318,
+      "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "status": "verified",
+      "relative_path": "tokenizer/roberta-base/merges.txt",
+      "source": "D:\\soundseeker\\models\\tokenizer\\roberta-base\\merges.txt"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tokenizer/roberta-base/tokenizer.json",
+      "size": 1355863,
+      "sha256": "847bbeab6174d66a88898f729d52fa8d355fafe1bea101cf960dd404581df70e",
+      "status": "verified",
+      "relative_path": "tokenizer/roberta-base/tokenizer.json",
+      "source": "D:\\soundseeker\\models\\tokenizer\\roberta-base\\tokenizer.json"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tokenizer/roberta-base/tokenizer_config.json",
+      "size": 25,
+      "sha256": "994f46754c5bf4014f1aa92d34b1374319c3a6b3f702105cd5b742beaecd18ce",
+      "status": "verified",
+      "relative_path": "tokenizer/roberta-base/tokenizer_config.json",
+      "source": "D:\\soundseeker\\models\\tokenizer\\roberta-base\\tokenizer_config.json"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tokenizer/roberta-base/vocab.json",
+      "size": 898823,
+      "sha256": "9e7f63c2d15d666b52e21d250d2e513b87c9b713cfa6987a82ed89e5e6e50655",
+      "status": "verified",
+      "relative_path": "tokenizer/roberta-base/vocab.json",
+      "source": "D:\\soundseeker\\models\\tokenizer\\roberta-base\\vocab.json"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/listening_mirror/pool_meta.json",
+      "size": 12564,
+      "sha256": "4baa091e68ea815bb8c1e72ebd05585483c2f117b6e0f7eaca17168651140ee1",
+      "status": "verified",
+      "relative_path": "listening_mirror/pool_meta.json",
+      "source": "D:\\soundseeker\\models\\listening_mirror\\pool_meta.json"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/listening_mirror/pool_vectors.npy",
+      "size": 1542272,
+      "sha256": "cf655623280a81c3ea42fcf38fee60edb86fe057f5a99f3745225aa12355305e",
+      "status": "verified",
+      "relative_path": "listening_mirror/pool_vectors.npy",
+      "source": "D:\\soundseeker\\models\\listening_mirror\\pool_vectors.npy"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/listening_mirror/ucs_dictionary.json",
+      "size": 644951,
+      "sha256": "3fc4adcc5aaa7caeba6093fa8cdbb9191f5e2af7a7aad3a274f8ba9faf8b9cdd",
+      "status": "verified",
+      "relative_path": "listening_mirror/ucs_dictionary.json",
+      "source": "D:\\soundseeker\\models\\listening_mirror\\ucs_dictionary.json"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/seed_components.json",
+      "size": 944,
+      "sha256": "7263ae08cbfac672f9a4318ff9f158134a2e3bf3f672ca1c005bd38138e495a2",
+      "status": "verified",
+      "relative_path": "seed_components.json",
+      "source": "D:\\soundseeker\\models\\seed_components.json"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tools/ffmpeg/avcodec-61.dll",
+      "size": 66258432,
+      "sha256": "7fff9d279d41643a3148279eaf2d2ca3fe5d74e5f53e2c6983d42bb23e6de158",
+      "status": "copied",
+      "relative_path": "tools/ffmpeg/avcodec-61.dll",
+      "source": "D:\\soundseeker\\ffmpeg-bundle\\avcodec-61.dll"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tools/ffmpeg/avdevice-61.dll",
+      "size": 7450624,
+      "sha256": "b6c41dbf89be856d7a1826d0331cecb44ce8ba3a2432f6c814368cc5f32ef188",
+      "status": "copied",
+      "relative_path": "tools/ffmpeg/avdevice-61.dll",
+      "source": "D:\\soundseeker\\ffmpeg-bundle\\avdevice-61.dll"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tools/ffmpeg/avfilter-10.dll",
+      "size": 25190912,
+      "sha256": "0cc556a4c635926b4aa0a7bfcc52c3917b368043ed92363b93ae30a7ab8d9226",
+      "status": "copied",
+      "relative_path": "tools/ffmpeg/avfilter-10.dll",
+      "source": "D:\\soundseeker\\ffmpeg-bundle\\avfilter-10.dll"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tools/ffmpeg/avformat-61.dll",
+      "size": 21862912,
+      "sha256": "002c4a97b5c7ef7a88f3141d929e09a910b80524de0f22b0314fc86cb9c7840a",
+      "status": "copied",
+      "relative_path": "tools/ffmpeg/avformat-61.dll",
+      "source": "D:\\soundseeker\\ffmpeg-bundle\\avformat-61.dll"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tools/ffmpeg/avutil-59.dll",
+      "size": 2838528,
+      "sha256": "1d48c258495ff9da220e8af2fa607496105fe358770bb3b6203efd7f6ff5ceac",
+      "status": "copied",
+      "relative_path": "tools/ffmpeg/avutil-59.dll",
+      "source": "D:\\soundseeker\\ffmpeg-bundle\\avutil-59.dll"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tools/ffmpeg/FFmpeg-LICENSE.txt",
+      "size": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+      "status": "copied",
+      "relative_path": "tools/ffmpeg/FFmpeg-LICENSE.txt",
+      "source": "D:\\soundseeker\\ffmpeg-bundle\\FFmpeg-LICENSE.txt"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tools/ffmpeg/ffmpeg.exe",
+      "size": 429568,
+      "sha256": "a7983403100c03fe4f5514644cb69c09ab13dc9a102c3febb306e71068a98829",
+      "status": "copied",
+      "relative_path": "tools/ffmpeg/ffmpeg.exe",
+      "source": "D:\\soundseeker\\ffmpeg-bundle\\ffmpeg.exe"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tools/ffmpeg/swresample-5.dll",
+      "size": 671232,
+      "sha256": "f2b4d834d02d078456d4b9d6a576850fdf5128db6d67b9161b78989bb7190c3f",
+      "status": "copied",
+      "relative_path": "tools/ffmpeg/swresample-5.dll",
+      "source": "D:\\soundseeker\\ffmpeg-bundle\\swresample-5.dll"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/tools/ffmpeg/swscale-8.dll",
+      "size": 705024,
+      "sha256": "1ea050e71f8a624412eec4561ea81964c8b74166947dbbd28264bf0ec72dd015",
+      "status": "copied",
+      "relative_path": "tools/ffmpeg/swscale-8.dll",
+      "source": "D:\\soundseeker\\ffmpeg-bundle\\swscale-8.dll"
+    },
+    {
+      "path": "E:/zhaoshangqi/AI/soundseeker-model-kit/models/LICENSES/models.txt",
+      "size": 2779,
+      "sha256": "18dd95e10fa542311527dc437c5d59016e530182b357856f619e15853b8378db",
+      "status": "verified",
+      "relative_path": "LICENSES/models.txt",
+      "source": "D:\\soundseeker\\LICENSES\\models.txt"
+    }
+  ]
+}

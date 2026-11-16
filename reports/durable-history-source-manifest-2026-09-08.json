@@ -1,0 +1,194 @@
+[
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\__init__.py",
+    "Hash": "102412E1D3CDEA84D7AABD947C22748CDAACDAD9DEF23AC0FE9EBB36D620C1E4"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\audio_clips.py",
+    "Hash": "0B5FB65CC64B769B7C3FEB1C7BE0D136A0B3BDDAFB9286119F1A618B3EFDDA3D"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\audio.py",
+    "Hash": "9976CB14B506DF64E1ABD14FF8048F937008D00560A5B9A4D61FF0E253EA4DD2"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\catalog_status.py",
+    "Hash": "E93EF73BC61F62CFB509E18AE1F66A220A00EF77F775E1953593B02433802DB1"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\cli.py",
+    "Hash": "BF553BA30B51B116DD28FEDC9EB97F3F4B7DB9388E43640CF5613A3448EABAA4"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\data_ownership.py",
+    "Hash": "D1D8C7C226314D61F3647351E90DAEC0026AC02C4E2DBE193DE538AA4BDA003B"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\desktop_indexer.py",
+    "Hash": "3FA8EB4A5ABCB74DB2B49FA38B11BFF9B94F7CAA329CB76AB97C7751D3712169"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\desktop_service.py",
+    "Hash": "CB766BF69C1B296AF7F41511CA0342DD713D512353022C7CAF86E838B3D452ED"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\desktop_store.py",
+    "Hash": "581332C56628921DD8BAE7729E914B283EB578F3E55D932CBC6AE13E92E2FBEB"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\desktop_worker.py",
+    "Hash": "CA3AD5EFDCB5927F7B3E27F8246A689949C130D7E1A972E5E18EB4A8E9AAE58B"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\external_reference.py",
+    "Hash": "F2BA72847EDC784D821B8FFFD80DF4E722AA327FF16F8A4B2B60461BF0D392EB"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\index.py",
+    "Hash": "2755DEE690D67DD6D2A101A273412E9B28563693B98131FB6C0B38D2A332CC1E"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\organization.py",
+    "Hash": "46A25B24B3027363500EDDED966DA083C38ECFA6D3C8A8DC8E737AA7D70A4362"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\path_navigation.py",
+    "Hash": "15F8BD4F2831FFFDF3BE39824E6ECEAA07BCFF65A6D6565596C3467CC8998235"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\paths.py",
+    "Hash": "4A0A4BE0EC7D72A795A1D768B8346C7730401F306E7D8A9BF6F76739CE76A245"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\personal_backup.py",
+    "Hash": "EFB0CAD33FAD5677E148B5AF8E45B4EF012949B6B30C400CFB1D6FFDDCEF2C6A"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\preview_cancellation.py",
+    "Hash": "D421E6905CDE48CF39B22E7CD6DC62C853EBE94093386204459A0A1C2A038975"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\reference_preparation.py",
+    "Hash": "133834283AD2F321C4E3F7B963D170F57F884EFDC66E990BBF0C609D58C5A9B1"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\request_context.py",
+    "Hash": "E1F6931E177295C5988CE5CA845A144697C104B34DA38F15D059700DF441EFB3"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\request_scheduler.py",
+    "Hash": "B164B3396FA4064274D8F1D2AEDA642446CD8C2AAA37C6F10F061B7A2B6100FD"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\runtime.py",
+    "Hash": "86EB6142C4EFCF0AAD813DB6A970C4E04CCB06FD1E4AF39231A24D8D42FA2432"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_history.py",
+    "Hash": "B92560E4042A5F05B01BA6CB4960B5571BF28185587E9D93107AC555312B4430"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_personalization.py",
+    "Hash": "82159D8533578955EAB51585E8A1F6F5944CBB723C527AB9B268B0C6A434EC18"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_sessions.py",
+    "Hash": "62FA5C7AB9E9AAE2EFB426753A152843360333A8583B45859719B259D5BD9B4A"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\studio.py",
+    "Hash": "91A2295B68DAC02D1FE5A1A9EFF3C1F3518CA1E2C3EAA391AAB03F677942FE28"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\translation.py",
+    "Hash": "22D7ED8238652F597A5E7A6A5F358AB96805E78CDA8889C4EF220C718C132AEA"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\ucs.py",
+    "Hash": "3A6BC57EF5E99F67E028F4E5E6722FFC4221DDC2D9D8CCD42D8B90FF03217688"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\vector_search.py",
+    "Hash": "0CAB370885937B3A1AD362EC9B1D5FE9C77DAA1D146416CEB5F228EEEE04DC53"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\worker_input.py",
+    "Hash": "6B2D45DE3AF06FE0A68A3FA10341235D9B831856964964EA54BA289EFFD743B1"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\App.tsx",
+    "Hash": "70373136EFDFEA46A3C929433E1A7D93D8857A5444EF7C9C6CA2682818A1CFB7"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\BackupPanel.tsx",
+    "Hash": "00C2F2EBE9B50245C7D1918EECF1A70E90B50B084D5F7403B07A2DBB1873D28E"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\contracts.ts",
+    "Hash": "52A4F1BB14D8CFD49520B9981C20E47AD8D8F500CAB4EC7A44DCE4F0EFBCC7D4"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\HistoryPersistenceStatus.tsx",
+    "Hash": "ACCFF5BCB938F9AC78BD223AF1D8DECF15E56524643002B4C8BC1419704EDACF"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\layout-model.ts",
+    "Hash": "D58EA14920796DF9DC94EF06371D57F1B0EC83ADA8BA4420228A1E264CE9FD3D"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\LibraryNavigator.tsx",
+    "Hash": "DCBD7EBB6F4898443001CE9C4E4B2A06EAE7A9D9BE1F742FDBF006B5B4915995"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\main.tsx",
+    "Hash": "50FA012FF5D5FF97FF3D07C2731F854275B0310D797DF374E66834684AAE371E"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\MetadataEditor.tsx",
+    "Hash": "75A04F8E1938C82D0924E711DC88009560EA54760A2DB523FC255F3BBD10E126"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\organization-model.ts",
+    "Hash": "C6232527EFDEB65D69D77E110AF9F60D1DE6FEE44A2F9394C9FC079FA007DED0"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\Organizer.tsx",
+    "Hash": "7970939A24CECB2FB903EDDA464D4BF5B4DE8D72BB78F16E16C23BB3F0CCC5AF"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\PanelSplitter.tsx",
+    "Hash": "FCF1484FF6F19AA43469344AC68B35E6A5F42700F9854D82491E887B61D2B047"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\ReferencePicker.tsx",
+    "Hash": "AE8E242EC6E81D0290F6404C44820EE88DC2077EE7C336A6226048239AAA5FCB"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\search-model.ts",
+    "Hash": "EC4EBBD4F700104A0E59693BE0AB6212535F8DCEB3E6824124C6A310621FFC89"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\status-controller.ts",
+    "Hash": "EEFEE8CC026C6D481B9FAF933ED0FC5A1DFFC555B553C8B0B0978BE088D54345"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\studio-model.ts",
+    "Hash": "110DD381AEBE2EBA8F0DE7E87F5DD8440BA0D32DCDC5222B0B6C6936DA676EB6"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\Studio.tsx",
+    "Hash": "617121C81EC8340A543706810D0AC30FF832137A02C67378FEC7FB8FCD20A187"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\transfer-model.ts",
+    "Hash": "E18F06729281F016A9741683556C3DAF1889927DA64CDE80DE3FFA3E0F8E784D"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src\\WaveformPlayer.tsx",
+    "Hash": "E191358A0390C8C3164F8AD63844D9CB7FE601F46D5B4CD03BB04EB8166DAAB8"
+  },
+  {
+    "Path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\desktop\\src-tauri\\src\\error.rs",
+    "Hash": "38A2FA32839539F1832FD35480F4B864AB7074058B37DF15E55BCB1F954E78FA"
+  }
+]

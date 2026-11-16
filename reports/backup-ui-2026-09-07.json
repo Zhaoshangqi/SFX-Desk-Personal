@@ -1,0 +1,39 @@
+{
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\backup-ui-9aa1a848d1244801a7c94601691b647e",
+  "appPid": 12096,
+  "applicationSha256": "385ec347d153045195a7a25df62d3f4aad32f017ddf4f45ead06b49ba8740674",
+  "workerSha256": "df6483e02cbb1f0b96148e96171a5a1ea1bc82e6b295ce9bf60d21b621d8392c",
+  "passed": true,
+  "previewText": "恢复预览 · 素材引用已匹配\n记录类型\t备份\t当前\t冲突\n应用设置\t0\t0\t0\n文件夹与列表\t2\t2\t0\n效果预设\t0\t0\t0\n收藏与备注\t1\t1\t1\n标签\t1\t1\t0\n分层项目\t1\t1\t0\n库收藏\t0\t0\t0\n列表成员\t1\t1\t0\n保存搜索\t1\t1\t0\n我已检查恢复方式、冲突与素材匹配\n确认执行恢复",
+  "layout": {
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900
+  },
+  "backup": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\backup-ui-9aa1a848d1244801a7c94601691b647e\\exports\\personal-c316c7c6-86be-498d-bec8-545eeabb763d.sfxbackup",
+  "recoveryBackup": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\backup-ui-9aa1a848d1244801a7c94601691b647e\\data\\backups\\before-restore-629057ed-55f7-478f-bd1f-718063ce3746.sfxbackup",
+  "reloadRestored": true,
+  "recoveryRoundtrip": true,
+  "revisionFenceSurvivedWorkerRestart": {
+    "oldProject": 3,
+    "newProject": 4,
+    "oldCollection": 4,
+    "newCollection": 5
+  },
+  "sourceUnchanged": true,
+  "alerts": [],
+  "health": {
+    "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\backup-ui-9aa1a848d1244801a7c94601691b647e\\data",
+    "dimension": 512,
+    "embeddingSpaceId": "clap-lora-v3",
+    "ffmpeg": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+    "files": 1,
+    "freeBytes": 709542322176,
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+    "protocolVersion": 1,
+    "translationAvailable": true,
+    "vectors": 1
+  },
+  "remainingOwnedPids": []
+}

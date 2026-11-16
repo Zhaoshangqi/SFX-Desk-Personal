@@ -1,0 +1,29 @@
+{
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-ui-48e7cf506fee4c579acbc6b70ea6b955",
+  "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-ui-48e7cf506fee4c579acbc6b70ea6b955\\data",
+  "applicationSha256": "3545016e450f918180a9a2fcd8ece9943e16de651afc039824fc90dd655703be",
+  "workerSha256": "99f0a93e61f7e1045d54c70f96f83e86bab716296113d1ceebd0c9952631dfda",
+  "passed": true,
+  "health": {
+    "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-ui-48e7cf506fee4c579acbc6b70ea6b955\\data",
+    "dimension": 512,
+    "embeddingSpaceId": "clap-lora-v3",
+    "ffmpeg": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+    "files": 451,
+    "freeBytes": 709211525120,
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+    "protocolVersion": 1,
+    "translationAvailable": true,
+    "vectors": 0
+  },
+  "stableRandomPagination": true,
+  "refinedWholeSnapshot": true,
+  "scopedSaveDisabled": true,
+  "savedSortRestored": true,
+  "expiredPageFailsClosed": true,
+  "layout": {
+    "width": 1440,
+    "scrollWidth": 1440
+  },
+  "remainingOwnedPids": []
+}

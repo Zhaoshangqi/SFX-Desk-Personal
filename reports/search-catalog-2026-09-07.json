@@ -1,0 +1,21 @@
+{
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\search-catalog-22a39e643fe8490982f002834d24776d",
+  "workerSha256": "99f0a93e61f7e1045d54c70f96f83e86bab716296113d1ceebd0c9952631dfda",
+  "expectedFiles": 157738,
+  "expectedVectors": 157518,
+  "passed": true,
+  "randomCount": 157738,
+  "keywordCount": 3065,
+  "semanticCount": 157518,
+  "refinedCount": 3065,
+  "timingsMs": {
+    "startupAndRandom": 1543,
+    "randomPage": 14,
+    "keywordName": 4104,
+    "coldSemantic": 4298,
+    "semanticPage": 12,
+    "refineDuration": 545
+  },
+  "note": "Single sequential samples on a copied personal database while regression tests may be running; not p95, quality or listening acceptance. Existing personal vectors read only; no source audio opened.",
+  "workerExitCode": 0
+}

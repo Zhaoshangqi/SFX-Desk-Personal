@@ -1,0 +1,65 @@
+<style>
+  .arch-shell{background:#0b0f14;border:1px solid #29313d;border-radius:18px;padding:18px;color:#e8edf3;box-shadow:0 18px 45px rgba(0,0,0,.18)}
+  .arch-top{display:flex;align-items:center;gap:10px;margin-bottom:15px}.arch-dot{width:10px;height:10px;border-radius:50%;background:#6fe1bc;box-shadow:0 0 14px #6fe1bc99}.arch-top span{color:#7f8b9b;font-size:12px}
+  .flow{display:grid;grid-template-columns:1.05fr 1.3fr 1.05fr;gap:26px;align-items:stretch;position:relative}
+  .lane{border:1px solid #2c3543;border-radius:13px;background:#121821;padding:13px;position:relative}
+  .lane h3{font-size:14px;color:#f0f5f8;margin:0 0 5px}.lane-sub{font-size:10px;color:#718092;margin-bottom:11px;text-transform:uppercase;letter-spacing:.08em}
+  .unit{border:1px solid #303a48;border-radius:8px;background:#19212c;padding:8px 9px;margin-top:7px}.unit strong{display:block;font-size:11px;color:#dfe8ed}.unit small{display:block;color:#83909f;margin-top:3px;line-height:1.35}
+  .unit.hot{border-color:#3b7868;background:#152923}.unit.hot strong{color:#83ebc8}.unit.blue{border-color:#31516f;background:#142231}.unit.gold{border-color:#705c35;background:#292317}
+  .arrow{position:absolute;top:50%;width:26px;height:1px;background:#4a5b68;z-index:2}.arrow:after{content:'›';position:absolute;right:-1px;top:-9px;color:#6fe1bc;font-size:18px}.a1{left:calc(33.333% - 7px)}.a2{left:calc(66.666% - 18px)}
+  .dataflow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}.step{border:1px solid #2c3543;border-radius:9px;background:#121821;padding:9px;text-align:center;position:relative}.step:not(:last-child):after{content:'›';position:absolute;right:-8px;top:19px;color:#6fe1bc;font-size:16px;z-index:3}.num{width:18px;height:18px;border-radius:50%;margin:0 auto 5px;background:#1d3e35;color:#80e8c5;display:grid;place-items:center;font-size:9px}.step b{display:block;font-size:10px}.step span{display:block;color:#778594;font-size:9px;margin-top:3px}
+  .boundary{margin-top:15px;border:1px dashed #3e4a58;border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:#8996a4;font-size:11px}.boundary b{color:#b8c3cc}.offline{color:#74e1bd;font-weight:700;white-space:nowrap}
+  .approve{margin-top:18px}.approve .option{border-color:#3b7868;background:color-mix(in srgb,#6fe1bc 10%,var(--surface))}
+  @media(max-width:980px){.flow{grid-template-columns:1fr}.arrow{display:none}.dataflow{grid-template-columns:1fr}.step:not(:last-child):after{display:none}}
+</style>
+
+<h2>架构设计 · 个人本地完整版</h2>
+<p class="subtitle">方案 A 的职责边界：界面不碰模型细节，Rust 不绑定单一 AI，后续替换模型只影响 Worker。</p>
+
+<div class="arch-shell">
+  <div class="arch-top"><span class="arch-dot"></span><b>SFX Desk Portable</b><span>Windows x64 · Tauri 2 · React/TypeScript</span></div>
+  <div class="flow">
+    <section class="lane">
+      <h3>交互与工作台</h3><div class="lane-sub">WebView UI</div>
+      <div class="unit hot"><strong>搜索中心</strong><small>中文/英文、关键词、语义、相似音频、布尔条件</small></div>
+      <div class="unit"><strong>素材管理</strong><small>UCS 树、筛选、收藏、标签、播放列表、保存搜索</small></div>
+      <div class="unit"><strong>详情与播放器</strong><small>波形、区域、元数据、多选、快捷键与拖放</small></div>
+      <div class="unit"><strong>效果 / 分层 / 渲染</strong><small>非破坏参数、试听、预设、撤销、导出</small></div>
+    </section>
+
+    <section class="lane">
+      <h3>本地核心服务</h3><div class="lane-sub">Rust / Tauri Commands</div>
+      <div class="unit blue"><strong>索引调度器</strong><small>增量扫盘、断点续扫、文件监控、任务限流与恢复</small></div>
+      <div class="unit blue"><strong>搜索融合器</strong><small>SQLite FTS5 / BM25 + CLAP cosine + RRF + 结构化筛选</small></div>
+      <div class="unit blue"><strong>音频引擎</strong><small>解码、设备选择、波形、变速/音高、实时效果与缓存</small></div>
+      <div class="unit blue"><strong>非破坏工程</strong><small>分层时间线、效果图、自动化、渲染队列与重命名回滚</small></div>
+      <div class="unit blue"><strong>REAPER Bridge</strong><small>ReaScript + 文件 IPC；光标导入、批量分轨、层组发送</small></div>
+    </section>
+
+    <section class="lane">
+      <h3>AI 与本地数据</h3><div class="lane-sub">Replaceable Worker</div>
+      <div class="unit hot"><strong>Python AI Worker</strong><small>CLAP 音频/文本编码、UCS MLP、UCS 原型池</small></div>
+      <div class="unit hot"><strong>中文查询</strong><small>MarianMT 本地翻译；原文和译文都保留并可检查</small></div>
+      <div class="unit gold"><strong>Portable Data</strong><small>library.sqlite · vectors · waveform cache · presets · renders</small></div>
+      <div class="unit gold"><strong>模型与运行时</strong><small>ONNX · tokenizer · FFmpeg · Python sidecar，均随包携带</small></div>
+      <div class="unit"><strong>故障隔离</strong><small>Worker 崩溃可重启；元数据搜索与播放仍可继续使用</small></div>
+    </section>
+    <i class="arrow a1"></i><i class="arrow a2"></i>
+  </div>
+
+  <div class="dataflow">
+    <div class="step"><span class="num">1</span><b>扫盘</b><span>发现与增量对比</span></div>
+    <div class="step"><span class="num">2</span><b>解析</b><span>元数据 / 波形 / 区域</span></div>
+    <div class="step"><span class="num">3</span><b>AI 编码</b><span>CLAP / UCS</span></div>
+    <div class="step"><span class="num">4</span><b>混合检索</b><span>BM25 + cosine + RRF</span></div>
+    <div class="step"><span class="num">5</span><b>使用</b><span>试听 / 分层 / 渲染 / REAPER</span></div>
+  </div>
+
+  <div class="boundary"><span><b>明确排除：</b>账号、许可证、聊天、商城、云盘、LAN 管理、远程服务和自动更新。</span><span class="offline">100% 本地离线</span></div>
+</div>
+
+<div class="approve options">
+  <div class="option" data-choice="architecture-approved" onclick="toggleSelect(this)">
+    <div class="letter">✓</div><div class="content"><h3>架构符合预期</h3><p>确认后继续逐项核对功能范围和主工作流。</p></div>
+  </div>
+</div>

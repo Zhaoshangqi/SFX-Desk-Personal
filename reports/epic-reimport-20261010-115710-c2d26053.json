@@ -1,0 +1,1249 @@
+{
+  "passed": true,
+  "source": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock",
+  "files": 37369,
+  "backup": "F:\\SFX-Desk-Personal\\backups\\epic-reimport-20261010-115710-c2d26053",
+  "workerSha256": "82a463bb5558dc4fdd3d6e38b39b80270714e5e3c5f1702d4f921b1fec11edfc",
+  "preliminaryInventorySeconds": 212.52147089999926,
+  "timingScope": "Formal populated database: start_scan through completed save/refresh; model initialization included; backup and preliminary source inventory excluded; no desktop UI or disk-cache flush",
+  "baselineSeconds": 1722.611942500007,
+  "baselineReport": "F:\\SFX-Desk-Personal\\backups\\epic-reimport-20261010-104247-5acaae8a\\report.json",
+  "comparisonCaveat": "Both runs rebuilt the same library in the populated formal database with the other five libraries preserved; network and OS cache conditions not fixed; not a repeated controlled A/B.",
+  "removal": {
+    "removed": true,
+    "libraryId": "0ab4ec58-6dac-43ee-82d2-64281d3c5f98",
+    "removedFiles": 37369,
+    "cleanupWarnings": [],
+    "sourceAudioDeleted": false
+  },
+  "job": {
+    "jobId": "1b79cdae-1747-4c9b-8517-de4f9ee163f7",
+    "libraryId": "b9c3842b-c727-4af8-a9ad-6e526321ae8a"
+  },
+  "seconds": 1509.7749194000062,
+  "finalStatus": {
+    "id": "1b79cdae-1747-4c9b-8517-de4f9ee163f7",
+    "library_id": "b9c3842b-c727-4af8-a9ad-6e526321ae8a",
+    "state": "completed",
+    "completed": 37369,
+    "failed": 0,
+    "total": 37369,
+    "current_path": "",
+    "error": "Truncated or invalid metadata/container size",
+    "updated_at": "2026-10-10T04:27:16.614224+00:00",
+    "library_name": "Epic Stock",
+    "library_root": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock",
+    "progress": {
+      "version": 1,
+      "jobId": "1b79cdae-1747-4c9b-8517-de4f9ee163f7",
+      "runId": "14c01319-5564-40e2-b1c2-3b9a6880e937",
+      "stage": "completed",
+      "discovered": 37369,
+      "discoveryComplete": true,
+      "indexPlanReady": true,
+      "currentPath": "",
+      "catalogRevision": 4674,
+      "metadata": {
+        "total": 37369,
+        "processed": 37369,
+        "extracted": 23060,
+        "empty": 13719,
+        "unsupported": 2,
+        "failed": 588,
+        "reused": 0,
+        "description": 23060,
+        "keywords": 0
+      },
+      "vectors": {
+        "total": 37369,
+        "processed": 37369,
+        "written": 37369,
+        "reused": 0,
+        "failed": 0
+      },
+      "ucs": {
+        "total": 37369,
+        "processed": 37369,
+        "written": 37369,
+        "reused": 0,
+        "failed": 0
+      },
+      "recentErrors": [
+        {
+          "stage": "metadata",
+          "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\4、Epic Stock Media Bane Cinematics 影视预告片头音效\\Impacts\\Pre Tail Movie Trailer Hit A.wav",
+          "message": "Truncated or invalid metadata/container size"
+        },
+        {
+          "stage": "metadata",
+          "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\4、Epic Stock Media Bane Cinematics 影视预告片头音效\\Impacts\\Pre Tail Movie Trailer Hit B.wav",
+          "message": "Truncated or invalid metadata/container size"
+        },
+        {
+          "stage": "metadata",
+          "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\4、Epic Stock Media Bane Cinematics 影视预告片头音效\\Reversed\\Bright Reversed Rise.wav",
+          "message": "Truncated or invalid metadata/container size"
+        },
+        {
+          "stage": "metadata",
+          "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\4、Epic Stock Media Bane Cinematics 影视预告片头音效\\Reversed\\Dark Reversed Rise.wav",
+          "message": "Truncated or invalid metadata/container size"
+        },
+        {
+          "stage": "metadata",
+          "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\4、Epic Stock Media Bane Cinematics 影视预告片头音效\\Risers\\Ice Air.wav",
+          "message": "Truncated or invalid metadata/container size"
+        },
+        {
+          "stage": "metadata",
+          "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\8、Epic Stock Media Cybernetic Weapons 科技枪战类音效\\_(WAVs)_Organic_Weapon_Source\\Distant Gun Shot 1.wav",
+          "message": "Truncated or invalid metadata/container size"
+        },
+        {
+          "stage": "metadata",
+          "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\8、Epic Stock Media Cybernetic Weapons 科技枪战类音效\\_(WAVs)_Organic_Weapon_Source\\Silenced AR-15 Burst 1.wav",
+          "message": "Truncated or invalid metadata/container size"
+        },
+        {
+          "stage": "metadata",
+          "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Epic Stock\\8、Epic Stock Media Cybernetic Weapons 科技枪战类音效\\_(WAVs)_Organic_Weapon_Source\\Sniper Rifle Gun Shot Single 2.wav",
+          "message": "Truncated or invalid metadata/container size"
+        }
+      ],
+      "updatedAt": "2026-10-10T04:27:16.619299+00:00",
+      "maintenance": {
+        "state": "completed",
+        "generationId": "6a366538-c923-4762-aff3-afa961d12f16",
+        "sourceGenerations": 64,
+        "rows": 1024,
+        "bytes": 2097152
+      },
+      "discoveryPartial": false
+    }
+  },
+  "segments": {
+    "crossings": [
+      {
+        "fraction": 0,
+        "seconds": 0.05245479999575764,
+        "processed": 0
+      },
+      {
+        "fraction": 0.1,
+        "seconds": 106.17557069999748,
+        "processed": 3760
+      },
+      {
+        "fraction": 0.25,
+        "seconds": 271.12683530000504,
+        "processed": 9344
+      },
+      {
+        "fraction": 0.5,
+        "seconds": 736.5735769000021,
+        "processed": 18720
+      },
+      {
+        "fraction": 0.75,
+        "seconds": 934.2261662999954,
+        "processed": 28032
+      },
+      {
+        "fraction": 0.9,
+        "seconds": 1374.2957085999951,
+        "processed": 33664
+      },
+      {
+        "fraction": 1,
+        "seconds": 1509.7743381000037,
+        "processed": 37369
+      }
+    ],
+    "intervals": [
+      {
+        "from": 0,
+        "to": 0.1,
+        "seconds": 106.12311590000172,
+        "filesPerSecond": 35.43054656954281
+      },
+      {
+        "from": 0.1,
+        "to": 0.25,
+        "seconds": 164.95126460000756,
+        "filesPerSecond": 33.85242309927549
+      },
+      {
+        "from": 0.25,
+        "to": 0.5,
+        "seconds": 465.44674159999704,
+        "filesPerSecond": 20.144087737663646
+      },
+      {
+        "from": 0.5,
+        "to": 0.75,
+        "seconds": 197.6525893999933,
+        "filesPerSecond": 47.11296739530757
+      },
+      {
+        "from": 0.75,
+        "to": 0.9,
+        "seconds": 440.06954229999974,
+        "filesPerSecond": 12.797977270966438
+      },
+      {
+        "from": 0.9,
+        "to": 1,
+        "seconds": 135.47862950000854,
+        "filesPerSecond": 27.34748656429069
+      }
+    ],
+    "stageTransitions": [
+      {
+        "stage": "discover",
+        "seconds": 0.05245479999575764,
+        "processedVectors": 0
+      },
+      {
+        "stage": "models",
+        "seconds": 1.307862000001478,
+        "processedVectors": 0
+      },
+      {
+        "stage": "vectors",
+        "seconds": 2.329892399997334,
+        "processedVectors": 0
+      },
+      {
+        "stage": "saving",
+        "seconds": 5.381491499996628,
+        "processedVectors": 0
+      },
+      {
+        "stage": "vectors",
+        "seconds": 6.399576399999205,
+        "processedVectors": 16
+      },
+      {
+        "stage": "saving",
+        "seconds": 15.559187300008489,
+        "processedVectors": 176
+      },
+      {
+        "stage": "vectors",
+        "seconds": 16.575181100008194,
+        "processedVectors": 224
+      },
+      {
+        "stage": "saving",
+        "seconds": 34.900032999998075,
+        "processedVectors": 992
+      },
+      {
+        "stage": "vectors",
+        "seconds": 35.92060549999587,
+        "processedVectors": 1040
+      },
+      {
+        "stage": "ucs",
+        "seconds": 36.939568400004646,
+        "processedVectors": 1072
+      },
+      {
+        "stage": "vectors",
+        "seconds": 37.95664499999839,
+        "processedVectors": 1120
+      },
+      {
+        "stage": "metadata",
+        "seconds": 46.10199559999455,
+        "processedVectors": 1472
+      },
+      {
+        "stage": "vectors",
+        "seconds": 47.116138900004444,
+        "processedVectors": 1504
+      },
+      {
+        "stage": "saving",
+        "seconds": 72.57290690000809,
+        "processedVectors": 2464
+      },
+      {
+        "stage": "vectors",
+        "seconds": 73.59361189999618,
+        "processedVectors": 2528
+      },
+      {
+        "stage": "saving",
+        "seconds": 84.79347020000569,
+        "processedVectors": 2848
+      },
+      {
+        "stage": "vectors",
+        "seconds": 85.81200089999766,
+        "processedVectors": 2912
+      },
+      {
+        "stage": "saving",
+        "seconds": 97.00781100000313,
+        "processedVectors": 3408
+      },
+      {
+        "stage": "vectors",
+        "seconds": 98.03100260000792,
+        "processedVectors": 3472
+      },
+      {
+        "stage": "saving",
+        "seconds": 120.43426100000215,
+        "processedVectors": 4384
+      },
+      {
+        "stage": "vectors",
+        "seconds": 121.44730519999575,
+        "processedVectors": 4448
+      },
+      {
+        "stage": "saving",
+        "seconds": 159.12576470000204,
+        "processedVectors": 5328
+      },
+      {
+        "stage": "vectors",
+        "seconds": 160.14435620000586,
+        "processedVectors": 5360
+      },
+      {
+        "stage": "metadata",
+        "seconds": 173.37704259999737,
+        "processedVectors": 5792
+      },
+      {
+        "stage": "vectors",
+        "seconds": 176.43387940000684,
+        "processedVectors": 5888
+      },
+      {
+        "stage": "saving",
+        "seconds": 191.70805119999568,
+        "processedVectors": 6224
+      },
+      {
+        "stage": "vectors",
+        "seconds": 192.72628289999557,
+        "processedVectors": 6272
+      },
+      {
+        "stage": "metadata",
+        "seconds": 211.0651213999954,
+        "processedVectors": 6848
+      },
+      {
+        "stage": "vectors",
+        "seconds": 212.0847977000085,
+        "processedVectors": 6880
+      },
+      {
+        "stage": "saving",
+        "seconds": 216.1552961999987,
+        "processedVectors": 7024
+      },
+      {
+        "stage": "vectors",
+        "seconds": 217.171866100005,
+        "processedVectors": 7072
+      },
+      {
+        "stage": "saving",
+        "seconds": 220.2219546999986,
+        "processedVectors": 7136
+      },
+      {
+        "stage": "vectors",
+        "seconds": 221.24402790000022,
+        "processedVectors": 7184
+      },
+      {
+        "stage": "saving",
+        "seconds": 234.45830159999605,
+        "processedVectors": 7760
+      },
+      {
+        "stage": "vectors",
+        "seconds": 236.49403329999768,
+        "processedVectors": 7872
+      },
+      {
+        "stage": "metadata",
+        "seconds": 258.915113199997,
+        "processedVectors": 8896
+      },
+      {
+        "stage": "vectors",
+        "seconds": 259.92976250000356,
+        "processedVectors": 8928
+      },
+      {
+        "stage": "metadata",
+        "seconds": 280.2917155000032,
+        "processedVectors": 9728
+      },
+      {
+        "stage": "vectors",
+        "seconds": 281.3066792000027,
+        "processedVectors": 9760
+      },
+      {
+        "stage": "models",
+        "seconds": 362.7462835000042,
+        "processedVectors": 10208
+      },
+      {
+        "stage": "vectors",
+        "seconds": 363.76497990000644,
+        "processedVectors": 10224
+      },
+      {
+        "stage": "saving",
+        "seconds": 376.99549440000555,
+        "processedVectors": 10592
+      },
+      {
+        "stage": "vectors",
+        "seconds": 378.013197399996,
+        "processedVectors": 10640
+      },
+      {
+        "stage": "metadata",
+        "seconds": 388.18542989999696,
+        "processedVectors": 11008
+      },
+      {
+        "stage": "vectors",
+        "seconds": 389.20519449999847,
+        "processedVectors": 11040
+      },
+      {
+        "stage": "saving",
+        "seconds": 396.3338403999951,
+        "processedVectors": 11344
+      },
+      {
+        "stage": "vectors",
+        "seconds": 397.34609629999613,
+        "processedVectors": 11376
+      },
+      {
+        "stage": "saving",
+        "seconds": 399.37885259999894,
+        "processedVectors": 11440
+      },
+      {
+        "stage": "vectors",
+        "seconds": 400.39612760000455,
+        "processedVectors": 11488
+      },
+      {
+        "stage": "saving",
+        "seconds": 405.51360540000314,
+        "processedVectors": 11696
+      },
+      {
+        "stage": "vectors",
+        "seconds": 406.52895989999524,
+        "processedVectors": 11744
+      },
+      {
+        "stage": "saving",
+        "seconds": 407.5485972000024,
+        "processedVectors": 11792
+      },
+      {
+        "stage": "vectors",
+        "seconds": 408.5647547999979,
+        "processedVectors": 11824
+      },
+      {
+        "stage": "saving",
+        "seconds": 418.75275889999466,
+        "processedVectors": 12144
+      },
+      {
+        "stage": "vectors",
+        "seconds": 419.7676024999964,
+        "processedVectors": 12176
+      },
+      {
+        "stage": "ucs",
+        "seconds": 457.38801019999664,
+        "processedVectors": 12384
+      },
+      {
+        "stage": "vectors",
+        "seconds": 458.40753130000667,
+        "processedVectors": 12384
+      },
+      {
+        "stage": "metadata",
+        "seconds": 483.9050198000041,
+        "processedVectors": 12448
+      },
+      {
+        "stage": "vectors",
+        "seconds": 484.92583269999886,
+        "processedVectors": 12496
+      },
+      {
+        "stage": "saving",
+        "seconds": 487.9846162000031,
+        "processedVectors": 12656
+      },
+      {
+        "stage": "vectors",
+        "seconds": 489.0031304000004,
+        "processedVectors": 12720
+      },
+      {
+        "stage": "metadata",
+        "seconds": 501.2469478999992,
+        "processedVectors": 13376
+      },
+      {
+        "stage": "vectors",
+        "seconds": 502.2703074000019,
+        "processedVectors": 13424
+      },
+      {
+        "stage": "ucs",
+        "seconds": 504.31251570000313,
+        "processedVectors": 13536
+      },
+      {
+        "stage": "vectors",
+        "seconds": 505.3337564999965,
+        "processedVectors": 13600
+      },
+      {
+        "stage": "saving",
+        "seconds": 528.7767948999972,
+        "processedVectors": 14352
+      },
+      {
+        "stage": "vectors",
+        "seconds": 529.794476199997,
+        "processedVectors": 14416
+      },
+      {
+        "stage": "metadata",
+        "seconds": 534.884289499998,
+        "processedVectors": 14720
+      },
+      {
+        "stage": "vectors",
+        "seconds": 535.9035479000013,
+        "processedVectors": 14768
+      },
+      {
+        "stage": "saving",
+        "seconds": 549.1424026000022,
+        "processedVectors": 15488
+      },
+      {
+        "stage": "vectors",
+        "seconds": 550.1633346000017,
+        "processedVectors": 15552
+      },
+      {
+        "stage": "metadata",
+        "seconds": 551.181289900007,
+        "processedVectors": 15616
+      },
+      {
+        "stage": "vectors",
+        "seconds": 552.1995945999952,
+        "processedVectors": 15664
+      },
+      {
+        "stage": "saving",
+        "seconds": 556.2628911000065,
+        "processedVectors": 15888
+      },
+      {
+        "stage": "vectors",
+        "seconds": 557.2857169000054,
+        "processedVectors": 15936
+      },
+      {
+        "stage": "saving",
+        "seconds": 559.321030799998,
+        "processedVectors": 16032
+      },
+      {
+        "stage": "vectors",
+        "seconds": 560.3391046000033,
+        "processedVectors": 16096
+      },
+      {
+        "stage": "models",
+        "seconds": 561.3578927000053,
+        "processedVectors": 16160
+      },
+      {
+        "stage": "saving",
+        "seconds": 562.3711597000074,
+        "processedVectors": 16208
+      },
+      {
+        "stage": "vectors",
+        "seconds": 563.3855368000077,
+        "processedVectors": 16272
+      },
+      {
+        "stage": "metadata",
+        "seconds": 568.4798450999951,
+        "processedVectors": 16576
+      },
+      {
+        "stage": "vectors",
+        "seconds": 569.5018969000084,
+        "processedVectors": 16640
+      },
+      {
+        "stage": "metadata",
+        "seconds": 602.063149499998,
+        "processedVectors": 16864
+      },
+      {
+        "stage": "vectors",
+        "seconds": 603.0812689000013,
+        "processedVectors": 16864
+      },
+      {
+        "stage": "saving",
+        "seconds": 627.5367164000054,
+        "processedVectors": 17056
+      },
+      {
+        "stage": "vectors",
+        "seconds": 628.5562884999963,
+        "processedVectors": 17072
+      },
+      {
+        "stage": "saving",
+        "seconds": 646.9226952000026,
+        "processedVectors": 17216
+      },
+      {
+        "stage": "vectors",
+        "seconds": 647.9393734000041,
+        "processedVectors": 17280
+      },
+      {
+        "stage": "metadata",
+        "seconds": 653.0380087999947,
+        "processedVectors": 17376
+      },
+      {
+        "stage": "saving",
+        "seconds": 654.0534098000062,
+        "processedVectors": 17408
+      },
+      {
+        "stage": "vectors",
+        "seconds": 656.0896742000041,
+        "processedVectors": 17504
+      },
+      {
+        "stage": "saving",
+        "seconds": 665.2590731999953,
+        "processedVectors": 17808
+      },
+      {
+        "stage": "vectors",
+        "seconds": 666.2794737000077,
+        "processedVectors": 17856
+      },
+      {
+        "stage": "saving",
+        "seconds": 669.3369336000032,
+        "processedVectors": 17968
+      },
+      {
+        "stage": "vectors",
+        "seconds": 670.3606983000063,
+        "processedVectors": 18016
+      },
+      {
+        "stage": "metadata",
+        "seconds": 736.5735769000021,
+        "processedVectors": 18720
+      },
+      {
+        "stage": "vectors",
+        "seconds": 737.5911977000069,
+        "processedVectors": 18768
+      },
+      {
+        "stage": "saving",
+        "seconds": 744.7149246000045,
+        "processedVectors": 19120
+      },
+      {
+        "stage": "vectors",
+        "seconds": 745.7331852000061,
+        "processedVectors": 19168
+      },
+      {
+        "stage": "metadata",
+        "seconds": 749.7968359000079,
+        "processedVectors": 19392
+      },
+      {
+        "stage": "vectors",
+        "seconds": 750.8130857000069,
+        "processedVectors": 19424
+      },
+      {
+        "stage": "saving",
+        "seconds": 751.8311861999973,
+        "processedVectors": 19472
+      },
+      {
+        "stage": "vectors",
+        "seconds": 752.8498800999951,
+        "processedVectors": 19520
+      },
+      {
+        "stage": "metadata",
+        "seconds": 753.8697219000023,
+        "processedVectors": 19584
+      },
+      {
+        "stage": "vectors",
+        "seconds": 754.8901458000037,
+        "processedVectors": 19632
+      },
+      {
+        "stage": "saving",
+        "seconds": 759.994142800002,
+        "processedVectors": 19872
+      },
+      {
+        "stage": "metadata",
+        "seconds": 761.016134999998,
+        "processedVectors": 19936
+      },
+      {
+        "stage": "ucs",
+        "seconds": 763.0495707999944,
+        "processedVectors": 20000
+      },
+      {
+        "stage": "vectors",
+        "seconds": 764.0680241000082,
+        "processedVectors": 20048
+      },
+      {
+        "stage": "saving",
+        "seconds": 771.1915005000046,
+        "processedVectors": 20336
+      },
+      {
+        "stage": "vectors",
+        "seconds": 772.2103774999996,
+        "processedVectors": 20368
+      },
+      {
+        "stage": "metadata",
+        "seconds": 786.4709065000061,
+        "processedVectors": 21184
+      },
+      {
+        "stage": "vectors",
+        "seconds": 787.4933452999976,
+        "processedVectors": 21232
+      },
+      {
+        "stage": "saving",
+        "seconds": 791.5682095000084,
+        "processedVectors": 21408
+      },
+      {
+        "stage": "vectors",
+        "seconds": 792.5861108999961,
+        "processedVectors": 21472
+      },
+      {
+        "stage": "saving",
+        "seconds": 803.8045096999995,
+        "processedVectors": 21984
+      },
+      {
+        "stage": "vectors",
+        "seconds": 804.8215457000042,
+        "processedVectors": 22064
+      },
+      {
+        "stage": "saving",
+        "seconds": 830.2875953000039,
+        "processedVectors": 22848
+      },
+      {
+        "stage": "vectors",
+        "seconds": 831.3061653000041,
+        "processedVectors": 22896
+      },
+      {
+        "stage": "metadata",
+        "seconds": 834.3654123000015,
+        "processedVectors": 23008
+      },
+      {
+        "stage": "vectors",
+        "seconds": 835.3828312999976,
+        "processedVectors": 23040
+      },
+      {
+        "stage": "saving",
+        "seconds": 841.4907227000076,
+        "processedVectors": 23264
+      },
+      {
+        "stage": "ucs",
+        "seconds": 842.506079800005,
+        "processedVectors": 23296
+      },
+      {
+        "stage": "vectors",
+        "seconds": 843.5290652999975,
+        "processedVectors": 23328
+      },
+      {
+        "stage": "metadata",
+        "seconds": 854.7310762999987,
+        "processedVectors": 23712
+      },
+      {
+        "stage": "vectors",
+        "seconds": 855.7507615000068,
+        "processedVectors": 23744
+      },
+      {
+        "stage": "saving",
+        "seconds": 856.7733164999954,
+        "processedVectors": 23776
+      },
+      {
+        "stage": "vectors",
+        "seconds": 857.7886606999964,
+        "processedVectors": 23840
+      },
+      {
+        "stage": "metadata",
+        "seconds": 858.811595799998,
+        "processedVectors": 23872
+      },
+      {
+        "stage": "vectors",
+        "seconds": 859.8292364000081,
+        "processedVectors": 23904
+      },
+      {
+        "stage": "metadata",
+        "seconds": 867.9754363999964,
+        "processedVectors": 24160
+      },
+      {
+        "stage": "vectors",
+        "seconds": 868.993733700001,
+        "processedVectors": 24176
+      },
+      {
+        "stage": "metadata",
+        "seconds": 873.0656181000086,
+        "processedVectors": 24352
+      },
+      {
+        "stage": "vectors",
+        "seconds": 874.0974359999964,
+        "processedVectors": 24416
+      },
+      {
+        "stage": "saving",
+        "seconds": 876.1321323000011,
+        "processedVectors": 24528
+      },
+      {
+        "stage": "vectors",
+        "seconds": 877.1499198999954,
+        "processedVectors": 24592
+      },
+      {
+        "stage": "ucs",
+        "seconds": 879.187766899995,
+        "processedVectors": 24720
+      },
+      {
+        "stage": "models",
+        "seconds": 880.2041406000062,
+        "processedVectors": 24800
+      },
+      {
+        "stage": "vectors",
+        "seconds": 881.2221513999975,
+        "processedVectors": 24864
+      },
+      {
+        "stage": "models",
+        "seconds": 882.2394036000042,
+        "processedVectors": 24928
+      },
+      {
+        "stage": "ucs",
+        "seconds": 883.2611456000013,
+        "processedVectors": 24976
+      },
+      {
+        "stage": "vectors",
+        "seconds": 884.2798752999952,
+        "processedVectors": 25040
+      },
+      {
+        "stage": "saving",
+        "seconds": 888.3540779000032,
+        "processedVectors": 25296
+      },
+      {
+        "stage": "metadata",
+        "seconds": 889.3784215000051,
+        "processedVectors": 25376
+      },
+      {
+        "stage": "vectors",
+        "seconds": 890.3962941000063,
+        "processedVectors": 25424
+      },
+      {
+        "stage": "saving",
+        "seconds": 895.4906310000079,
+        "processedVectors": 25728
+      },
+      {
+        "stage": "vectors",
+        "seconds": 896.5127197999973,
+        "processedVectors": 25792
+      },
+      {
+        "stage": "metadata",
+        "seconds": 897.5332837000024,
+        "processedVectors": 25856
+      },
+      {
+        "stage": "vectors",
+        "seconds": 898.5500810000085,
+        "processedVectors": 25904
+      },
+      {
+        "stage": "metadata",
+        "seconds": 899.5663773999986,
+        "processedVectors": 25984
+      },
+      {
+        "stage": "vectors",
+        "seconds": 900.5849573000014,
+        "processedVectors": 26032
+      },
+      {
+        "stage": "metadata",
+        "seconds": 904.6608802999981,
+        "processedVectors": 26272
+      },
+      {
+        "stage": "vectors",
+        "seconds": 906.6980982999958,
+        "processedVectors": 26384
+      },
+      {
+        "stage": "saving",
+        "seconds": 908.7339659999998,
+        "processedVectors": 26512
+      },
+      {
+        "stage": "vectors",
+        "seconds": 909.7540152000001,
+        "processedVectors": 26576
+      },
+      {
+        "stage": "saving",
+        "seconds": 923.0116867000033,
+        "processedVectors": 27328
+      },
+      {
+        "stage": "vectors",
+        "seconds": 924.0346148999961,
+        "processedVectors": 27408
+      },
+      {
+        "stage": "saving",
+        "seconds": 930.1403649999993,
+        "processedVectors": 27792
+      },
+      {
+        "stage": "models",
+        "seconds": 931.156739900005,
+        "processedVectors": 27872
+      },
+      {
+        "stage": "vectors",
+        "seconds": 932.1759441000031,
+        "processedVectors": 27920
+      },
+      {
+        "stage": "metadata",
+        "seconds": 937.2809080000006,
+        "processedVectors": 28224
+      },
+      {
+        "stage": "vectors",
+        "seconds": 938.2994703000004,
+        "processedVectors": 28272
+      },
+      {
+        "stage": "saving",
+        "seconds": 946.4519049999944,
+        "processedVectors": 28640
+      },
+      {
+        "stage": "ucs",
+        "seconds": 947.4681587999949,
+        "processedVectors": 28688
+      },
+      {
+        "stage": "vectors",
+        "seconds": 948.4881667000009,
+        "processedVectors": 28736
+      },
+      {
+        "stage": "saving",
+        "seconds": 952.5614923999965,
+        "processedVectors": 28896
+      },
+      {
+        "stage": "vectors",
+        "seconds": 953.5778257000056,
+        "processedVectors": 28944
+      },
+      {
+        "stage": "metadata",
+        "seconds": 969.879998999997,
+        "processedVectors": 29376
+      },
+      {
+        "stage": "vectors",
+        "seconds": 970.8928536000021,
+        "processedVectors": 29408
+      },
+      {
+        "stage": "metadata",
+        "seconds": 972.9297210000077,
+        "processedVectors": 29472
+      },
+      {
+        "stage": "vectors",
+        "seconds": 973.9495199999947,
+        "processedVectors": 29488
+      },
+      {
+        "stage": "metadata",
+        "seconds": 1040.1585799000022,
+        "processedVectors": 30752
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1041.1739328999975,
+        "processedVectors": 30784
+      },
+      {
+        "stage": "metadata",
+        "seconds": 1073.7700683000003,
+        "processedVectors": 31328
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1074.7876948000048,
+        "processedVectors": 31328
+      },
+      {
+        "stage": "ucs",
+        "seconds": 1181.771567600008,
+        "processedVectors": 32000
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1182.7890101999947,
+        "processedVectors": 32032
+      },
+      {
+        "stage": "ucs",
+        "seconds": 1224.5038156999944,
+        "processedVectors": 32576
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1225.521714100003,
+        "processedVectors": 32592
+      },
+      {
+        "stage": "ucs",
+        "seconds": 1334.5469675000058,
+        "processedVectors": 32960
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1335.570016800004,
+        "processedVectors": 32960
+      },
+      {
+        "stage": "saving",
+        "seconds": 1388.5666234999953,
+        "processedVectors": 34192
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1389.5799490000063,
+        "processedVectors": 34240
+      },
+      {
+        "stage": "models",
+        "seconds": 1449.6778109000006,
+        "processedVectors": 35392
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1450.6981584000023,
+        "processedVectors": 35440
+      },
+      {
+        "stage": "saving",
+        "seconds": 1461.899183600006,
+        "processedVectors": 35776
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1463.9364099999948,
+        "processedVectors": 35840
+      },
+      {
+        "stage": "metadata",
+        "seconds": 1465.9735366999957,
+        "processedVectors": 35904
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1466.9882524999994,
+        "processedVectors": 35920
+      },
+      {
+        "stage": "metadata",
+        "seconds": 1474.1178567000024,
+        "processedVectors": 36128
+      },
+      {
+        "stage": "saving",
+        "seconds": 1475.1343997000076,
+        "processedVectors": 36144
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1476.1519183000055,
+        "processedVectors": 36192
+      },
+      {
+        "stage": "metadata",
+        "seconds": 1481.2394452000008,
+        "processedVectors": 36352
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1482.2581172000064,
+        "processedVectors": 36384
+      },
+      {
+        "stage": "saving",
+        "seconds": 1486.3401583999948,
+        "processedVectors": 36480
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1487.3570267000032,
+        "processedVectors": 36512
+      },
+      {
+        "stage": "metadata",
+        "seconds": 1498.5695827000018,
+        "processedVectors": 36896
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1499.5897919999989,
+        "processedVectors": 36928
+      },
+      {
+        "stage": "metadata",
+        "seconds": 1503.6687120999995,
+        "processedVectors": 37120
+      },
+      {
+        "stage": "vectors",
+        "seconds": 1504.6840720000037,
+        "processedVectors": 37168
+      },
+      {
+        "stage": "completed",
+        "seconds": 1509.7743381000037,
+        "processedVectors": 37369
+      }
+    ],
+    "caveat": "Different file durations and storage locations confound segment rates; not a controlled database-size causal comparison."
+  },
+  "rawBitParity": true,
+  "otherLibrariesUnchanged": true,
+  "sourceSignaturesUnchanged": true,
+  "cudaActive": true,
+  "fastAudioAccepted": true,
+  "elapsedReductionPercent": 12.355482848395493,
+  "performanceImproved": true,
+  "filesPerSecond": 24.75137155864973,
+  "worker": {
+    "label": "formal-reimport",
+    "pid": 37428,
+    "outcome": "normal_eof",
+    "exitCode": 0,
+    "readerStopped": true,
+    "exited": true,
+    "requests": {
+      "health": 1,
+      "remove_library": 1,
+      "start_scan": 1,
+      "jobs": 1483
+    }
+  },
+  "newLibraryId": "b9c3842b-c727-4af8-a9ad-6e526321ae8a",
+  "metadataUcsParity": true,
+  "postReimportBrowse": {
+    "libraryTotal": 37369,
+    "catalogFiles": 296899,
+    "worker": {
+      "label": "post-reimport-browse",
+      "pid": 38740,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search": 1
+      }
+    }
+  }
+}

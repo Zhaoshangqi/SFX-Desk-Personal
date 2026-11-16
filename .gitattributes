@@ -1,0 +1,20 @@
+* text=auto
+*.py text eol=lf
+*.rs text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Models and bundled executables are stored through Git LFS.
+models/**/*.onnx filter=lfs diff=lfs merge=lfs -text
+models/**/*.npy filter=lfs diff=lfs merge=lfs -text
+models/**/*.npz filter=lfs diff=lfs merge=lfs -text
+models/**/*.dll filter=lfs diff=lfs merge=lfs -text
+models/**/*.exe filter=lfs diff=lfs merge=lfs -text
+models/**/*.bin filter=lfs diff=lfs merge=lfs -text
+distribution/windows-x64/** filter=lfs diff=lfs merge=lfs -text

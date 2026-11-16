@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "recordedAt": "2026-09-09T04:03:30.5977183+08:00",
+  "disposition": "accepted_increment_preview_only",
+  "candidate": "portable-candidates/result-columns-owned-20260909-0400/SFX Desk Personal",
+  "fullGoalComplete": false,
+  "fullPerformanceParityProven": false,
+  "masterPhase": "R2 in_progress; R3-R9 and all 57 acceptance rows retained",
+  "sourceManifest": "reports/result-columns-owned-source-manifest-2026-09-09.json",
+  "sourceManifestSha256": "23528e84b1eb1c2b25d2b4dbc5e2cde4b2fa8bdf5e96417d2c024f859eeaed89",
+  "sourceFiles": 250,
+  "sourceMatched": true,
+  "packageManifest": "reports/result-columns-owned-package-manifest-2026-09-09.json",
+  "packageManifestSha256": "c1d638302490b3dd9361cecf1ac56aa327a52f0c32f4dc8b6002c8bef493923f",
+  "packageFiles": 297,
+  "appSha256": "07589c5d3a92cb3f9c32585bec4cc5d9db614094cfd71f5cddcd72a52625229f",
+  "workerSha256": "b2b43a25414503cbaae75665f11a72dc14e47c6049d1c4573f339f30decc22d7",
+  "schemaVersion": 6,
+  "ownerVersion": 1,
+  "preservedBinaries": {
+    "identityCache": {
+      "appSha256": "436b91528af0eda412211ba0d2d370677ca66d7e9ab5d98e680d2579f6a075fb",
+      "workerSha256": "57b8d6cd20431420b1728078f08d10d7bd6f3254adca0c55f0e7c8cce91da9b4",
+      "defaultDataExists": false
+    },
+    "unpromotedColumns": {
+      "appSha256": "2cfed09ab864b8b134c2a120ac92b9dda71d7f9644cb053c2857c9abc91c7b7c",
+      "workerSha256": "57b8d6cd20431420b1728078f08d10d7bd6f3254adca0c55f0e7c8cce91da9b4",
+      "defaultDataExists": false
+    }
+  },
+  "tests": {
+    "frontend": {
+      "passed": 797,
+      "files": 41,
+      "log": ".cache/result-columns-owner-frontend-full.log"
+    },
+    "pythonScheduling": {
+      "passed": 232,
+      "seconds": 184.87,
+      "log": ".cache/result-columns-owner-backend-final.log"
+    },
+    "nativeFull": {
+      "passed": 190,
+      "ignored": 3,
+      "summaries": 14,
+      "exitCode": 0,
+      "log": ".cache/result-columns-owner-native-accepted.log"
+    },
+    "independentReview": {
+      "pythonPassed": 163,
+      "frontendPassed": 45,
+      "handshakePassed": 2,
+      "countsAreOverlappingSubsets": true,
+      "receipt": "docs/verification/2026-09-09-owner-scheduling-final-review.md"
+    }
+  },
+  "packagedWorkerReport": "reports/packaged-worker-2026-09-09-040231.json",
+  "workerExitCode": 0,
+  "ownerBurstBothReturned": true,
+  "legacyAndBatchRemainLive": true,
+  "ownerTimingBoundary": "Controlled running/queued cancellation is covered by scheduler tests; this packaged burst does not assert dispatch timing.",
+  "clipSamplesExact": true,
+  "deliveredClipExists": true,
+  "deliveredReferencePreviewExists": true,
+  "sourceAudioUnchanged": true,
+  "modelFreeRestart": {
+    "nodeId": "de673eab-75ef-4147-aebc-d33f89e0f933",
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-bd9d021d-027f-4610-9c8e-39821d4bb0f6\\tree-restart-empty-models",
+    "emptyModelDirectory": true,
+    "orderedIdsAndScoresExact": true,
+    "diagnosticsExact": true,
+    "total": 1,
+    "livePageExact": true,
+    "process": {
+      "label": "tree-model-free-restart",
+      "pid": 48976,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search": 2
+      }
+    }
+  },
+  "candidateDefaultDataExists": false,
+  "desktopControlled": false,
+  "nativeClipboardTested": false,
+  "actualDawDropTested": false
+}

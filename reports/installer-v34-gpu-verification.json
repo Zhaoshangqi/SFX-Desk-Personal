@@ -1,0 +1,56 @@
+{
+  "package": "E:\\zhaoshangqi\\AI\\SFX-Installer-QA-f0d687fac55b",
+  "database": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\installer-fixed-gpu-ccbb716c\\data\\app.sqlite3",
+  "seconds": 2.958398999995552,
+  "filesPerSecond": 0.6760413318159609,
+  "progress": {
+    "version": 1,
+    "jobId": "855fbce4-c9b6-4149-a052-6cd2a9456c4e",
+    "runId": "f64ec7f5-5abd-4b12-8e7b-7081d3717671",
+    "stage": "completed",
+    "discovered": 2,
+    "discoveryComplete": true,
+    "indexPlanReady": true,
+    "currentPath": "",
+    "catalogRevision": 4,
+    "metadata": {
+      "total": 2,
+      "processed": 2,
+      "extracted": 2,
+      "empty": 0,
+      "unsupported": 0,
+      "failed": 0,
+      "reused": 0,
+      "description": 2,
+      "keywords": 1
+    },
+    "vectors": {
+      "total": 2,
+      "processed": 2,
+      "written": 2,
+      "reused": 0,
+      "failed": 0
+    },
+    "ucs": {
+      "total": 2,
+      "processed": 2,
+      "written": 2,
+      "reused": 0,
+      "failed": 0
+    },
+    "recentErrors": [],
+    "updatedAt": "2026-10-15T04:22:20.548449+00:00",
+    "maintenance": {
+      "state": "not_needed"
+    },
+    "discoveryPartial": false
+  },
+  "exitCode": 0,
+  "pipelineBatchOverride": null,
+  "profile": {
+    "SFX_SCAN_AUDIO_PREFETCH_DEPTH": "4",
+    "SFX_SCAN_METADATA_WORKERS": "16",
+    "SFX_SCAN_PIPELINE": "1"
+  },
+  "cudaConfirmed": true
+}

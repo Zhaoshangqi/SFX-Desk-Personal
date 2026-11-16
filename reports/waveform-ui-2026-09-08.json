@@ -1,0 +1,38 @@
+{
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\waveform-ui-c5bd1c51ad87413685256c627cd35492",
+  "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\waveform-ui-c5bd1c51ad87413685256c627cd35492\\data",
+  "source": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\waveform-ui-c5bd1c51ad87413685256c627cd35492\\audio\\Waveform_QA_96k_4ch.wav",
+  "appPid": 38400,
+  "port": 59380,
+  "applicationSha256": "0b76dd8fbe3aa4f2eba44fce620ad5ca8ac8243129bed34e909f9b91277d387e",
+  "workerSha256": "d14b26804f19f4a9d5c11250f57add91b515fa670b8c013587d3e1dbf9537139",
+  "scope": "waveform-and-persistent-clip",
+  "passed": true,
+  "clip": {
+    "token": "5ca10a41-4049-4ffb-8c7c-86c42d0ed545",
+    "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\waveform-ui-c5bd1c51ad87413685256c627cd35492\\data\\exports\\clips\\5ca10a41-4049-4ffb-8c7c-86c42d0ed545\\Waveform_QA_96k_4ch__clip.wav",
+    "duration": 2.0,
+    "sampleRate": 96000,
+    "channels": 4,
+    "startFrame": 96000,
+    "endFrame": 288000,
+    "sourceIdentity": "d45e3a88c7014f23d058e8bc755a58d5a5a9bb7f198a9a0af701d9bd4980a93d",
+    "fileName": "Waveform_QA_96k_4ch__clip.wav",
+    "bytes": 3072104,
+    "sourcePath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\waveform-ui-c5bd1c51ad87413685256c627cd35492\\audio\\Waveform_QA_96k_4ch.wav",
+    "fileId": 1
+  },
+  "sampleExact": true,
+  "loopTransport": true,
+  "pointerSelection": true,
+  "nativeClipboardRequest": false,
+  "sourceUnchanged": true,
+  "layout": {
+    "width": 1440,
+    "scrollWidth": 1440
+  },
+  "exitCode": 15,
+  "keptOpenForNativeDrop": false,
+  "remainingOwnedPids": [],
+  "clipRetainedAfterExit": true
+}

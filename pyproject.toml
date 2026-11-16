@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sfx-clap-ucs-kit"
+version = "0.1.0"
+description = "Personal local runtime for extracted SFX CLAP and UCS models"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "onnxruntime>=1.18",
+  "scipy>=1.10",
+  "soundfile>=0.12",
+  "tokenizers>=0.15",
+]
+
+[project.optional-dependencies]
+inspect = ["onnx>=1.16", "safetensors>=0.4"]
+test = ["pytest>=8"]
+build = ["pyinstaller>=6"]
+
+[project.scripts]
+sfx-model-kit = "sfx_model_kit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sfx_model_kit = ["*.sql", "query_terms.json"]

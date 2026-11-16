@@ -1,0 +1,39 @@
+{
+  "date": "2026-09-08",
+  "nativeReceiverAccepted": false,
+  "clipboardAccepted": false,
+  "initialPackagedError": {
+    "applicationSha256": "c35f7956381c8602a0693a9bb8bea1e3da46c623a9c8e058b61961e90ce90b2b",
+    "code": "operation_failed",
+    "message": "参数错误。 (0x80070057)",
+    "diagnosedStage": "SHParseDisplayName with a canonical verbatim path",
+    "resolution": "Normalize verbatim disk and UNC prefixes only at the Windows Shell boundary; keep canonical paths for ownership validation"
+  },
+  "explicitNativeTestAfterPathFix": {
+    "command": "cargo test --offline --manifest-path desktop/src-tauri/Cargo.toml --test clip_transfer native_clipboard_accepts_canonical_paths -- --ignored --nocapture",
+    "passed": false,
+    "normalPath": "OleSetClipboard: OpenClipboard 失败 (0x800401D0)",
+    "canonicalPath": "OleSetClipboard: OpenClipboard 失败 (0x800401D0)"
+  },
+  "clipboardEnvironmentProbe": {
+    "openClipboardWindow": null,
+    "clipboardOwner": null,
+    "openClipboardResult": 0,
+    "lastError": 5,
+    "lastErrorMeaning": "Access denied",
+    "readClipboardContents": false
+  },
+  "reaperGate": {
+    "isolatedWindowId": 724464,
+    "isolatedPid": 45856,
+    "controlError": "Computer Use was not approved to use reaper",
+    "performedDrop": false,
+    "editedExistingUserProject": false,
+    "isolatedProcessAbsentAtCleanup": true
+  },
+  "remainingAcceptance": [
+    "Final package native clipboard CF_HDROP path readback",
+    "Actual drag into a separate blank REAPER project",
+    "Save and reopen the QA project after closing the source application"
+  ]
+}

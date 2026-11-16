@@ -1,0 +1,14 @@
+# Data-root process ownership
+
+Status: completed and packaged. This implements one remaining safety requirement of the approved personal desktop specification, not completion of the full product.
+
+1. Completed: isolated tests reproduced both duplicate desktop acceptance and duplicate worker acceptance (after correcting subprocess PYTHONPATH and seeding the required base database schema).
+2. Completed: OS-owned desktop/worker leases now precede database initialization/recovery; desktop sessions and parent PID validate worker handoff. The two original red tests pass.
+3. Completed: Windows targeted tests pass (6 Rust state tests, 16 Python ownership/protocol tests). Independent review found and rechecked stale-session publication and recycled-parent PID defects; both were reproduced and corrected. Worker provenance retains live process handles and validates creation ordering, including the venv redirector.
+4. Completed: final portable artifacts passed actual desktop ownership/crash-recovery acceptance and independent packaged-worker smoke. Final Python suite passed 83 tests in 624.78 seconds; Rust 30 and frontend 14 passed. Reports and the completion-work checkpoint record artifact hashes, failed verifier attempts, recovery steps and remaining full-product scope.
+
+Windows is the supported product platform. Lease files are persistent rendezvous files, not PID-based locks: stale files do not block restart. Windows file sharing must deny another writer and deletion while the owner holds its handle. Desktop ownership outlives all WorkerHost clones; standalone workers also reserve desktop ownership. A desktop preflights the worker lease before any database migration so a surviving worker prevents competing recovery. Hosted workers require the active desktop session and actual live ancestor chain (including the Windows venv redirector), plus their own exclusive worker lease. Worker entrypoint ownership lasts until process exit, including background-thread shutdown. This coordinates the product entrypoints, not third-party SQLite tools or legacy builds. No source index/audio modifications, installations or C-drive writes are involved.
+
+Review correction: invalidate stale desktop metadata atomically with CREATE_ALWAYS/truncate at successful lease acquisition, before worker preflight; failed competing opens preserve the live owner's metadata. Windows process ancestry uses a bounded Toolhelp snapshot, not an unchecked PID file. API references: https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew and https://learn.microsoft.com/en-us/windows/win32/api/tlhelp32/ns-tlhelp32-processentry32w .
+
+Recycled PIDs are rejected using retained PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE handles, nonsignaled lifetime checks and GetProcessTimes creation ordering on every ancestor edge. Reference: https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes .

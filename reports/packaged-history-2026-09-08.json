@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "passed": true,
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\history-verifier-93bd3ff7-69ae-43dc-af23-1bf33e099d04",
+  "mode": "packaged-worker",
+  "workerPath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable-candidates\\history-reviewed-20260908-1946\\SFX Desk Personal\\resources\\worker\\sfx-worker.exe",
+  "workerSha256": "ebc288bea630d871f4f4565db66736d57b2a22058ead32ab92db4a36bb0b38c0",
+  "scenarios": {
+    "acceptedCrash": {
+      "passed": true,
+      "receiptId": "60fbe980-defe-4090-a778-5a0396ffc3fe",
+      "usedAt": "2026-09-08T11:55:22.639448+00:00",
+      "acceptanceObservedMs": 78.0,
+      "writerHeldUntilAfterKill": true,
+      "pendingAtKill": true,
+      "responseConsumed": true,
+      "defaultStatusDiscoveredReceipt": true,
+      "organizationDiscoveredHistory": true,
+      "recoveredWithoutSearch": true,
+      "atomicProjection": {
+        "rawRows": 1,
+        "optionsRows": 1,
+        "singleReadTransaction": true
+      }
+    },
+    "lostResponse": {
+      "passed": true,
+      "receiptId": "a5cac88b-d02b-4023-b947-f6375a16481e",
+      "usedAt": "2026-09-08T11:55:30.609251+00:00",
+      "acceptanceObservedMs": 78.0,
+      "writerHeldUntilAfterKill": true,
+      "pendingAtKill": true,
+      "responseConsumed": false,
+      "defaultStatusDiscoveredReceipt": true,
+      "organizationDiscoveredHistory": true,
+      "recoveredWithoutSearch": true,
+      "atomicProjection": {
+        "rawRows": 1,
+        "optionsRows": 1,
+        "singleReadTransaction": true
+      }
+    },
+    "failedRetry": {
+      "passed": true,
+      "receiptId": "f02cd65a-b3ef-44e6-ae97-b4df599e997e",
+      "usedAt": "2026-09-08T11:55:38.686172+00:00",
+      "failedSurvivedRestart": true,
+      "defaultStatusDiscoveredFailed": true,
+      "explicitRetryCommitted": true,
+      "emptyBrowseNoEvent": true,
+      "pagingNoEvent": true,
+      "failureRolledBackBothTables": true,
+      "atomicProjection": {
+        "rawRows": 1,
+        "optionsRows": 1,
+        "singleReadTransaction": true
+      },
+      "normalEOFExitZero": true
+    }
+  },
+  "processes": [
+    {
+      "label": "accepted-crash-original",
+      "pid": 53168,
+      "outcome": "forced_kill",
+      "exitCode": 1,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search": 1
+      }
+    },
+    {
+      "label": "accepted-crash-recovered",
+      "pid": 34432,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search_history_status": 2,
+        "organization": 1
+      }
+    },
+    {
+      "label": "lost-response-original",
+      "pid": 49648,
+      "outcome": "forced_kill",
+      "exitCode": 1,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search": 1
+      }
+    },
+    {
+      "label": "lost-response-recovered",
+      "pid": 46076,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search_history_status": 2,
+        "organization": 1
+      }
+    },
+    {
+      "label": "failed-original",
+      "pid": 23992,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search": 4,
+        "search_history_status": 1
+      }
+    },
+    {
+      "label": "failed-recovered",
+      "pid": 44892,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search_history_status": 5,
+        "organization": 1,
+        "retry_search_history": 1
+      }
+    }
+  ],
+  "flags": {
+    "hiddenWorkersOnly": true,
+    "noUserAudio": true,
+    "noModelsRequired": true,
+    "noDesktopControl": true,
+    "boundedResponseWaits": true,
+    "allOwnedProcessesExited": true
+  },
+  "reportPath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\history-verifier-93bd3ff7-69ae-43dc-af23-1bf33e099d04\\report.json"
+}

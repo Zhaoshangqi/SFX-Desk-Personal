@@ -1,0 +1,15 @@
+# Added-library metadata and visible progress
+
+Approved in conversation on2026-09-10: extract embedded description/keywords, refresh classification after indexing, and add a bottom-right compact summary with an expandable progress panel. Continue interaction improvements only in this workflow, not ranking or unrelated layout redesign.
+
+Read source files only. Store extracted values/provenance in existing audio_details/component_state, preserve nonempty user/imported fields, retry missing extraction receipts even when size/mtime is unchanged, and reuse valid vectors. No AI-generated captions; missing tags, unsupported metadata containers and read failures are distinct. Source-change checks must precede publication.
+
+Schema8 remains unchanged. Each job writes an atomic bounded JSON progress receipt below the owned data root, after the corresponding main-database commit. The last receipt can lag after a crash but never claim uncommitted work; interrupted jobs remain resumable and start a new attempt. Missing legacy receipts are unknown, not fabricated zeros or completed metadata. Backend status reads small cached receipts, not full-library aggregates every poll.
+
+Progress version1 includes runId, stage, discovered, discoveryComplete; metadata counts total/processed/extracted/empty/unsupported/failed/reused/description/keywords; vector and UCS counts total/processed/written/reused/failed; bounded recentErrors and updatedAt. Counts represent this attempt's checked files. Valid-vector files are included as reused, not silently excluded from totals. Newly encoded vectors and UCS count as written only after activation. UCS-only missing classification reuses the active vector where possible. Metadata extraction failures do not prevent audio semantic indexing.
+
+Bottom-right summary is one stable-height footer, expanded detail is an upward out-of-flow bounded panel. It shows library, current file, phase-specific denominators, committed/reused/failure breakdowns and truthful empty metadata. Escape/outside click closes without triggering player hotkeys; busy controls prevent double submission and report errors locally. A library-level incremental scan/backfill action permits updating existing libraries without another folder import.
+
+Polling is serialized and ownership guarded. Active jobs update promptly; idle polling does not repeatedly rebuild facets. Newly completed, failed or paused jobs with new catalog writes invalidate library/UCS summaries. UI refresh status becomes ready only after current owned facets publication; refresh failure remains visible with retry. Existing search snapshots, selection, draft text, playback and result order are not automatically replaced.
+
+Validation uses E-drive synthetic and isolated existing profiles, source hashes, exact prior search controls, cancellation/restart and frontend timing/ownership tests. No install or model download, original SoundSeeker/index mutation, automatic whole-library rescan, or native listening/DAW acceptance claim.

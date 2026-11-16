@@ -1,0 +1,121 @@
+import numpy as np
+import pytest
+
+from sfx_model_kit.desktop_service import DesktopService
+from sfx_model_kit.desktop_store import connect, import_soundseeker
+from test_desktop_store import fixture_store
+
+
+class FakeRuntime:
+    def embed_text(self, text):
+        embedding = np.zeros((1, 512), dtype=np.float32)
+        embedding[0, 0] = 1
+        return embedding
+
+
+def test_missing_source_reports_configured_replacement_root(service, tmp_path):
+    file_id = service.search()['results'][0]['id']
+    missing = tmp_path / 'offline' / 'hit.wav'
+    replacement = tmp_path / 'replacement-offline'
+    with connect(service.database) as connection:
+        library_id = connection.execute('SELECT library_id FROM audio_files WHERE id=?', (file_id,)).fetchone()[0]
+        connection.execute('UPDATE audio_files SET path=? WHERE id=?', (str(missing), file_id))
+        connection.execute('INSERT OR REPLACE INTO path_aliases VALUES(?,?,?)',
+                           (library_id, str(missing.parent), str(replacement)))
+    with pytest.raises(FileNotFoundError) as error:
+        service.file_path(file_id)
+    assert str(replacement) in str(error.value)
+    assert '无需重新扫描' in str(error.value)
+
+
+@pytest.fixture
+def service(fixture_store, tmp_path):
+    database, source = fixture_store
+    import_soundseeker(database, database.parent, source, {"test": "fixture"})
+    instance = DesktopService(database.parent, tmp_path / "models")
+    instance.runtime = FakeRuntime()
+    try:
+        yield instance
+    finally:
+        instance.close()
+
+
+def test_semantic_search_uses_ordered_ids_and_filters_before_ranking(service):
+    result = service.search("door", mode="semantic", limit=1)
+    assert result["results"][0]["fileName"] == "metal.wav"
+    assert result["results"][0]["semanticScore"] == 1
+    metal_id = result["results"][0]["id"]
+    service.annotate(metal_id, favorite=True)
+    filtered = service.search("door", mode="hybrid", filters={"favorite": True})
+    assert [item["id"] for item in filtered["results"]] == [metal_id]
+    assert filtered["results"][0]["keywordScore"] is not None
+    similar = service.search(mode="audio", reference_id=metal_id)
+    assert metal_id not in [item["id"] for item in similar["results"]]
+
+
+def test_hybrid_uses_weighted_semantic_fusion_not_rank_reciprocals(service):
+    result = service.search("door", mode="hybrid")
+    first = result["results"][0]
+    assert first["fileName"] == "metal.wav"
+    assert first["score"] == pytest.approx(1.0)
+    assert first["keywordScore"] == pytest.approx(1.0)
+    assert result["retrieval"]["rankingAlgorithm"] == "native-bm25-clap-v1"
+    assert service.search("the door.", mode="hybrid")["results"][0]["id"] == first["id"]
+
+
+@pytest.mark.parametrize("mode", ["semantic", "hybrid"])
+def test_sound_domain_preparation_reaches_embedding_and_lexical_search(service, monkeypatch, mode):
+    encoded = []
+    runtime = FakeRuntime()
+    monkeypatch.setattr(service.runtime, "embed_text", lambda text: encoded.append(text) or runtime.embed_text(text))
+    result = service.search("弓箭", mode=mode)
+    assert result["warning"] is None
+    assert result["translatedQuery"] == "bow and arrow shoot"
+    assert encoded == ["bow and arrow shoot"]
+    assert result["retrieval"]["requestedMode"] == "all"
+    assert result["total"] == 2
+    if mode == "hybrid":
+        assert '"arrow"' in result["retrieval"]["keywordExpression"]
+        assert '"archers"' not in result["retrieval"]["keywordExpression"]
+
+
+def test_keyword_search_keeps_literal_chinese_without_domain_preparation(service, monkeypatch):
+    monkeypatch.setattr(service, "translate", lambda text: pytest.fail("Keyword search is literal"))
+    result = service.search("弓箭", mode="keyword")
+    assert result.get("translatedQuery") is None
+
+
+def test_keyword_metadata_pagination_and_explicit_chinese_degradation(service):
+    keyword = service.search('"metal door"', mode="keyword")
+    assert keyword["results"][0]["fileName"] == "metal.wav"
+    page_one = service.search(limit=2)
+    page_two = service.search(limit=2, offset=2)
+    assert page_one["hasMore"]
+    assert len(page_two["results"]) == 1
+    assert page_one["total"] == 3
+    assert service.search("金属门", mode="semantic")["warning"]
+
+
+def test_changed_file_invalidates_old_vector_but_keeps_favorite(service):
+    with connect(service.database) as connection:
+        file_id = connection.execute("SELECT id FROM audio_files WHERE file_name='metal.wav'").fetchone()[0]
+        connection.execute("INSERT INTO favorites VALUES(?,'keep')", (file_id,))
+        connection.execute("UPDATE audio_files SET size_bytes=999 WHERE id=?", (file_id,))
+    assert all(item["id"] != file_id for item in service.search("door", mode="semantic")["results"])
+    assert service.detail(file_id)["favorite"]
+
+
+def test_export_collision_preserves_source_and_existing_destination(service, tmp_path):
+    source = tmp_path / "metal.wav"
+    source.write_bytes(b"source contents")
+    target = tmp_path / "export"
+    target.mkdir()
+    (target / source.name).write_bytes(b"existing contents")
+    with connect(service.database) as connection:
+        file_id = connection.execute("SELECT id FROM audio_files WHERE file_name='metal.wav'").fetchone()[0]
+        connection.execute("UPDATE audio_files SET path=? WHERE id=?", (str(source), file_id))
+    result = service.export([file_id], str(target))
+    assert result["count"] == 1
+    assert (target / "metal_export_1.wav").read_bytes() == b"source contents"
+    assert (target / source.name).read_bytes() == b"existing contents"
+    assert source.read_bytes() == b"source contents"

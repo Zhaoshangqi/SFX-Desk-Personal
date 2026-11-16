@@ -1,0 +1,22 @@
+{
+  "applicationSha256": "a242348f2b6c6069e3cc68b280829e58b28e279589db7d3e70a58d17103531a7",
+  "workerSha256": "8dedbeb2089b9b75d6bb58cca01e2566bef0a1950d16c8e1dccd7dd5df1c7578",
+  "translation": "本地译文 A heavy metal door was slammed.",
+  "source": "Z:\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\Boom Library\\Boom Library\\107 Cinematic Metal Construction Kit\\BOOM Library Cinematic Metal02_04\\door_soft\\impact_p0_door_soft_12.wav",
+  "sourceUnchanged": true,
+  "projectName": "个人版分层验收 154249",
+  "status": "已自动保存 · 版本 1",
+  "audio": {
+    "duration": 2.25,
+    "currentTime": 0.161201,
+    "readyState": 4
+  },
+  "alerts": [],
+  "layout": {
+    "width": 1440,
+    "height": 900,
+    "scrollWidth": 1440,
+    "scrollHeight": 900
+  },
+  "reloadRestored": true
+}

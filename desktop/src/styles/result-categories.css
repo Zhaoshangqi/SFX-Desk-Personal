@@ -1,0 +1,6 @@
+.result-categories { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 5px 9px; min-height: 31px; overflow-x: auto; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--text-muted); }
+.result-categories > * { flex-shrink: 0; white-space: nowrap; }
+.result-categories > button { border: 1px solid var(--line-strong); border-radius: 12px; padding: 3px 8px; background: var(--accent-dim); color: var(--accent-strong); font-size: 11px; cursor: pointer; }
+.result-categories > button:hover { background: var(--selected); }
+.result-categories > button > span { color: var(--text-muted); }
+.result-categories__pending { color: var(--text-faint); }

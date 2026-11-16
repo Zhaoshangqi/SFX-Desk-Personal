@@ -1,0 +1,348 @@
+{
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2",
+  "workerSha256": "99f0a93e61f7e1045d54c70f96f83e86bab716296113d1ceebd0c9952631dfda",
+  "initial": {
+    "protocolVersion": 1,
+    "embeddingSpaceId": "clap-lora-v3",
+    "dimension": 512,
+    "files": 0,
+    "vectors": 0,
+    "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\data",
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+    "ffmpeg": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+    "freeBytes": 709227311104,
+    "translationAvailable": true
+  },
+  "health": {
+    "protocolVersion": 1,
+    "embeddingSpaceId": "clap-lora-v3",
+    "dimension": 512,
+    "files": 2,
+    "vectors": 1,
+    "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\data",
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models",
+    "ffmpeg": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\portable\\SFX Desk Personal\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+    "freeBytes": 709226876928,
+    "translationAvailable": true
+  },
+  "job": {
+    "id": "1518446f-b61f-4427-a5f1-a8c62f43f17d",
+    "library_id": "ba4e8154-7b04-43fb-a310-711b5b227d2e",
+    "state": "completed",
+    "completed": 1,
+    "failed": 1,
+    "total": 2,
+    "current_path": "",
+    "error": "FFmpeg failed to decode E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio\\broken.wav: [in#0 @ 0000018d44cfb980] Error opening input: Invalid data found when processing input\r\nError opening input file E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio\\broken.wav.\r\nError opening input files: Invalid data found when processing input",
+    "updated_at": "2026-09-07T10:56:37.168236+00:00"
+  },
+  "search": {
+    "warning": null,
+    "query": "a clear sine wave tone",
+    "mode": "semantic",
+    "sort": "relevance",
+    "translatedQuery": null,
+    "withinResults": false,
+    "scopeTotal": null,
+    "sessionId": "8fc16f50-300d-4c22-b106-f7c1dbaab84f",
+    "results": [
+      {
+        "id": 2,
+        "libraryId": "ba4e8154-7b04-43fb-a310-711b5b227d2e",
+        "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio\\tone.wav",
+        "fileName": "tone.wav",
+        "extension": "wav",
+        "parentPath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio",
+        "sizeBytes": 96044,
+        "durationMs": 1000,
+        "sampleRate": 48000,
+        "channels": 1,
+        "description": "",
+        "ucsCatid": "COMTelph",
+        "ucsCategory": "COMMUNICATIONS",
+        "ucsSubcategory": "TELEPHONE",
+        "ucsConfidence": 0.06334642320871353,
+        "vendor": "",
+        "collection": "",
+        "favorite": false,
+        "available": true,
+        "score": 0.01639344262295082,
+        "keywordScore": null,
+        "semanticScore": 0.5690184235572815
+      }
+    ],
+    "total": 1,
+    "hasMore": false,
+    "totalIsExact": true,
+    "elapsedMs": 1374
+  },
+  "semanticPage": {
+    "warning": null,
+    "query": "a clear sine wave tone",
+    "mode": "semantic",
+    "sort": "relevance",
+    "translatedQuery": null,
+    "withinResults": false,
+    "scopeTotal": null,
+    "sessionId": "8fc16f50-300d-4c22-b106-f7c1dbaab84f",
+    "results": [
+      {
+        "id": 2,
+        "libraryId": "ba4e8154-7b04-43fb-a310-711b5b227d2e",
+        "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio\\tone.wav",
+        "fileName": "tone.wav",
+        "extension": "wav",
+        "parentPath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio",
+        "sizeBytes": 96044,
+        "durationMs": 1000,
+        "sampleRate": 48000,
+        "channels": 1,
+        "description": "",
+        "ucsCatid": "COMTelph",
+        "ucsCategory": "COMMUNICATIONS",
+        "ucsSubcategory": "TELEPHONE",
+        "ucsConfidence": 0.06334642320871353,
+        "vendor": "",
+        "collection": "",
+        "favorite": false,
+        "available": true,
+        "score": 0.01639344262295082,
+        "keywordScore": null,
+        "semanticScore": 0.5690184235572815
+      }
+    ],
+    "total": 1,
+    "hasMore": false,
+    "totalIsExact": true,
+    "elapsedMs": 1
+  },
+  "refinedSearch": {
+    "warning": null,
+    "query": "tone",
+    "mode": "keyword",
+    "sort": "name",
+    "translatedQuery": null,
+    "withinResults": true,
+    "scopeTotal": 1,
+    "sessionId": "cec1938c-6c78-4b7c-a692-e09e8f95ad54",
+    "results": [
+      {
+        "id": 2,
+        "libraryId": "ba4e8154-7b04-43fb-a310-711b5b227d2e",
+        "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio\\tone.wav",
+        "fileName": "tone.wav",
+        "extension": "wav",
+        "parentPath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio",
+        "sizeBytes": 96044,
+        "durationMs": 1000,
+        "sampleRate": 48000,
+        "channels": 1,
+        "description": "",
+        "ucsCatid": "COMTelph",
+        "ucsCategory": "COMMUNICATIONS",
+        "ucsSubcategory": "TELEPHONE",
+        "ucsConfidence": 0.06334642320871353,
+        "vendor": "",
+        "collection": "",
+        "favorite": false,
+        "available": true,
+        "score": 0.01639344262295082,
+        "keywordScore": 1.3458823529411765e-06,
+        "semanticScore": null
+      }
+    ],
+    "total": 1,
+    "hasMore": false,
+    "totalIsExact": true,
+    "elapsedMs": 1
+  },
+  "translation": {
+    "original": "\u4e00\u4e2a\u6c89\u91cd\u7684\u91d1\u5c5e\u95e8\u731b\u5730\u5173\u4e0a",
+    "translated": "A heavy metal door was slammed.",
+    "model": "local-marian-zh-en-beam4-v1"
+  },
+  "chineseSearch": {
+    "warning": null,
+    "query": "\u96e8\u6c34\u6ef4\u5728\u91d1\u5c5e\u5c4b\u9876\u4e0a",
+    "mode": "hybrid",
+    "sort": "relevance",
+    "translatedQuery": "Raindrops on the metal roof.",
+    "withinResults": false,
+    "scopeTotal": null,
+    "sessionId": "c9c20b87-54ae-467c-bf5b-9cfe8d488bee",
+    "results": [
+      {
+        "id": 2,
+        "libraryId": "ba4e8154-7b04-43fb-a310-711b5b227d2e",
+        "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio\\tone.wav",
+        "fileName": "tone.wav",
+        "extension": "wav",
+        "parentPath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\audio",
+        "sizeBytes": 96044,
+        "durationMs": 1000,
+        "sampleRate": 48000,
+        "channels": 1,
+        "description": "",
+        "ucsCatid": "COMTelph",
+        "ucsCategory": "COMMUNICATIONS",
+        "ucsSubcategory": "TELEPHONE",
+        "ucsConfidence": 0.06334642320871353,
+        "vendor": "",
+        "collection": "",
+        "favorite": false,
+        "available": true,
+        "score": 0.01639344262295082,
+        "keywordScore": null,
+        "semanticScore": -0.015395330265164375
+      }
+    ],
+    "total": 1,
+    "hasMore": false,
+    "totalIsExact": true,
+    "elapsedMs": 9771
+  },
+  "render": {
+    "id": "a0d3559b-bb98-458c-9885-f50a4650743e",
+    "project_id": "0971c454-c035-4253-88e5-64f812a3ea08",
+    "state": "completed",
+    "result_json": "{\"jobId\": \"a0d3559b-bb98-458c-9885-f50a4650743e\", \"projectId\": \"0971c454-c035-4253-88e5-64f812a3ea08\", \"revision\": 1, \"outputs\": [{\"path\": \"E:\\\\zhaoshangqi\\\\AI\\\\soundseeker-model-kit\\\\.cache\\\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\\\data\\\\exports\\\\Packaged studio QA_render.wav\", \"sha256\": \"0452ff7f40c3f4bc75b762d9dd28ad46eaa066c631935a81c82f74f57db12ee9\"}, {\"path\": \"E:\\\\zhaoshangqi\\\\AI\\\\soundseeker-model-kit\\\\.cache\\\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\\\data\\\\exports\\\\Packaged studio QA_1_Layer 1_render.wav\", \"sha256\": \"0452ff7f40c3f4bc75b762d9dd28ad46eaa066c631935a81c82f74f57db12ee9\"}], \"previewPath\": \"E:\\\\zhaoshangqi\\\\AI\\\\soundseeker-model-kit\\\\.cache\\\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\\\data\\\\cache\\\\previews\\\\render-a0d3559b-bb98-458c-9885-f50a4650743e\\\\preview.wav\", \"duration\": 0.8, \"peak\": 0.07070032507181168, \"sourceUnchanged\": true}",
+    "error": null,
+    "created_at": "2026-09-07T10:57:21.496355+00:00",
+    "updated_at": "2026-09-07T10:57:21.951858+00:00",
+    "result": {
+      "jobId": "a0d3559b-bb98-458c-9885-f50a4650743e",
+      "projectId": "0971c454-c035-4253-88e5-64f812a3ea08",
+      "revision": 1,
+      "outputs": [
+        {
+          "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\data\\exports\\Packaged studio QA_render.wav",
+          "sha256": "0452ff7f40c3f4bc75b762d9dd28ad46eaa066c631935a81c82f74f57db12ee9"
+        },
+        {
+          "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\data\\exports\\Packaged studio QA_1_Layer 1_render.wav",
+          "sha256": "0452ff7f40c3f4bc75b762d9dd28ad46eaa066c631935a81c82f74f57db12ee9"
+        }
+      ],
+      "previewPath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\data\\cache\\previews\\render-a0d3559b-bb98-458c-9885-f50a4650743e\\preview.wav",
+      "duration": 0.8,
+      "peak": 0.07070032507181168,
+      "sourceUnchanged": true
+    }
+  },
+  "organization": {
+    "collections": [
+      {
+        "id": "fd2f4673-30f2-41f6-8fa2-14da9ad0ac08",
+        "parent_id": "9192e618-1864-430c-9dce-d99d7b6cd50c",
+        "kind": "playlist",
+        "name": "\u5019\u9009\u7d20\u6750",
+        "description": "\u53ea\u4fdd\u5b58\u4e2a\u4eba\u5f15\u7528",
+        "position": 0,
+        "revision": 2,
+        "updated_at": "2026-09-07T10:57:08.373132+00:00",
+        "itemCount": 1
+      },
+      {
+        "id": "9192e618-1864-430c-9dce-d99d7b6cd50c",
+        "parent_id": null,
+        "kind": "folder",
+        "name": "\u6253\u5305\u9a8c\u6536\u6587\u4ef6\u5939",
+        "description": "",
+        "position": 0,
+        "revision": 1,
+        "updated_at": "2026-09-07T10:56:53.784710+00:00",
+        "itemCount": 0
+      }
+    ],
+    "tags": [
+      {
+        "tag": "QA",
+        "count": 1
+      },
+      {
+        "tag": "\u6253\u5305\u9a8c\u6536",
+        "count": 1
+      }
+    ],
+    "savedSearches": [
+      {
+        "name": "\u547d\u540d\u641c\u7d22",
+        "options": {
+          "query": "tone",
+          "mode": "keyword",
+          "filters": {
+            "tag": "\u6253\u5305\u9a8c\u6536",
+            "playlistId": "fd2f4673-30f2-41f6-8fa2-14da9ad0ac08"
+          },
+          "sort": "relevance"
+        }
+      }
+    ],
+    "searchHistory": [
+      {
+        "options": {
+          "filters": {},
+          "mode": "hybrid",
+          "query": "\u96e8\u6c34\u6ef4\u5728\u91d1\u5c5e\u5c4b\u9876\u4e0a",
+          "sort": "relevance"
+        },
+        "usedAt": "2026-09-07T10:56:44.508497+00:00"
+      },
+      {
+        "options": {
+          "filters": {},
+          "mode": "semantic",
+          "query": "a clear sine wave tone",
+          "sort": "relevance"
+        },
+        "usedAt": "2026-09-07T10:56:38.587301+00:00"
+      }
+    ],
+    "recent": [
+      {
+        "fileId": 2,
+        "fileName": "tone.wav",
+        "action": "play",
+        "usedAt": "2026-09-07T10:57:20.015386+00:00"
+      }
+    ],
+    "favoriteLibraries": [
+      "ba4e8154-7b04-43fb-a310-711b5b227d2e"
+    ]
+  },
+  "backup": {
+    "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\backups\\personal-83558cc7-3905-4a9f-8a75-54aff7f92edf.sfxbackup",
+    "sha256": "e495f433b680e36ff83d4f6d78f149da4bcbc24efb30c85c6cb8ab7e6273eeeb",
+    "bytes": 2480,
+    "counts": {
+      "favorites": 1,
+      "file_tags": 2,
+      "collections": 2,
+      "playlist_items": 1,
+      "library_favorites": 1,
+      "saved_searches": 1,
+      "app_settings": 0,
+      "layer_projects": 1,
+      "effect_presets": 0
+    }
+  },
+  "restore": {
+    "token": "48b6d6ed-8939-4218-90bd-59beddbc6f3e",
+    "mode": "merge",
+    "recoveryPath": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-cce416c2-622e-416a-b36c-b1613355acb2\\data\\backups\\before-restore-40a814ad-b318-4ab0-866b-e80c86262580.sfxbackup",
+    "counts": {
+      "favorites": 1,
+      "file_tags": 2,
+      "collections": 2,
+      "playlist_items": 1,
+      "library_favorites": 1,
+      "saved_searches": 1,
+      "app_settings": 0,
+      "layer_projects": 1,
+      "effect_presets": 0
+    },
+    "alreadyApplied": false
+  },
+  "previewDuration": 1.0,
+  "sourceUnchanged": true
+}

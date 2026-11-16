@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10211d" />
+      <stop offset="1" stop-color="#050908" />
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="22" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="48" y="48" width="928" height="928" rx="220" fill="url(#background)" stroke="#76f3c5" stroke-width="28" />
+  <g fill="#76f3c5" filter="url(#glow)">
+    <rect x="206" y="444" width="42" height="136" rx="21" />
+    <rect x="284" y="354" width="42" height="316" rx="21" />
+    <rect x="362" y="404" width="42" height="216" rx="21" />
+    <rect x="440" y="260" width="42" height="504" rx="21" />
+    <rect x="518" y="326" width="42" height="372" rx="21" />
+    <rect x="596" y="390" width="42" height="244" rx="21" />
+    <rect x="674" y="300" width="42" height="424" rx="21" />
+    <rect x="752" y="432" width="42" height="160" rx="21" />
+  </g>
+</svg>

@@ -1,0 +1,204 @@
+{
+  "embedding_space_id": "clap-lora-v3",
+  "models": {
+    "audio_encoder": {
+      "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\models\\onnx\\quantized\\clap_audio_encoder_f32.onnx",
+      "size": 124417796,
+      "sha256": "27496699dda78e084b5726f63188a57283c570f67464ce9385d0cbc696a275c6",
+      "ir_version": 10,
+      "opsets": [
+        {
+          "domain": "",
+          "version": 20
+        }
+      ],
+      "inputs": [
+        {
+          "name": "waveform",
+          "dtype": "FLOAT",
+          "shape": [
+            1,
+            480000
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio_embedding",
+          "dtype": "FLOAT",
+          "shape": [
+            1,
+            512
+          ]
+        }
+      ],
+      "node_count": 683,
+      "initializer_count": 303,
+      "operators": {
+        "Add": 114,
+        "BatchNormalization": 1,
+        "Clip": 2,
+        "Concat": 23,
+        "Conv": 3,
+        "Div": 2,
+        "Expand": 1,
+        "Gather": 36,
+        "Gelu": 12,
+        "Gemm": 2,
+        "LayerNormalization": 29,
+        "Log": 1,
+        "MatMul": 124,
+        "Mul": 37,
+        "Pad": 1,
+        "Pow": 2,
+        "ReduceL2": 1,
+        "ReduceMean": 1,
+        "Relu": 1,
+        "Reshape": 116,
+        "Resize": 1,
+        "Slice": 58,
+        "Softmax": 12,
+        "Squeeze": 1,
+        "Transpose": 81,
+        "Unsqueeze": 21
+      },
+      "lora_graph_references": [],
+      "lora_status": "merged_or_folded"
+    },
+    "text_encoder": {
+      "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\models\\onnx\\quantized\\clap_text_encoder_f16.onnx",
+      "size": 255322435,
+      "sha256": "00c9eb83dc527d9b26c9100bfee7ae9915942b95d49d1b9b32aadb7a9b9ea3c8",
+      "ir_version": 10,
+      "opsets": [
+        {
+          "domain": "",
+          "version": 18
+        }
+      ],
+      "inputs": [
+        {
+          "name": "input_ids",
+          "dtype": "INT64",
+          "shape": [
+            "batch",
+            77
+          ]
+        },
+        {
+          "name": "attention_mask",
+          "dtype": "INT64",
+          "shape": [
+            "batch",
+            77
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text_embedding",
+          "dtype": "FLOAT",
+          "shape": [
+            "batch",
+            512
+          ]
+        }
+      ],
+      "node_count": 792,
+      "initializer_count": 322,
+      "operators": {
+        "Add": 171,
+        "And": 1,
+        "Cast": 6,
+        "Clip": 1,
+        "Concat": 29,
+        "CumSum": 1,
+        "Div": 13,
+        "Equal": 1,
+        "Erf": 12,
+        "Expand": 4,
+        "Gather": 4,
+        "GatherElements": 1,
+        "GatherND": 1,
+        "Gemm": 3,
+        "IsNaN": 12,
+        "LayerNormalization": 25,
+        "MatMul": 192,
+        "Max": 1,
+        "Mul": 97,
+        "Not": 1,
+        "Range": 1,
+        "ReduceL2": 1,
+        "Relu": 1,
+        "Reshape": 72,
+        "Shape": 14,
+        "Slice": 36,
+        "Softmax": 12,
+        "Squeeze": 1,
+        "Tanh": 1,
+        "Transpose": 60,
+        "Unsqueeze": 4,
+        "Where": 13
+      },
+      "lora_graph_references": [],
+      "lora_status": "merged_or_folded"
+    },
+    "ucs_classifier": {
+      "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\models\\onnx\\quantized\\ucs_classifier_f32.onnx",
+      "size": 4714469,
+      "sha256": "dad8d237b2b4fcf927e65042cb60e79d13d9a226f32a0566724965bca3cd2df9",
+      "ir_version": 10,
+      "opsets": [
+        {
+          "domain": "",
+          "version": 18
+        }
+      ],
+      "inputs": [
+        {
+          "name": "embedding",
+          "dtype": "FLOAT",
+          "shape": [
+            "batch",
+            512
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "logits",
+          "dtype": "FLOAT",
+          "shape": [
+            "batch",
+            753
+          ]
+        }
+      ],
+      "node_count": 13,
+      "initializer_count": 11,
+      "operators": {
+        "Clip": 1,
+        "Concat": 1,
+        "Div": 1,
+        "Expand": 1,
+        "Gemm": 4,
+        "LeakyRelu": 3,
+        "ReduceL2": 1,
+        "Shape": 1
+      },
+      "lora_graph_references": [],
+      "lora_status": "merged_or_folded"
+    }
+  },
+  "ucs_prototype_pool": {
+    "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\models\\listening_mirror\\pool_vectors.npy",
+    "shape": [
+      753,
+      512
+    ],
+    "dtype": "float32",
+    "norm_min": 0.9999999403953552,
+    "norm_max": 1.0000001192092896,
+    "norm_mean": 1.0
+  }
+}

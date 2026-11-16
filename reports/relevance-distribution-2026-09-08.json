@@ -1,0 +1,1651 @@
+{
+  "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\relevance-profile-e16c43418a124143bdacbe66de462be1",
+  "samples": [
+    {
+      "query": "a heavy metal door slams shut",
+      "count": 157518,
+      "quantiles": [
+        -0.49844908714294434,
+        -0.2042354866862297,
+        -0.10209106653928757,
+        0.024940875358879566,
+        0.17736737430095673,
+        0.3011513367295265,
+        0.490205317735672,
+        0.6678224205970764
+      ],
+      "medianAbsoluteDeviation": 0.11209379136562347,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.3964796986967325,
+          "count": 4353
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.23028944361805914,
+          "count": 11718
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 15507
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 13830
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 10432
+        }
+      },
+      "orderedRowsSha256": "854536718a56ad461829ffa9483e68c015a10a1b96782f8f7255dcf66328baee",
+      "top5": [
+        {
+          "id": 8442,
+          "fileName": "impact_p1_door_soft_09.wav",
+          "semanticScore": 0.6678224205970764
+        },
+        {
+          "id": 153128,
+          "fileName": "impact_p1_door_soft_09.wav",
+          "semanticScore": 0.6678224205970764
+        },
+        {
+          "id": 73774,
+          "fileName": "DOORMetl_Garage Door Close Short Hard 02_B00M_ONE.wav",
+          "semanticScore": 0.665866494178772
+        },
+        {
+          "id": 8444,
+          "fileName": "impact_p1_door_soft_11.wav",
+          "semanticScore": 0.6541053652763367
+        },
+        {
+          "id": 153130,
+          "fileName": "impact_p1_door_soft_11.wav",
+          "semanticScore": 0.6541053652763367
+        }
+      ]
+    },
+    {
+      "query": "wind blowing through trees",
+      "count": 157518,
+      "quantiles": [
+        -0.5202442407608032,
+        -0.12734118103981018,
+        -0.05262324959039688,
+        0.023865093011409044,
+        0.1016937777400018,
+        0.16592617705464358,
+        0.38579342424869506,
+        0.6506304144859314
+      ],
+      "medianAbsoluteDeviation": 0.0756167396903038,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.2837048852041364,
+          "count": 3240
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.17159550693929193,
+          "count": 7495
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 6928
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 5891
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 4079
+        }
+      },
+      "orderedRowsSha256": "21001b4c1de2b7fee93b2c2ad9771b952f1e5cda28134518b0d2ef71f32f24e4",
+      "top5": [
+        {
+          "id": 26830,
+          "fileName": "QP02 0166 Wind plants moderate consistent 5.0.wav",
+          "semanticScore": 0.6506304144859314
+        },
+        {
+          "id": 26906,
+          "fileName": "QP02 0242 Wind coniferous alpine strong highly variable 5.0.wav",
+          "semanticScore": 0.6474667191505432
+        },
+        {
+          "id": 26884,
+          "fileName": "QP02 0220 Wind coniferous consistent light forest roar 5.0.wav",
+          "semanticScore": 0.6374437212944031
+        },
+        {
+          "id": 130057,
+          "fileName": "SNOWMisc_Snow Drifting Gusts Whipping_B00M_3DS06_4.0 Lo.wav",
+          "semanticScore": 0.6306334733963013
+        },
+        {
+          "id": 143810,
+          "fileName": "SNOWMisc_Snow Drifting Gusts Whipping_B00M_3DS06_4.0 Lo.wav",
+          "semanticScore": 0.6306334733963013
+        }
+      ]
+    },
+    {
+      "query": "water splashing into a pool",
+      "count": 157518,
+      "quantiles": [
+        -0.5045921802520752,
+        -0.14958181977272034,
+        -0.06723461672663689,
+        0.014170236885547638,
+        0.09688174799084678,
+        0.15579817593097683,
+        0.2706464585661882,
+        0.5972631573677063
+      ],
+      "medianAbsoluteDeviation": 0.0818583657965064,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.2968550226630643,
+          "count": 1012
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.1754918095331639,
+          "count": 6153
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 5754
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 4424
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 2121
+        }
+      },
+      "orderedRowsSha256": "85805530e6ae7e7cbf70c28d31666267d5f3da742e0c2c4a6d4ec7593cad4f05",
+      "top5": [
+        {
+          "id": 155256,
+          "fileName": "CC-CK Body Fall Water Deep 02.wav",
+          "semanticScore": 0.5972631573677063
+        },
+        {
+          "id": 156583,
+          "fileName": "CC-CK Body Fall Water Deep 02.wav",
+          "semanticScore": 0.5970891714096069
+        },
+        {
+          "id": 104801,
+          "fileName": "SPRTWatr_Swimming Outside Pool Butterfly Style 03_B00M_ONE.wav",
+          "semanticScore": 0.5932106375694275
+        },
+        {
+          "id": 104816,
+          "fileName": "SPRTWatr_Swimming Outside Pool Legs Movement Fast 01_B00M_ONE.wav",
+          "semanticScore": 0.5920990109443665
+        },
+        {
+          "id": 104808,
+          "fileName": "SPRTWatr_Swimming Outside Pool Freestyle 03_B00M_ONE.wav",
+          "semanticScore": 0.5794353485107422
+        }
+      ]
+    },
+    {
+      "query": "glass shattering on a hard floor",
+      "count": 157518,
+      "quantiles": [
+        -0.5179661512374878,
+        -0.17845813930034637,
+        -0.1039283350110054,
+        -0.020609034225344658,
+        0.07311793267726911,
+        0.13293615579605098,
+        0.2610682857036588,
+        0.5871383547782898
+      ],
+      "medianAbsoluteDeviation": 0.07857343554496765,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.2455505916059017,
+          "count": 1914
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.12905761606693267,
+          "count": 8281
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 4367
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 3394
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 1796
+        }
+      },
+      "orderedRowsSha256": "7101d921f3905843ab911d9b9140fcdd4895a962627bf8a97cc3b749c8b4ded7",
+      "top5": [
+        {
+          "id": 78165,
+          "fileName": "GLASBrk_Window Panel Small 01_B00M_ONE.wav",
+          "semanticScore": 0.5871383547782898
+        },
+        {
+          "id": 6578,
+          "fileName": "CERMCrsh_Ceramic Cup Dropped On Concrete_B00M_ONE.wav",
+          "semanticScore": 0.5815258026123047
+        },
+        {
+          "id": 139681,
+          "fileName": "Rupture - Glass_VehicleWi-5.wav",
+          "semanticScore": 0.5626043677330017
+        },
+        {
+          "id": 16384,
+          "fileName": "GLASBrk_Hit On Big Glass Pieces 02_B00M_ONE.wav",
+          "semanticScore": 0.5547341704368591
+        },
+        {
+          "id": 139682,
+          "fileName": "Rupture - Glass_VehicleWind.wav",
+          "semanticScore": 0.5498103499412537
+        }
+      ]
+    },
+    {
+      "query": "a wooden plank snapping in half",
+      "count": 157518,
+      "quantiles": [
+        -0.4557141363620758,
+        -0.12624968588352203,
+        -0.03834140487015247,
+        0.05827629379928112,
+        0.154161785542965,
+        0.2166241765022277,
+        0.3361410316824908,
+        0.6030775308609009
+      ],
+      "medianAbsoluteDeviation": 0.09192268550395966,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.3705123157143593,
+          "count": 902
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.2342277421861887,
+          "count": 6404
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 11988
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 9602
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 5230
+        }
+      },
+      "orderedRowsSha256": "971e7087e4680925b5016a07f0052d1e598b8886ee029f26c26812a27419b192",
+      "top5": [
+        {
+          "id": 156603,
+          "fileName": "CC-CK Bone Break Large 07.wav",
+          "semanticScore": 0.6030775308609009
+        },
+        {
+          "id": 155276,
+          "fileName": "CC-CK Bone Break Large 07.wav",
+          "semanticScore": 0.5992660522460938
+        },
+        {
+          "id": 17127,
+          "fileName": "GORESrce_Celery Snap Tear_B00M_ONE.wav",
+          "semanticScore": 0.5735918283462524
+        },
+        {
+          "id": 98968,
+          "fileName": "OBJTape_Transparent Adhesive Tape Strip 02_B00M_ONE.wav",
+          "semanticScore": 0.5639435052871704
+        },
+        {
+          "id": 119377,
+          "fileName": "WOODBrk_Branch Break Large 02_B00M_ONE.wav",
+          "semanticScore": 0.5600284337997437
+        }
+      ]
+    },
+    {
+      "query": "slow footsteps on gravel",
+      "count": 157518,
+      "quantiles": [
+        -0.44572755694389343,
+        -0.08730860240757465,
+        0.0051760259084403515,
+        0.140667162835598,
+        0.2814486980438233,
+        0.3609025940299034,
+        0.4734651523828506,
+        0.6443758010864258
+      ],
+      "medianAbsoluteDeviation": 0.10820917412638664,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.48646879058778286,
+          "count": 1195
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.326037869028002,
+          "count": 10971
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 31806
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 28105
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 19919
+        }
+      },
+      "orderedRowsSha256": "c50df1037a1957b633e77dfef057a8c11919e8c579a2f4c9e70b9488550de47b",
+      "top5": [
+        {
+          "id": 41253,
+          "fileName": "DB01 GL01D - 01-59 - Slide Short 01.wav",
+          "semanticScore": 0.6443758010864258
+        },
+        {
+          "id": 41263,
+          "fileName": "DB01 GL01D - 01-59 - Slide Short 11.wav",
+          "semanticScore": 0.6383198499679565
+        },
+        {
+          "id": 41266,
+          "fileName": "DB01 GL01D - 01-59 - Slide Short 14.wav",
+          "semanticScore": 0.633581280708313
+        },
+        {
+          "id": 41258,
+          "fileName": "DB01 GL01D - 01-59 - Slide Short 06.wav",
+          "semanticScore": 0.6330047845840454
+        },
+        {
+          "id": 41256,
+          "fileName": "DB01 GL01D - 01-59 - Slide Short 04.wav",
+          "semanticScore": 0.6307871341705322
+        }
+      ]
+    },
+    {
+      "query": "a truck engine idling nearby",
+      "count": 157518,
+      "quantiles": [
+        -0.43685269355773926,
+        -0.12328078225255013,
+        -0.04909505136311054,
+        0.03804940916597843,
+        0.13418365418911007,
+        0.19717684090137452,
+        0.3432289656996721,
+        0.564665675163269
+      ],
+      "medianAbsoluteDeviation": 0.07995819486677647,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.3065430077653378,
+          "count": 2496
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.18799698805585502,
+          "count": 8729
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 9489
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 7620
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 4677
+        }
+      },
+      "orderedRowsSha256": "dbb15e9083d93c3f39dc9fd3ab802929ddb3d5b738f1ab45ae3e1368e54b480a",
+      "top5": [
+        {
+          "id": 29441,
+          "fileName": "VEHCnst_Crane Engine Work Sequence Distant Loop 02_B00M_ONE.wav",
+          "semanticScore": 0.564665675163269
+        },
+        {
+          "id": 5433,
+          "fileName": "BOATSail_Onboard Indoor Engine Working Close Loop 01_B00M_ONE.wav",
+          "semanticScore": 0.5463712215423584
+        },
+        {
+          "id": 102683,
+          "fileName": "Landrover Defender DRIVE Static 1000 rpm EXHAUST B.wav",
+          "semanticScore": 0.5455324649810791
+        },
+        {
+          "id": 102732,
+          "fileName": "Landrover Defender DRIVE Static Idle EXHAUST B.wav",
+          "semanticScore": 0.5339115858078003
+        },
+        {
+          "id": 102688,
+          "fileName": "Landrover Defender DRIVE Static 2000 rpm EXHAUST B.wav",
+          "semanticScore": 0.5290567874908447
+        }
+      ]
+    },
+    {
+      "query": "rain falling onto a metal roof",
+      "count": 157518,
+      "quantiles": [
+        -0.4686903953552246,
+        -0.1306738220155239,
+        -0.04886917769908905,
+        0.04111308977007866,
+        0.14576652646064758,
+        0.212213397026062,
+        0.3171850538253781,
+        0.6397914886474609
+      ],
+      "medianAbsoluteDeviation": 0.08556167222559452,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.33169202802591025,
+          "count": 1249
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.20483829278424381,
+          "count": 8591
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 11263
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 9102
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 4643
+        }
+      },
+      "orderedRowsSha256": "edb51302bf5d44e2f3611e921cf0f735aabfdbd8036e024fce2fe1fd4a6add30",
+      "top5": [
+        {
+          "id": 101595,
+          "fileName": "RAINMetl_Strong Rain On Metal Barn Roof 01_B00M_ONE.wav",
+          "semanticScore": 0.6397914886474609
+        },
+        {
+          "id": 23932,
+          "fileName": "RAINMetl_Strong Inside Car 02_B00M_ONE.wav",
+          "semanticScore": 0.636533260345459
+        },
+        {
+          "id": 101705,
+          "fileName": "RAIN_Rain Outside The City 01_B00M_ONE.wav",
+          "semanticScore": 0.6191787719726562
+        },
+        {
+          "id": 101583,
+          "fileName": "RAINMetl_Downpour Interior 01_B00M_ONE.wav",
+          "semanticScore": 0.6164842844009399
+        },
+        {
+          "id": 102894,
+          "fileName": "RAINMetl_Downpour Interior 01_B00M_ONE.wav",
+          "semanticScore": 0.6164842844009399
+        }
+      ]
+    },
+    {
+      "query": "a small fire crackling softly",
+      "count": 157518,
+      "quantiles": [
+        -0.4652653634548187,
+        -0.10200920328497887,
+        -0.015287184156477451,
+        0.07683209329843521,
+        0.16162805706262598,
+        0.21571259647607802,
+        0.3252379789948449,
+        0.6869477033615112
+      ],
+      "medianAbsoluteDeviation": 0.08922392595559359,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.3815629937088117,
+          "count": 646
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.2492796010870486,
+          "count": 4918
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 12596
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 9666
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 4864
+        }
+      },
+      "orderedRowsSha256": "629615dd310da74518183b251e5fe22dc4f945cb9d5685996a1d3d52ff82d1e3",
+      "top5": [
+        {
+          "id": 13342,
+          "fileName": "FIREBurn_Nighttime Campfire Close Up 01_B00M_ONE.wav",
+          "semanticScore": 0.6869477033615112
+        },
+        {
+          "id": 111761,
+          "fileName": "NP03 0539 Country fire stone fireplace light crackles loop.wav",
+          "semanticScore": 0.6556970477104187
+        },
+        {
+          "id": 111753,
+          "fileName": "NP03 0531 Country fire burn pile crackling loop.wav",
+          "semanticScore": 0.6470052599906921
+        },
+        {
+          "id": 3726,
+          "fileName": "AMBMisc_Soft Fire Crackles Exterior Rainy Day_B00M_ONE.wav",
+          "semanticScore": 0.6469365358352661
+        },
+        {
+          "id": 111756,
+          "fileName": "NP03 0534 Country fire wood small campfire flames crackle loop.wav",
+          "semanticScore": 0.6251962184906006
+        }
+      ]
+    },
+    {
+      "query": "a distant muffled explosion",
+      "count": 157518,
+      "quantiles": [
+        -0.4700106084346771,
+        -0.17769701778888702,
+        -0.09829562902450562,
+        -0.0008833631873130798,
+        0.11710396409034729,
+        0.20617369562387444,
+        0.3555750373005858,
+        0.5805007219314575
+      ],
+      "medianAbsoluteDeviation": 0.08678693324327469,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.28771529265493156,
+          "count": 3740
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.15904498542845247,
+          "count": 11428
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 9656
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 8287
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 5382
+        }
+      },
+      "orderedRowsSha256": "a60fde400163f37bc02278a8f378c84396e97cba5af04d24297267ab549efe14",
+      "top5": [
+        {
+          "id": 7655,
+          "fileName": "impact_p3_container_hollow_01.wav",
+          "semanticScore": 0.5805007219314575
+        },
+        {
+          "id": 146258,
+          "fileName": "impact_p3_container_hollow_01.wav",
+          "semanticScore": 0.5805007219314575
+        },
+        {
+          "id": 7683,
+          "fileName": "impact_p3_container_hollow_09.wav",
+          "semanticScore": 0.572178304195404
+        },
+        {
+          "id": 146266,
+          "fileName": "impact_p3_container_hollow_09.wav",
+          "semanticScore": 0.572178304195404
+        },
+        {
+          "id": 7656,
+          "fileName": "impact_p3_container_hollow_02.wav",
+          "semanticScore": 0.5602729916572571
+        }
+      ]
+    },
+    {
+      "query": "a sword scraping against metal",
+      "count": 157518,
+      "quantiles": [
+        -0.4898805022239685,
+        -0.12240009196102619,
+        -0.04110475815832615,
+        0.04735528491437435,
+        0.14075809568166736,
+        0.20327983200550054,
+        0.3298325902223583,
+        0.6107662916183472
+      ],
+      "medianAbsoluteDeviation": 0.08465095423161983,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.33540575607307255,
+          "count": 1446
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.20990225132927298,
+          "count": 7248
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 10318
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 8212
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 4539
+        }
+      },
+      "orderedRowsSha256": "9c4b4f9cfe9f15baf61071c80cd3fc5d5e104cb1e6125d370b9d4fc606895c56",
+      "top5": [
+        {
+          "id": 118201,
+          "fileName": "WEAPSwrd_Sword Large Scrape Scratchy Short 01_B00M_ONE.wav",
+          "semanticScore": 0.6107662916183472
+        },
+        {
+          "id": 77000,
+          "fileName": "FOODKware_Oven Baking Sheet Remove Slow 01_B00M_ONE.wav",
+          "semanticScore": 0.5936068296432495
+        },
+        {
+          "id": 22276,
+          "fileName": "Sabre Medium Draw.wav",
+          "semanticScore": 0.588531494140625
+        },
+        {
+          "id": 80925,
+          "fileName": "MACHAppl_Oven Grate Remove Slow 02_B00M_ONE.wav",
+          "semanticScore": 0.5829223990440369
+        },
+        {
+          "id": 22320,
+          "fileName": "Sword Katana Sheath.wav",
+          "semanticScore": 0.5787984728813171
+        }
+      ]
+    },
+    {
+      "query": "a jacket rustling with movement",
+      "count": 157518,
+      "quantiles": [
+        -0.5134308338165283,
+        -0.15717129781842232,
+        -0.06337489187717438,
+        0.04123123176395893,
+        0.1445562243461609,
+        0.21411320120096206,
+        0.3376321309804902,
+        0.6218869686126709
+      ],
+      "medianAbsoluteDeviation": 0.09860015660524368,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.37517888467162847,
+          "count": 829
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.22899429248869418,
+          "count": 6623
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 11177
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 9103
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 5272
+        }
+      },
+      "orderedRowsSha256": "a10cfcf64d9408d08cc8d4d9796dd7083439685f668428fdd2472d80413a8a13",
+      "top5": [
+        {
+          "id": 74863,
+          "fileName": "EQUIPRec_Camping Chair Sit Fast 01_B00M_ONE.wav",
+          "semanticScore": 0.6218869686126709
+        },
+        {
+          "id": 74860,
+          "fileName": "EQUIPRec_Camping Chair Rise 01_B00M_ONE.wav",
+          "semanticScore": 0.5997155904769897
+        },
+        {
+          "id": 80121,
+          "fileName": "LETHRMvmt_Leather Jacket Pull Off Sequence 01_B00M_ONE.wav",
+          "semanticScore": 0.5947914123535156
+        },
+        {
+          "id": 80123,
+          "fileName": "LETHRMvmt_Leather Jacket Put On Sequence 01_B00M_ONE.wav",
+          "semanticScore": 0.5865179300308228
+        },
+        {
+          "id": 136197,
+          "fileName": "CC-CK Movement Throw Clot-1.wav",
+          "semanticScore": 0.5798324346542358
+        }
+      ]
+    },
+    {
+      "query": "birds chirping in a quiet forest",
+      "count": 157518,
+      "quantiles": [
+        -0.4592834711074829,
+        -0.1630072444677353,
+        -0.09033588692545891,
+        -0.011859548976644874,
+        0.06586900502443319,
+        0.11678612567484367,
+        0.23232665330171556,
+        0.48505914211273193
+      ],
+      "medianAbsoluteDeviation": 0.07542859390377998,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.24515541303977367,
+          "count": 1261
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.13332497971802948,
+          "count": 6320
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 3438
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 2658
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 1145
+        }
+      },
+      "orderedRowsSha256": "bc310ff6ff0aa5d015fe2ef2758f7f98d7bf4e36e21ff246cf935a4c0a03d543",
+      "top5": [
+        {
+          "id": 129267,
+          "fileName": "QP14 1793 Quietudes Hawaii natural quiet resonant.wav",
+          "semanticScore": 0.48505914211273193
+        },
+        {
+          "id": 121409,
+          "fileName": "3DS02 Living Room B Flat Small Town Quiet 01 4.0 Lo.wav",
+          "semanticScore": 0.45754408836364746
+        },
+        {
+          "id": 141479,
+          "fileName": "3DS02 Living Room B Flat Small Town Quiet 01 4.0 Lo.wav",
+          "semanticScore": 0.45754408836364746
+        },
+        {
+          "id": 23590,
+          "fileName": "QP06 0603 Prairie wind birdsong crickets 5.0.wav",
+          "semanticScore": 0.4342499375343323
+        },
+        {
+          "id": 129305,
+          "fileName": "QP14 1731 Quietudes Deciduous Forests dawn chorus onset 5.0.wav",
+          "semanticScore": 0.4231719374656677
+        }
+      ]
+    },
+    {
+      "query": "a dog barking from a distance",
+      "count": 157518,
+      "quantiles": [
+        -0.4565321207046509,
+        -0.11792818643152714,
+        -0.035842590034008026,
+        0.04847198724746704,
+        0.12408717200160027,
+        0.1686153888702392,
+        0.2585143384337413,
+        0.628719687461853
+      ],
+      "medianAbsoluteDeviation": 0.08321874216198921,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.3342977313540876,
+          "count": 675
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.21091762422472238,
+          "count": 3589
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 6453
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 4441
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 1787
+        }
+      },
+      "orderedRowsSha256": "dd2509d41ef859f16e6f8f20ea5b35c32aec5d07d81bdd761a3d6b921c19ccf2",
+      "top5": [
+        {
+          "id": 150409,
+          "fileName": "Group Stafford (Platon) & Eurohound (Ducky) Bark 48kHz.wav",
+          "semanticScore": 0.628719687461853
+        },
+        {
+          "id": 150150,
+          "fileName": "Group Stafford (Platon) & Eurohound (Ducky) Bark.wav",
+          "semanticScore": 0.6285698413848877
+        },
+        {
+          "id": 150083,
+          "fileName": "Deutsche Bracke - Pointer Mix (Google) Bark, Whimper.wav",
+          "semanticScore": 0.6123549938201904
+        },
+        {
+          "id": 150342,
+          "fileName": "Deutsche Bracke - Pointer Mix (Google) Bark, Whimper 48kHz.wav",
+          "semanticScore": 0.6073043346405029
+        },
+        {
+          "id": 95251,
+          "fileName": "MLCK ANIMAL Dog Bark Distant 01.wav",
+          "semanticScore": 0.5978732109069824
+        }
+      ]
+    },
+    {
+      "query": "a mechanical switch clicking twice",
+      "count": 157518,
+      "quantiles": [
+        -0.42768406867980957,
+        -0.11865143291652203,
+        -0.02107208501547575,
+        0.09508689865469933,
+        0.20657414197921753,
+        0.28182361125946037,
+        0.42994496703147705,
+        0.5840938091278076
+      ],
+      "medianAbsoluteDeviation": 0.10553735494613647,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.44833696231395004,
+          "count": 1140
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.2918672798708081,
+          "count": 7146
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 19949
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 16739
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 10548
+        }
+      },
+      "orderedRowsSha256": "9379fb3fcd1b937bf22c08f56fc87986f03734fc0e46d4581bb47ea9ea83dcf9",
+      "top5": [
+        {
+          "id": 129651,
+          "fileName": "GUNHndl_SG-Mossberg 500 Smack Soft_B00M_MBGH_AB.wav",
+          "semanticScore": 0.5840938091278076
+        },
+        {
+          "id": 129610,
+          "fileName": "GUNHndl_PI-Beretta M1934 Smack_B00M_MBGH_MS.wav",
+          "semanticScore": 0.5800553560256958
+        },
+        {
+          "id": 49233,
+          "fileName": "CMPTKey_Gaming Mouse Left Click Single Slow 03_B00M_ONE.wav",
+          "semanticScore": 0.5786855816841125
+        },
+        {
+          "id": 63029,
+          "fileName": "CMPTKey_Gaming Mouse Left Click Single Slow 03_B00M_ONE.wav",
+          "semanticScore": 0.5786855816841125
+        },
+        {
+          "id": 70779,
+          "fileName": "CMPTKey_Gaming Mouse Left Click Single Slow 03_B00M_ONE.wav",
+          "semanticScore": 0.5786855816841125
+        }
+      ]
+    },
+    {
+      "query": "a short electrical spark buzzing",
+      "count": 157518,
+      "quantiles": [
+        -0.40748727321624756,
+        -0.07968015968799591,
+        0.0030600926838815212,
+        0.0924519058316946,
+        0.18879875540733337,
+        0.25583478808403015,
+        0.38856496900320014,
+        0.7219905853271484
+      ],
+      "medianAbsoluteDeviation": 0.08573714410886168,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.38440176225127654,
+          "count": 1649
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.2572878723954782,
+          "count": 7756
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 17194
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 14086
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 8366
+        }
+      },
+      "orderedRowsSha256": "1c3dc14d5e176f9d9a63c0bcc1906e0687b28f7306b5cc397f5b1f76de9a338c",
+      "top5": [
+        {
+          "id": 74760,
+          "fileName": "ELECSprk_Small Hum Buzz 01_B00M_ONE.wav",
+          "semanticScore": 0.7219905853271484
+        },
+        {
+          "id": 72198,
+          "fileName": "DSGNRise_Crackle Rise High 01_B00M_ONE.wav",
+          "semanticScore": 0.6879964470863342
+        },
+        {
+          "id": 28073,
+          "fileName": "CDCK Noise High 08.wav",
+          "semanticScore": 0.6866192817687988
+        },
+        {
+          "id": 24920,
+          "fileName": "SCIEnrg_Generic Robotics Medium Engine Idle Hum Constant 01_B00M_ONE.wav",
+          "semanticScore": 0.67405766248703
+        },
+        {
+          "id": 74740,
+          "fileName": "ELECMisc_Hum Movement 01_B00M_ONE.wav",
+          "semanticScore": 0.6610990762710571
+        }
+      ]
+    },
+    {
+      "query": "a heavy stone sliding across concrete",
+      "count": 157518,
+      "quantiles": [
+        -0.5006014108657837,
+        -0.09564627893269062,
+        0.0036808683071285486,
+        0.10132946819067001,
+        0.19568082839250572,
+        0.25672513842582695,
+        0.3688912478089332,
+        0.6126635074615479
+      ],
+      "medianAbsoluteDeviation": 0.09844567999243736,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.44154756377749144,
+          "count": 389
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.2955919986207038,
+          "count": 4757
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 18591
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 15056
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 8535
+        }
+      },
+      "orderedRowsSha256": "ee84689d220117ef13c03aaf3b1013739d4643337d304ff486864ca9f6223938",
+      "top5": [
+        {
+          "id": 136140,
+          "fileName": "Car_Skid_Tires_Skids_OVE-00.wav",
+          "semanticScore": 0.6126635074615479
+        },
+        {
+          "id": 52695,
+          "fileName": "CERMFric_Brick Slide 01_B00M_ONE.wav",
+          "semanticScore": 0.6112884283065796
+        },
+        {
+          "id": 104710,
+          "fileName": "SPRTSkate_Longboard Ride Medium 03_B00M_ONE.wav",
+          "semanticScore": 0.6080157160758972
+        },
+        {
+          "id": 137463,
+          "fileName": "VEHElec_Talaria Sting R-EXTERIOR Burnout 03 Track Middle A_B00M_EV.wav",
+          "semanticScore": 0.6051883697509766
+        },
+        {
+          "id": 119694,
+          "fileName": "WOODImpt_Wooden Blocks Grub Short 01_B00M_ONE.wav",
+          "semanticScore": 0.6048121452331543
+        }
+      ]
+    },
+    {
+      "query": "a fast airy whoosh passing by",
+      "count": 157518,
+      "quantiles": [
+        -0.519005298614502,
+        -0.18514926731586456,
+        -0.09930603951215744,
+        0.0033894049702212214,
+        0.10899510607123392,
+        0.18725350424647322,
+        0.3574381065368637,
+        0.6239099502563477
+      ],
+      "medianAbsoluteDeviation": 0.09302379097789526,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.3144451779993251,
+          "count": 2515
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.17652810549549758,
+          "count": 8623
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 8379
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 7061
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 4600
+        }
+      },
+      "orderedRowsSha256": "57ee4645fd30dbb506f952e64ce6bc6953320bd12452779125e50e6a2908b1dc",
+      "top5": [
+        {
+          "id": 137573,
+          "fileName": "VEHElec_Talaria Sting R-EXTERIOR Pass Medium 03 Track Middle B_B00M_EV.wav",
+          "semanticScore": 0.6239099502563477
+        },
+        {
+          "id": 24562,
+          "fileName": "SF-CK Synthesized Whoosh 04.wav",
+          "semanticScore": 0.6218453645706177
+        },
+        {
+          "id": 137533,
+          "fileName": "VEHElec_Talaria Sting R-EXTERIOR Pass Fast 12 Track Middle B_B00M_EV.wav",
+          "semanticScore": 0.6089873909950256
+        },
+        {
+          "id": 147116,
+          "fileName": "Whoosh_Bicycle_Soft.wav",
+          "semanticScore": 0.6040099263191223
+        },
+        {
+          "id": 97926,
+          "fileName": "NP01 0013 Trans car pass quick.wav",
+          "semanticScore": 0.594575047492981
+        }
+      ]
+    },
+    {
+      "query": "a small bell ringing then fading",
+      "count": 157518,
+      "quantiles": [
+        -0.45416128635406494,
+        -0.1261749342083931,
+        -0.04091761261224747,
+        0.05131122190505266,
+        0.1352335587143899,
+        0.20085844397544855,
+        0.3537050783634186,
+        0.6558294296264648
+      ],
+      "medianAbsoluteDeviation": 0.08868608251214027,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.35354034518525,
+          "count": 1578
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.22205435925275085,
+          "count": 6334
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 9775
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 7950
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 4672
+        }
+      },
+      "orderedRowsSha256": "5b31a8b9341bcaa3afdfb3130e205e708a02ee7d909b0a3a2572a161fdfc8686",
+      "top5": [
+        {
+          "id": 51627,
+          "fileName": "BELLHand_Small Metal Long Speed Variations 01_B00M_ONE.wav",
+          "semanticScore": 0.6558294296264648
+        },
+        {
+          "id": 51626,
+          "fileName": "BELLHand_Small Metal Long Slow To Fast 01_B00M_ONE.wav",
+          "semanticScore": 0.6462162137031555
+        },
+        {
+          "id": 51653,
+          "fileName": "BELLMisc_Small Metal Long Moderate 01_B00M_ONE.wav",
+          "semanticScore": 0.6416558623313904
+        },
+        {
+          "id": 51622,
+          "fileName": "BELLHand_Small Metal 01_B00M_ONE.wav",
+          "semanticScore": 0.6406217217445374
+        },
+        {
+          "id": 51629,
+          "fileName": "BELLHand_Small Metal Short Fast 02_B00M_ONE.wav",
+          "semanticScore": 0.6351996064186096
+        }
+      ]
+    },
+    {
+      "query": "a deep punchy impact with a short tail",
+      "count": 157518,
+      "quantiles": [
+        -0.47202643752098083,
+        -0.1757657751441002,
+        -0.10141012072563171,
+        0.0025442250771448016,
+        0.1469806462526322,
+        0.24084876403212538,
+        0.38240407228469736,
+        0.5837832689285278
+      ],
+      "medianAbsoluteDeviation": 0.08530756831169128,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.27802088161110877,
+          "count": 5560
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.15154388083219528,
+          "count": 15261
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 12485
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 10890
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 7252
+        }
+      },
+      "orderedRowsSha256": "53709f102306cca643373c93de5add8cd0bf0b5691a943ad5cba28bfe33f2345",
+      "top5": [
+        {
+          "id": 137113,
+          "fileName": "EXPLDsgn_EXPLOSION-Sweetener Modulated Punch_B00M_MALCK.wav",
+          "semanticScore": 0.5837832689285278
+        },
+        {
+          "id": 132147,
+          "fileName": "DSGNMisc_SYNTH IMPACT LOW-Sub Contact_B00M_BRUTE FORCE.wav",
+          "semanticScore": 0.5650383234024048
+        },
+        {
+          "id": 122105,
+          "fileName": "MAFCK IMPACT Sweetener Sub Hydrophone Impact Low.wav",
+          "semanticScore": 0.5641083121299744
+        },
+        {
+          "id": 134947,
+          "fileName": "DSGNImpt_IMPACT-Snappy Resonant Bass_B00M_CICK.wav",
+          "semanticScore": 0.5637055039405823
+        },
+        {
+          "id": 135353,
+          "fileName": "MUSCPerc_DRUMS-Processed Drum Boom Hollow_B00M_CICK.wav",
+          "semanticScore": 0.5633453130722046
+        }
+      ]
+    },
+    {
+      "query": "sound",
+      "count": 157518,
+      "quantiles": [
+        -0.3857692778110504,
+        -0.1304972656071186,
+        -0.041157567873597145,
+        0.04377930145710707,
+        0.11559803783893585,
+        0.1628317467868328,
+        0.2391365854442118,
+        0.4137972593307495
+      ],
+      "medianAbsoluteDeviation": 0.08706198260188103,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.34607671834304926,
+          "count": 31
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.21699862293750044,
+          "count": 2707
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 5860
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 4005
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 1159
+        }
+      },
+      "orderedRowsSha256": "5f9760a594a4dfdbd20296f110935e36f95ec5e8328b2ffe7c2c2e4299c37924",
+      "top5": [
+        {
+          "id": 72485,
+          "fileName": "DSGNStngr_Synth Chord Arpeggio Hit 01_B00M_ONE.wav",
+          "semanticScore": 0.4137972593307495
+        },
+        {
+          "id": 72239,
+          "fileName": "DSGNRise_Synth Bass Chord Short 01_B00M_ONE.wav",
+          "semanticScore": 0.4074719548225403
+        },
+        {
+          "id": 72017,
+          "fileName": "DSGNMisc_Horror Metal Scraping 01_B00M_ONE.wav",
+          "semanticScore": 0.397095650434494
+        },
+        {
+          "id": 107617,
+          "fileName": "UIMvmt_Collect Loot Heavy 01_B00M_ONE.wav",
+          "semanticScore": 0.3874790072441101
+        },
+        {
+          "id": 93387,
+          "fileName": "CA GYMNASIUM 04 Medium Audience Applause Cheering 04 REAR LR.wav",
+          "semanticScore": 0.3854250907897949
+        }
+      ]
+    },
+    {
+      "query": "quiet silence",
+      "count": 157518,
+      "quantiles": [
+        -0.42061513662338257,
+        -0.14837901294231415,
+        -0.08424030989408493,
+        -0.011132938787341118,
+        0.06725336685776714,
+        0.12063299790024745,
+        0.24660102128982522,
+        0.592003345489502
+      ],
+      "medianAbsoluteDeviation": 0.06804186757653952,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.21839630871284754,
+          "count": 2242
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.11751743584387003,
+          "count": 8206
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 3670
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 2827
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 1508
+        }
+      },
+      "orderedRowsSha256": "fa0b7ebdf0c534522b4139aea42998a9716f27dc57bc442f1765284f4020c2af",
+      "top5": [
+        {
+          "id": 129267,
+          "fileName": "QP14 1793 Quietudes Hawaii natural quiet resonant.wav",
+          "semanticScore": 0.592003345489502
+        },
+        {
+          "id": 129367,
+          "fileName": "QP14 1793 Quietudes Hawaii natural quiet resonant 5.0.wav",
+          "semanticScore": 0.5514625906944275
+        },
+        {
+          "id": 121345,
+          "fileName": "3DS02 Car Interior Parking Silent 4.0 Lo.wav",
+          "semanticScore": 0.5366354584693909
+        },
+        {
+          "id": 141415,
+          "fileName": "3DS02 Car Interior Parking Silent 4.0 Lo.wav",
+          "semanticScore": 0.5366354584693909
+        },
+        {
+          "id": 129222,
+          "fileName": "QP14 1748 Quietudes Coniferous Forests natural silence.wav",
+          "semanticScore": 0.5277356505393982
+        }
+      ]
+    },
+    {
+      "query": "quarterly tax invoice spreadsheet",
+      "count": 157518,
+      "quantiles": [
+        -0.4134538173675537,
+        -0.08394403383135796,
+        0.022847537882626057,
+        0.1387643814086914,
+        0.2250750288367272,
+        0.266656045615673,
+        0.33640265613794296,
+        0.5291345119476318
+      ],
+      "medianAbsoluteDeviation": 0.11102042347192764,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.5166441774010658,
+          "count": 3
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.35204529756158587,
+          "count": 1015
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 27192
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 21809
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 10655
+        }
+      },
+      "orderedRowsSha256": "91c39c304cccc3ab0296dd336dd6477592f1f4b8dc1b373da95a01a2965c2fee",
+      "top5": [
+        {
+          "id": 136647,
+          "fileName": "Digital Computer Particle 4.wav",
+          "semanticScore": 0.5291345119476318
+        },
+        {
+          "id": 139154,
+          "fileName": "Overhand Shuffle x 7 -mix.M.wav",
+          "semanticScore": 0.5253993272781372
+        },
+        {
+          "id": 136507,
+          "fileName": "CLOTHMvmt_Working Gloves Ta.wav",
+          "semanticScore": 0.5222586393356323
+        },
+        {
+          "id": 136956,
+          "fileName": "Envelope_Close_Stuff_Handle.wav",
+          "semanticScore": 0.5144184827804565
+        },
+        {
+          "id": 57965,
+          "fileName": "LS01 CG01DR - 110-127 - Rel 08.wav",
+          "semanticScore": 0.5009385347366333
+        }
+      ]
+    },
+    {
+      "query": "purple geometry algorithm",
+      "count": 157518,
+      "quantiles": [
+        -0.43727433681488037,
+        -0.04010217543691397,
+        0.03768707811832428,
+        0.11642387881875038,
+        0.20253915637731568,
+        0.27364325523376465,
+        0.4234331548213959,
+        0.6788898706436157
+      ],
+      "medianAbsoluteDeviation": 0.07829055935144424,
+      "thresholdCandidates": {
+        "medianPlus3RobustSigma": {
+          "score": 0.385907828001678,
+          "count": 2524
+        },
+        "medianPlus2RobustSigma": {
+          "score": 0.2698342447072267,
+          "count": 8133
+        },
+        "floor018": {
+          "score": 0.18,
+          "count": 19945
+        },
+        "floor020": {
+          "score": 0.2,
+          "count": 16161
+        },
+        "floor025": {
+          "score": 0.25,
+          "count": 9870
+        }
+      },
+      "orderedRowsSha256": "8980900d3f2574aa7c9d9df5be61c69ad38fdbb11a0ab17e4bf4b6104dc5dc50",
+      "top5": [
+        {
+          "id": 107322,
+          "fileName": "UIMisc_Carnival 01_B00M_ONE.wav",
+          "semanticScore": 0.6788898706436157
+        },
+        {
+          "id": 14981,
+          "fileName": "MUI PROGRESS Click Beeps Analogue.wav",
+          "semanticScore": 0.6758666038513184
+        },
+        {
+          "id": 100593,
+          "fileName": "MUI PROGRESS Click Beeps Analogue.wav",
+          "semanticScore": 0.6758666038513184
+        },
+        {
+          "id": 24155,
+          "fileName": "SF-CK Data Telemetry Long 18.wav",
+          "semanticScore": 0.6754583716392517
+        },
+        {
+          "id": 23983,
+          "fileName": "ROBTMisc_Squeaky Plasma Fountain_B00M_ONE.wav",
+          "semanticScore": 0.663585901260376
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "referenceId": 8442,
+      "count": 157517,
+      "threshold": 0.4512067493654788,
+      "acceptedCount": 6718,
+      "quantiles": [
+        -0.3831418752670288,
+        -0.12052571773529053,
+        -0.026758890599012375,
+        0.10261168330907822,
+        0.2615305960178375,
+        0.41775403022766067,
+        0.6817219257354736,
+        1.000000238418579
+      ]
+    },
+    {
+      "referenceId": 26830,
+      "count": 157517,
+      "threshold": 0.40006859258040783,
+      "acceptedCount": 4773,
+      "quantiles": [
+        -0.3046717345714569,
+        -0.01590818352997303,
+        0.05588885769248009,
+        0.1402292251586914,
+        0.23389745354652403,
+        0.3172918438911436,
+        0.6089079976081848,
+        0.9126143455505371
+      ]
+    },
+    {
+      "referenceId": 155256,
+      "count": 157517,
+      "threshold": 0.4147938526719809,
+      "acceptedCount": 1904,
+      "quantiles": [
+        -0.35796552896499634,
+        -0.03972914442420006,
+        0.040567547082901,
+        0.12935318052768707,
+        0.2160089701414108,
+        0.2686797738075256,
+        0.4423004829883568,
+        0.9993518590927124
+      ]
+    },
+    {
+      "referenceId": 78165,
+      "count": 157517,
+      "threshold": 0.48615268462635575,
+      "acceptedCount": 2134,
+      "quantiles": [
+        -0.3215479254722595,
+        -0.019549060612916946,
+        0.06971988826990128,
+        0.1691417396068573,
+        0.2705190300941467,
+        0.3468159794807432,
+        0.5156187367439269,
+        0.9394213557243347
+      ]
+    },
+    {
+      "referenceId": 156603,
+      "count": 157517,
+      "threshold": 0.4792464739866555,
+      "acceptedCount": 2765,
+      "quantiles": [
+        -0.3715685307979584,
+        -0.029982589185237885,
+        0.0580388642847538,
+        0.16188862919807434,
+        0.2711066544055939,
+        0.35312727689742984,
+        0.5435349225997922,
+        0.9979578852653503
+      ]
+    }
+  ],
+  "vectorsUnchanged": true,
+  "desktopControlled": false,
+  "sourceAudioRead": false,
+  "humanRelevanceLabels": false
+}

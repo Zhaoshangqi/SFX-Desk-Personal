@@ -1,0 +1,100 @@
+{
+  "status": "deployed",
+  "formal": "F:\\SFX-Desk-Personal\\app-library-controls-v31",
+  "backup": "F:\\SFX-Desk-Personal\\backups\\scan-speed-update-20261013-183258-a25be39b",
+  "archiveSha256": "e06e1ec6c6a61d6c87d4d8a4d9337cecd03973cf028f7b94cfa6580356de55b4",
+  "changedFiles": [
+    {
+      "path": "resources/worker/_internal/base_library.zip",
+      "baselineSha256": "cb3822cd2f0a25dc34aea28ce06ebfd7f068c6bbbff921a2d0d1e92aabee8a3a",
+      "sha256": "d04fee7f1916ab180c893bda9810476b6f7c77c3d89f0649df47889249610ece"
+    },
+    {
+      "path": "resources/worker/sfx-worker.exe",
+      "baselineSha256": "e8f6591616a79b7869221ef2a55cfa7baf6bd569d062b925304a65954d01d792",
+      "sha256": "738f199055423858673653c1d5915290afe7d183b876a1c36f05b5d96dae15bb"
+    },
+    {
+      "path": "resources/worker/sfx-worker.pkg",
+      "baselineSha256": "82a463bb5558dc4fdd3d6e38b39b80270714e5e3c5f1702d4f921b1fec11edfc",
+      "sha256": "fb6ca8d70843a8062ba1ed662b1eba754afbfa9ce63b1356d4d9e1ca90f7754d"
+    }
+  ],
+  "databaseSha256": "d5747897f7bdbadba005ec46d21d76b5bd42b477d0fac7623dbf67df3d4cfa49",
+  "databaseUnchanged": true,
+  "modelManifestUnchanged": true,
+  "counts": {
+    "libraries": 2,
+    "audio_files": 268010,
+    "vector_rows": 634016
+  },
+  "smokeResponses": {
+    "health": {
+      "version": 1,
+      "id": "health",
+      "result": {
+        "protocolVersion": 1,
+        "embeddingSpaceId": "clap-lora-v3",
+        "dimension": 512,
+        "capabilities": {
+          "libraryWorkspaces": 1,
+          "searchResultFacets": 1,
+          "progressiveSearch": 1
+        },
+        "files": 0,
+        "vectors": 0,
+        "dataRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\formal-deploy-20261013-183258-a25be39b\\smoke-data",
+        "importedLibraries": [],
+        "modelRoot": "F:\\SFX-Desk-Personal\\app-library-controls-v31\\resources\\models",
+        "ffmpeg": "F:\\SFX-Desk-Personal\\app-library-controls-v31\\resources\\models\\tools\\ffmpeg\\ffmpeg.exe",
+        "freeBytes": 27532660736,
+        "translationAvailable": true,
+        "exactTranslationMath": true,
+        "searchHistory": {
+          "version": 1,
+          "pending": 0,
+          "failed": 0,
+          "committed": 0,
+          "admissionClosed": false,
+          "projectorRunning": false,
+          "diagnostic": null
+        },
+        "searchWarmup": {
+          "state": "idle"
+        },
+        "annPreview": {
+          "state": "idle",
+          "reason": null,
+          "provisional": true,
+          "qualityCertified": false,
+          "candidateLimit": 4096,
+          "generations": 0,
+          "buildSeconds": 0.0
+        }
+      }
+    },
+    "worker_capabilities": {
+      "version": 1,
+      "id": "worker_capabilities",
+      "result": {
+        "multiplexVersion": 2,
+        "schedulingVersion": 1,
+        "schedulingOwnerVersion": 1,
+        "maxInFlight": 64,
+        "maxControlInFlight": 8,
+        "lanes": [
+          "query",
+          "media",
+          "maintenance",
+          "status",
+          "control",
+          "thumbnail",
+          "audition"
+        ]
+      }
+    }
+  },
+  "workerExitCode": 0,
+  "scanStarted": false,
+  "nativeUiAcceptance": false
+}

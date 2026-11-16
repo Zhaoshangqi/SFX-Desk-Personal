@@ -1,0 +1,307 @@
+{
+  "qaRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\tree-catalog-profile-528162ae5d0543a6a512c537a8800c73",
+  "samples": [
+    {
+      "iteration": 0,
+      "wallMs": 1653.7079000045196,
+      "serviceMs": 1645,
+      "total": 157738
+    },
+    {
+      "iteration": 1,
+      "wallMs": 1627.336000005016,
+      "serviceMs": 1618,
+      "total": 157738
+    },
+    {
+      "iteration": 2,
+      "wallMs": 1630.0870999984909,
+      "serviceMs": 1621,
+      "total": 157738
+    },
+    {
+      "iteration": 3,
+      "wallMs": 1669.8978999993415,
+      "serviceMs": 1661,
+      "total": 157738
+    },
+    {
+      "iteration": 4,
+      "wallMs": 1629.8468000022694,
+      "serviceMs": 1621,
+      "total": 157738
+    },
+    {
+      "iteration": 5,
+      "wallMs": 1617.977999994764,
+      "serviceMs": 1609,
+      "total": 157738
+    },
+    {
+      "iteration": 6,
+      "wallMs": 1623.9216000030865,
+      "serviceMs": 1616,
+      "total": 157738
+    },
+    {
+      "iteration": 7,
+      "wallMs": 1624.672099998861,
+      "serviceMs": 1617,
+      "total": 157738
+    },
+    {
+      "iteration": 8,
+      "wallMs": 1633.7941000019782,
+      "serviceMs": 1626,
+      "total": 157738
+    },
+    {
+      "iteration": 9,
+      "wallMs": 1636.108200000308,
+      "serviceMs": 1628,
+      "total": 157738
+    },
+    {
+      "iteration": 10,
+      "wallMs": 1626.3806999995722,
+      "serviceMs": 1618,
+      "total": 157738
+    },
+    {
+      "iteration": 11,
+      "wallMs": 1623.5606999980519,
+      "serviceMs": 1616,
+      "total": 157738
+    }
+  ],
+  "profile": [
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\desktop_service.py",
+      "line": 171,
+      "function": "search",
+      "primitiveCalls": 1,
+      "calls": 1,
+      "selfSeconds": 0.0034822000000000004,
+      "cumulativeSeconds": 2.5387485
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'join' of 'bytes' objects>",
+      "primitiveCalls": 2,
+      "calls": 318,
+      "selfSeconds": 0.020537,
+      "cumulativeSeconds": 1.7738451000000002
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_tree.py",
+      "line": 150,
+      "function": "capture_signatures",
+      "primitiveCalls": 1,
+      "calls": 1,
+      "selfSeconds": 1.3300000000000001e-05,
+      "cumulativeSeconds": 1.7738432000000002
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_tree.py",
+      "line": 122,
+      "function": "signature_chunks",
+      "primitiveCalls": 319,
+      "calls": 319,
+      "selfSeconds": 0.021562300000000003,
+      "cumulativeSeconds": 1.7724632
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_tree.py",
+      "line": 130,
+      "function": "<dictcomp>",
+      "primitiveCalls": 317,
+      "calls": 317,
+      "selfSeconds": 0.6716673000000001,
+      "cumulativeSeconds": 1.5777256000000002
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_tree.py",
+      "line": 136,
+      "function": "member_signature",
+      "primitiveCalls": 157788,
+      "calls": 157788,
+      "selfSeconds": 0.44053460000000005,
+      "cumulativeSeconds": 0.9060583000000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'update' of 'dict' objects>",
+      "primitiveCalls": 318,
+      "calls": 318,
+      "selfSeconds": 0.3080464,
+      "cumulativeSeconds": 0.3080464
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_sessions.py",
+      "line": 55,
+      "function": "prepare",
+      "primitiveCalls": 1,
+      "calls": 1,
+      "selfSeconds": 0.018795600000000003,
+      "cumulativeSeconds": 0.1523836
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method _hashlib.openssl_sha256>",
+      "primitiveCalls": 157788,
+      "calls": 157788,
+      "selfSeconds": 0.1515728,
+      "cumulativeSeconds": 0.1515728
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'sort' of 'list' objects>",
+      "primitiveCalls": 1,
+      "calls": 1,
+      "selfSeconds": 0.0442738,
+      "cumulativeSeconds": 0.11794550000000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'encode' of 'str' objects>",
+      "primitiveCalls": 315580,
+      "calls": 315580,
+      "selfSeconds": 0.11339800000000001,
+      "cumulativeSeconds": 0.11339800000000001
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\desktop_service.py",
+      "line": 229,
+      "function": "<setcomp>",
+      "primitiveCalls": 1,
+      "calls": 1,
+      "selfSeconds": 0.0949252,
+      "cumulativeSeconds": 0.0949252
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'digest' of '_hashlib.HASH' objects>",
+      "primitiveCalls": 157788,
+      "calls": 157788,
+      "selfSeconds": 0.09295310000000001,
+      "cumulativeSeconds": 0.09295310000000001
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\desktop_service.py",
+      "line": 310,
+      "function": "<lambda>",
+      "primitiveCalls": 157738,
+      "calls": 157738,
+      "selfSeconds": 0.053459700000000006,
+      "cumulativeSeconds": 0.0736717
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'join' of 'str' objects>",
+      "primitiveCalls": 638,
+      "calls": 638,
+      "selfSeconds": 0.033056600000000005,
+      "cumulativeSeconds": 0.06450260000000001
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_sessions.py",
+      "line": 63,
+      "function": "<listcomp>",
+      "primitiveCalls": 1,
+      "calls": 1,
+      "selfSeconds": 0.0376926,
+      "cumulativeSeconds": 0.049323000000000006
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_sessions.py",
+      "line": 62,
+      "function": "<listcomp>",
+      "primitiveCalls": 1,
+      "calls": 1,
+      "selfSeconds": 0.0372993,
+      "cumulativeSeconds": 0.048609400000000004
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'execute' of 'sqlite3.Connection' objects>",
+      "primitiveCalls": 692,
+      "calls": 692,
+      "selfSeconds": 0.0462759,
+      "cumulativeSeconds": 0.0462759
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'pack' of '_struct.Struct' objects>",
+      "primitiveCalls": 157788,
+      "calls": 157788,
+      "selfSeconds": 0.0399749,
+      "cumulativeSeconds": 0.0399749
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.any>",
+      "primitiveCalls": 318,
+      "calls": 318,
+      "selfSeconds": 0.014195200000000002,
+      "cumulativeSeconds": 0.035215
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.isinstance>",
+      "primitiveCalls": 315604,
+      "calls": 315604,
+      "selfSeconds": 0.0345844,
+      "cumulativeSeconds": 0.0345844
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.len>",
+      "primitiveCalls": 315612,
+      "calls": 315612,
+      "selfSeconds": 0.033060900000000004,
+      "cumulativeSeconds": 0.033060900000000004
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\desktop_service.py",
+      "line": 317,
+      "function": "<genexpr>",
+      "primitiveCalls": 157739,
+      "calls": 157739,
+      "selfSeconds": 0.0238842,
+      "cumulativeSeconds": 0.0238842
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'get' of 'dict' objects>",
+      "primitiveCalls": 315849,
+      "calls": 315849,
+      "selfSeconds": 0.0229763,
+      "cumulativeSeconds": 0.0229763
+    },
+    {
+      "file": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\src\\sfx_model_kit\\search_sessions.py",
+      "line": 61,
+      "function": "<listcomp>",
+      "primitiveCalls": 1,
+      "calls": 1,
+      "selfSeconds": 0.021150000000000002,
+      "cumulativeSeconds": 0.021150000000000002
+    }
+  ],
+  "modelDirectoryEmpty": true,
+  "sourceCatalogReadOnly": true,
+  "limits": "Source Python process, warm browse; profiling overhead and background load are uncontrolled. No original app or model inference."
+}

@@ -1,0 +1,29 @@
+.waveform-player { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.waveform-ruler { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.waveform-channel-scroll { max-height: 200px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.selection-waveform { position: relative; overflow: hidden; background: #0b1914; border: 1px solid var(--line); border-radius: 5px; touch-action: none; user-select: none; cursor: crosshair; }
+.waveform-channel { position: relative; height: 48px; border-bottom: 1px solid #244135; }
+.waveform-channel:last-of-type { border-bottom: none; }
+.waveform-channel-label { position: absolute; top: 3px; left: 5px; font-size: 9px; font-variant-numeric: tabular-nums; color: var(--text-muted); background: #0b1914cc; pointer-events: none; }
+.selection-waveform svg { width: 100%; height: 100%; pointer-events: none; }
+.selection-waveform path { stroke: var(--mint); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.waveform-selection { position: absolute; top: 0; bottom: 0; background: #70e6bb30; border-block: 1px solid var(--mint); }
+.waveform-drag-region { position: absolute; inset: 0; cursor: grab; }
+.selection-waveform[data-transfer-pending="true"], .selection-waveform[data-transfer-pending="true"] .waveform-drag-region { cursor: progress; }
+.range-handle { position: absolute; top: 0; bottom: 0; padding: 0; width: 8px; background: var(--mint); opacity: .8; cursor: ew-resize; border: none; }
+.range-handle--start { left: 0; }
+.range-handle--end { right: 0; }
+.waveform-playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; border-left: 1px solid #fff; pointer-events: none; will-change: transform; }
+.waveform-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 10px; color: var(--text-muted); }
+.waveform-controls label { display: flex; align-items: center; gap: 3px; }
+.waveform-controls input[type="range"] { width: 70px; accent-color: var(--mint); }
+.waveform-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.waveform-transport { min-width: 30px; }
+.waveform-player audio { display: none; }
+.waveform-controls input[type="number"] { width: 72px; padding: 3px 4px; background: #112119; color: var(--text); border: 1px solid var(--line); border-radius: 4px; }
+.waveform-controls button { color: var(--mint); background: #13261e; border: 1px solid var(--line); border-radius: 4px; padding: 4px 7px; }
+.waveform-controls button:disabled { opacity: .4; cursor: default; }
+.waveform-controls button[draggable="true"] { cursor: grab; border-color: var(--mint); }
+.waveform-status, .waveform-error { margin: 0; font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; }
+.waveform-status { color: var(--text-muted); }
+.waveform-error { color: #ffb4a5; }

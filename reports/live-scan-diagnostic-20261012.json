@@ -1,0 +1,135 @@
+[
+  {
+    "seconds": 0.04653720001806505,
+    "stage": "models",
+    "discovered": 992,
+    "vectors": {
+      "total": 992,
+      "processed": 960,
+      "written": 960,
+      "reused": 0,
+      "failed": 0
+    },
+    "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\211102_Oriental Charm\\Traditional_Chinese_Musical_Instruments_Oriental Charm\\TangGu\\TCMI_TangGu_Hit_Roll_Soft_Mallets_Lit_Track01.wav",
+    "detail": [
+      82693,
+      48302670,
+      96000
+    ],
+    "gpu": "16 %, 3851 MiB, 69.42 W"
+  },
+  {
+    "seconds": 10.09055660001468,
+    "stage": "models",
+    "discovered": 1024,
+    "vectors": {
+      "total": 1024,
+      "processed": 992,
+      "written": 992,
+      "reused": 0,
+      "failed": 0
+    },
+    "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\211102_Oriental Charm\\Traditional_Chinese_Musical_Instruments_Oriental Charm\\TangGu\\TCMI_TangGu_Hit_Triplet_Soft_Mallets_Med_Track01.wav",
+    "detail": [
+      78504,
+      45890224,
+      96000
+    ],
+    "gpu": "14 %, 3851 MiB, 56.73 W"
+  },
+  {
+    "seconds": 20.132709700003034,
+    "stage": "ucs",
+    "discovered": 1056,
+    "vectors": {
+      "total": 1056,
+      "processed": 1024,
+      "written": 1024,
+      "reused": 0,
+      "failed": 0
+    },
+    "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\211102_Oriental Charm\\Traditional_Chinese_Musical_Instruments_Oriental Charm\\TangGu\\TCMI_TangGu_Hit_Twice_Hard_Mallets_Hvy_Track01.wav",
+    "detail": [
+      31950,
+      19074768,
+      96000
+    ],
+    "gpu": "41 %, 3851 MiB, 66.20 W"
+  },
+  {
+    "seconds": 30.203786700003548,
+    "stage": "ucs",
+    "discovered": 1056,
+    "vectors": {
+      "total": 1056,
+      "processed": 1040,
+      "written": 1040,
+      "reused": 0,
+      "failed": 0
+    },
+    "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\211102_Oriental Charm\\Traditional_Chinese_Musical_Instruments_Oriental Charm\\TangGu\\TCMI_TangGu_Rhythms_Combo_Hard_Mallets_Short_Hvy_Track04.wav",
+    "detail": [
+      75562,
+      44195304,
+      96000
+    ],
+    "gpu": "60 %, 3851 MiB, 92.19 W"
+  },
+  {
+    "seconds": 40.25070130001404,
+    "stage": "ucs",
+    "discovered": 1088,
+    "vectors": {
+      "total": 1088,
+      "processed": 1072,
+      "written": 1072,
+      "reused": 0,
+      "failed": 0
+    },
+    "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\211102_Oriental Charm\\Traditional_Chinese_Musical_Instruments_Oriental Charm\\Xun\\TCMI_Xun_Phrase_Blowing_Long_Track02.wav",
+    "detail": [
+      60796,
+      35689888,
+      96000
+    ],
+    "gpu": "58 %, 3848 MiB, 96.69 W"
+  },
+  {
+    "seconds": 50.29794600000605,
+    "stage": "ucs",
+    "discovered": 1120,
+    "vectors": {
+      "total": 1120,
+      "processed": 1104,
+      "written": 1104,
+      "reused": 0,
+      "failed": 0
+    },
+    "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\211102_Oriental Charm\\Traditional_Chinese_Musical_Instruments_Oriental Charm\\Xun\\TCMI_Xun_Sample_Single_Med_Track02.wav",
+    "detail": [
+      18045,
+      11065324,
+      96000
+    ],
+    "gpu": "60 %, 3852 MiB, 95.67 W"
+  },
+  {
+    "seconds": 60.3465564000071,
+    "stage": "saving",
+    "discovered": 1248,
+    "vectors": {
+      "total": 1248,
+      "processed": 1216,
+      "written": 1216,
+      "reused": 0,
+      "failed": 0
+    },
+    "path": "\\\\audioshare.lilith.com\\Audio\\Files\\LIDIO Sound Library\\Commercial Resource Library\\SE\\A Sound Effect\\Driving_Forces\\Driving Forces\\Recordings\\Gas Burner Mono 5.wav",
+    "detail": [
+      14711,
+      4632726,
+      96000
+    ],
+    "gpu": "52 %, 3889 MiB, 88.46 W"
+  }
+]

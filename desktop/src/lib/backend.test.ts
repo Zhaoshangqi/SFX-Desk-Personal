@@ -1,0 +1,55 @@
+import { expect, it, vi } from "vitest";
+import { invoke } from "@tauri-apps/api/core";
+import { desktopApi } from "./backend";
+import { open } from "@tauri-apps/plugin-dialog";
+import { fireEvent } from "@testing-library/react";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), convertFileSrc: vi.fn() }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: vi.fn() }));
+
+it("reads import capability from native product info without a worker request", async () => {
+  const info = { supports_soundseeker_import: false };
+  vi.mocked(invoke).mockResolvedValueOnce(info);
+  await expect(desktopApi.productInfo!()).resolves.toEqual(info);
+  expect(invoke).toHaveBeenLastCalledWith("get_product_info");
+});
+
+it("reads startup rows directly without starting the Python worker", async () => {
+  vi.mocked(invoke).mockResolvedValueOnce(null);
+  await expect(desktopApi.startupCatalog!()).resolves.toBeNull();
+  expect(invoke).toHaveBeenLastCalledWith("read_startup_catalog");
+});
+
+it("loads workspace settings through the native startup bridge", async () => {
+  const state = { activeId: null, workspaces: [] };
+  vi.mocked(invoke).mockResolvedValueOnce(state);
+  await expect(desktopApi.request!("list_workspaces")).resolves.toEqual(state);
+  expect(invoke).toHaveBeenLastCalledWith("list_library_workspaces");
+});
+
+it("retains a native clip-transfer failure message", async () => {
+  vi.mocked(invoke).mockRejectedValueOnce({ code: "operation", message: "Native clipboard unavailable" });
+  await expect(desktopApi.transferClip!("clip-token", true)).rejects.toBeInstanceOf(Error);
+});
+
+it("selects a single supported external audio path without uploading bytes", async () => {
+  vi.mocked(open).mockResolvedValueOnce("E:\\reference.wav");
+  expect(await desktopApi.chooseReference!()).toBe("E:\\reference.wav");
+  expect(open).toHaveBeenLastCalledWith(expect.objectContaining({ multiple: false, filters: [{ name: "参考音频（最多30MiB）", extensions: ["wav", "mp3", "flac", "aif", "aiff", "ogg"] }] }));
+  vi.mocked(open).mockResolvedValueOnce(null);
+  expect(await desktopApi.chooseReference!()).toBeNull();
+});
+
+it("routes file and clip drags through the same cancellable native intent adapter", async () => {
+  let finish!: (value: unknown) => void;
+  vi.mocked(invoke).mockImplementation((method) => method === "create_transfer_intent" ? Promise.resolve({ id: crypto.randomUUID() }) : method === "transfer_files" ? new Promise((resolve) => { finish = resolve; }) : Promise.resolve(undefined));
+  const pending = desktopApi.transferFiles!([2], false);
+  await Promise.resolve();
+  const parameters = vi.mocked(invoke).mock.calls.at(-1)![1] as Record<string, unknown>;
+  expect(parameters.dragIntent).toEqual({ id: expect.any(String) });
+  fireEvent.pointerUp(window);
+  expect(invoke).toHaveBeenLastCalledWith("cancel_transfer_intent", { intent: parameters.dragIntent });
+  await expect(desktopApi.transferClip!("other", false)).resolves.toEqual({ status: "not_started", effect: 0 });
+  finish({ status: "not_started", effect: 0 });
+  await pending;
+});

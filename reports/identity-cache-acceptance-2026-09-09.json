@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "recordedAt": "2026-09-09T02:19:17.9743833+08:00",
+  "disposition": "preview_increment_accepted",
+  "fullGoalComplete": false,
+  "fullPerformanceParityProven": false,
+  "performanceLimits": "Paired warm browse retains about 42 ms overhead; first request remains costlier. Sequential tails retained; no original app, scan concurrency or human relevance proof.",
+  "sourceManifest": "reports/search-identity-final-source-manifest-2026-09-09.json",
+  "sourceFiles": 97,
+  "sourceMatched": true,
+  "appSha256": "436B91528AF0EDA412211BA0D2D370677CA66D7E9AB5D98E680D2579F6A075FB",
+  "workerSha256": "57B8D6CD20431420B1728078F08D10D7BD6F3254ADCA0C55F0E7C8CCE91DA9B4",
+  "preservedBinaries": 8,
+  "preservedHashesMatched": true,
+  "schemaVersion": 6,
+  "tests": {
+    "backendTargeted": 171,
+    "backendSeconds": 1515.18,
+    "cacheAndCatalog": 90,
+    "overlapWithTargeted": 32,
+    "independent": 15,
+    "frontend": 629,
+    "frontendFiles": 34,
+    "frontendSeconds": 50.78,
+    "native": 172,
+    "nativeIgnored": 3
+  },
+  "functionalPackagePassed": true,
+  "treePassed": true,
+  "historyPassed": true,
+  "pairedPassed": true,
+  "sequentialPassed": true,
+  "modelFreeRestart": {
+    "nodeId": "56e15892-6ede-4953-9014-ed30a2e41d1d",
+    "modelRoot": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-64911961-ddea-4ee4-947f-abcc9fb43b3b\\tree-restart-empty-models",
+    "emptyModelDirectory": true,
+    "orderedIdsAndScoresExact": true,
+    "diagnosticsExact": true,
+    "total": 1,
+    "livePageExact": true,
+    "process": {
+      "label": "tree-model-free-restart",
+      "pid": 52292,
+      "outcome": "normal_eof",
+      "exitCode": 0,
+      "readerStopped": true,
+      "exited": true,
+      "requests": {
+        "health": 1,
+        "search": 2
+      }
+    }
+  },
+  "deliveredClip": {
+    "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-64911961-ddea-4ee4-947f-abcc9fb43b3b\\data\\exports\\clips\\f9218778-65f9-434b-84d9-4d34f0c987f5\\tone__clip.wav",
+    "exists": true,
+    "sha256": "3322233AC161EA1D0EC623113F759A48043F35E7C067AB3EEAFC2E224293F8DC",
+    "sampleExact": true
+  },
+  "deliveredReferencePreview": {
+    "path": "E:\\zhaoshangqi\\AI\\soundseeker-model-kit\\.cache\\acceptance-64911961-ddea-4ee4-947f-abcc9fb43b3b\\data\\cache\\previews\\reference-v1\\c7c0c9b868fda5c6a9c4d283f339c4549c07a87538125b831bb458b13b374d40.11894d33c5db42259acd86f532b77eb3\\audio.wav",
+    "exists": true,
+    "sha256": "427E712D1877031D7F1E16FFE76EDCEF3020B7761B98FB3DFE5A4952D8685F12",
+    "sampleExact": true
+  },
+  "sourceAudioUnchanged": true,
+  "candidateDefaultDataExists": false,
+  "desktopControlled": false,
+  "actualDawDropTested": false
+}
