@@ -63,6 +63,32 @@ Name: "{autodesktop}\SFX Desk Personal 安装版"; Filename: "{app}\SFX Desk Per
 Filename: "{app}\SFX Desk Personal.exe"; Description: "启动 SFX Desk Personal"; Flags: nowait postinstall skipifsilent unchecked
 
 [Code]
+#ifdef NonSystemInstall
+function GetPathAttributes(FileName: String): LongWord;
+  external 'GetFileAttributesW@kernel32.dll stdcall setuponly';
+
+function GetLocalDriveType(Root: String): Integer;
+  external 'GetDriveTypeW@kernel32.dll stdcall setuponly';
+
+function HasRedirectedAncestor(Directory: String): Boolean;
+var
+  Attributes: LongWord;
+  Parent: String;
+begin
+  Result := True;
+  while Directory <> '' do begin
+    Attributes := GetPathAttributes(Directory);
+    if (Attributes <> $FFFFFFFF) and ((Attributes and $400) <> 0) then
+      Exit;
+    Parent := ExtractFileDir(RemoveBackslashUnlessRoot(Directory));
+    if CompareText(Parent, Directory) = 0 then
+      Break;
+    Directory := Parent;
+  end;
+  Result := False;
+end;
+#endif
+
 function RejectedDestination(Directory: String): String;
 begin
   Result := '';
@@ -72,9 +98,17 @@ begin
 #ifdef NonSystemInstall
   if CompareText(Copy(Directory, 1, 2), 'C:') = 0 then
     Result := '请选择 D、E 或其他本地数据盘；程序配置和缓存不会写到 C 盘。';
+  if (Result = '') and (GetLocalDriveType(Copy(Directory, 1, 3)) <> 3) then
+    Result := '请选择本地固定磁盘，不能使用映射盘或网络路径。';
+  if (Result = '') and HasRedirectedAncestor(Directory) then
+    Result := '安装目录及其上级不能使用目录联接或符号链接。';
 #endif
   if (Result = '') and FileExists(AddBackslash(Directory) + 'data-location.json') then
     Result := '此目录使用独立数据目录配置，不适用于纯净安装版覆盖。请选择新目录，以保留原版数据配置。';
+#ifdef NonSystemInstall
+  if (Result = '') and (GetPathAttributes(AddBackslash(Directory) + 'data') <> $FFFFFFFF) then
+    Result := '此目录已存在数据目录。请选择新的安装目录，保留已有数据。';
+#endif
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -90,7 +124,7 @@ begin
   if CurPageID = wpSelectDir then begin
     Rejection := RejectedDestination(WizardDirValue);
     if Rejection <> '' then begin
-      MsgBox(Rejection, mbError, MB_OK);
+      SuppressibleMsgBox(Rejection, mbError, MB_OK, IDOK);
       Result := False;
     end;
   end;
