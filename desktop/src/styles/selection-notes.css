@@ -1,0 +1,24 @@
+.selection-notes-disclosure summary { width: fit-content; cursor: pointer; color: var(--text-muted, inherit); }
+
+.selection-notes {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.selection-note-form, .selection-note-suggestions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.selection-note-form input { flex: 1 1 11rem; min-width: 0; }
+.selection-note-suggestions h3 { margin: 0; font-size: 12px; font-weight: 600; }
+.selection-note-suggestions ul { display: grid; gap: 4px; flex: 1 0 100%; margin: 0; padding: 0; }
+.selection-note-suggestions li { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.selection-note-suggestions li button { flex: 0 1 auto; overflow: hidden; min-width: 0; max-width: 55%; text-overflow: ellipsis; white-space: nowrap; }
+.selection-note-suggestions li span, .selection-notes [role] { overflow-wrap: anywhere; }
+.selection-notes-empty { font-size: 12px; opacity: .75; }

@@ -42,6 +42,8 @@ from .retrieval_policy import apply_result_limit
 from .retrieval_policy_accelerated import apply_catalog_retrieval_policy as apply_retrieval_policy
 from .fast_retrieval import candidates as fast_candidates
 from .keyword_refinement import REFINEMENT_POLICY, PROJECTION_POLICY, compile_keyword_query
+from .inline_search_filters import split_inline_filters
+from .source_path import read_routes, resolve_source
 from .keyword_projection_cache import KeywordProjectionCache
 from .semantic_text_index import SemanticTextIndex
 from .native_rank import compile_semantic_terms, normalize_bm25
@@ -56,7 +58,7 @@ from .search_timing import stage as search_stage, trace_search
 from .search_timing import detail as search_detail
 from .search_priority import SearchPriority
 from .ann_preview import AnnPreview
-from .scope_cache import ScopeCache
+from .scope_cache import DurationScope, ScopeCache
 from .search_progress import ProgressRegistry, progressive_search, preview_requested, publish_preview
 
 
@@ -293,7 +295,7 @@ class DesktopService:
             self.vector_cache.clear()
         return result
 
-    def _filters(self, filters: dict):
+    def _filters(self, filters: dict, inline_conditions=()):
         filters = validate_filters(filters)
         conditions = ["a.available=1"]
         params = []
@@ -303,6 +305,10 @@ class DesktopService:
             if filters.get(name) not in (None, ""):
                 conditions.append(expression)
                 params.append(filters[name])
+        for field, comparison, value in inline_conditions:
+            column = "d.duration_ms" if field == "duration" else "a.extension"
+            conditions.append(f"{column}{comparison}?")
+            params.append(value)
         if "libraryIds" in filters:
             conditions.append("a.library_id IN (SELECT value FROM json_each(?))")
             params.append(json.dumps(filters["libraryIds"]))
@@ -381,9 +387,9 @@ class DesktopService:
                 "total": len(snapshot.rows), "hasMore": offset + len(results) < len(snapshot.rows),
                 "totalIsExact": not snapshot.metadata.get("approximate", False), "elapsedMs": round((time.perf_counter() - started) * 1000)}
 
-    def _refine_keywords(self, parent, options, limit, offset, started):
-        predicate = compile_keyword_query(options["query"])
-        where, parameters = self._filters(options["filters"])
+    def _refine_keywords(self, parent, options, limit, offset, started, *, query, inline_conditions):
+        predicate = compile_keyword_query(query)
+        where, parameters = self._filters(options["filters"], inline_conditions)
         name_column = "a.file_name" if (predicate.required or predicate.blank) and options["sort"] == "name" else "NULL"
         duration_column = "d.duration_ms" if (predicate.required or predicate.blank) and options["sort"] == "duration" else "NULL"
         projection = f"a.id,{name_column} AS file_name,{duration_column} AS duration_ms"
@@ -540,7 +546,7 @@ class DesktopService:
                                   **({"externalReference": external_reference} if external_reference is not None else {})},
                                  keyword_refinement=(within_session is not None or within_tree_node_id is not None)
                                  and mode == "keyword" and reference_id is None and external_reference is None)
-        query = options["query"]
+        query, inline_conditions = split_inline_filters(options["query"])
         filters = options["filters"]
         if within_tree_node_id is not None:
             search_stage("history_restore")
@@ -550,8 +556,8 @@ class DesktopService:
         external_reference = options.get("externalReference")
         has_reference = reference_id is not None or external_reference is not None
         if parent is not None and mode == "keyword" and not has_reference:
-            return self._refine_keywords(parent, options, limit, offset, started)
-        where, params = self._filters(filters)
+            return self._refine_keywords(parent, options, limit, offset, started, query=query, inline_conditions=inline_conditions)
+        where, params = self._filters(filters, inline_conditions)
         checkpoint()
         keyword = []
         semantic = []
@@ -584,7 +590,9 @@ class DesktopService:
             checkpoint()
             search_stage("scope")
             base = " FROM audio_files a"
-            if (prefetch_sort and sort == "duration") or any(filters.get(name) not in (None, "") for name in ("ucs", "ucsCategory", "channels", "minDuration", "maxDuration")):
+            if ((prefetch_sort and sort == "duration")
+                    or any(field == "duration" for field, _, _ in inline_conditions)
+                    or any(filters.get(name) not in (None, "") for name in ("ucs", "ucsCategory", "channels", "minDuration", "maxDuration"))):
                 base += " LEFT JOIN audio_details d ON d.file_id=a.id"
             catalog = None
             if prefetch_sort:
@@ -599,8 +607,14 @@ class DesktopService:
                     catalog.update(rows)
                 allowed = set(catalog)
             else:
+                comparisons = tuple((comparison, value) for field, comparison, value in inline_conditions if field == "duration")
+                duration_scope = None
+                if comparisons:
+                    static_where, static_params = self._filters(filters, tuple(condition for condition in inline_conditions if condition.field != "duration"))
+                    duration_scope = DurationScope(static_where, tuple(static_params), comparisons)
                 allowed = self.scope_cache.select(connection, base, where, params,
-                                                  cacheable=not any(filters.get(name) for name in ('favorite', 'tag', 'playlistId')))
+                                                  cacheable=not any(filters.get(name) for name in ('favorite', 'tag', 'playlistId')),
+                                                  duration_scope=duration_scope)
             checkpoint()
             if parent is not None:
                 allowed.intersection_update(int(file_id) for file_id in parent.rows["id"])
@@ -737,7 +751,7 @@ class DesktopService:
             search_stage("snapshot")
             signatures = self.identity_cache.capture(connection, (file_id for file_id, score in ranked))
             prepared = self.search_sessions.prepare(ranked, keyword_scores, semantic_scores, {
-                "warning": warning, "query": query, "mode": mode, "sort": sort, "translatedQuery": translated_query, "retrieval": retrieval,
+                "warning": warning, "query": options["query"], "mode": mode, "sort": sort, "translatedQuery": translated_query, "retrieval": retrieval,
                 "approximate": approximate, **({"searchExecution": execution} if execution else {}),
                 **({"externalReference": {key: value for key, value in external_reference.items() if key != "embedding"}} if external_reference is not None else {}),
                 **({"personalizationMode": personalization_mode, "personalizationPolicy": PERSONALIZATION_POLICY} if personalization_mode != "neutral" else {}),
@@ -746,7 +760,7 @@ class DesktopService:
                 parent_binding=(parent.binding, parent.tree_node_id) if parent is not None else None)
         commit()
         search_stage("history")
-        history_receipt = self.organization.record_search(options) if parent is None and (query or has_reference) else None
+        history_receipt = self.organization.record_search(options) if parent is None and (options["query"] or has_reference) else None
         snapshot = self.search_sessions.publish(prepared, {"historyReceipt": history_receipt} if history_receipt else {})
         result = self._search_page(snapshot, limit, offset, started, refresh_history=False)
         if startup_binding is not None:
@@ -848,28 +862,9 @@ class DesktopService:
         return result
 
     def file_path(self, file_id) -> Path:
-        attempted = []
         with connect(self.database) as connection:
-            record = self._record(connection, file_id)
-            path = Path(record["path"])
-            try:
-                if path.is_file():
-                    return path
-            except OSError:
-                pass
-            for row in connection.execute("SELECT * FROM path_aliases WHERE library_id=?", (record["libraryId"],)):
-                original = Path(row["original_root"])
-                if path.is_relative_to(original):
-                    alternative = Path(row["replacement_root"]) / path.relative_to(original)
-                    attempted.append(str(alternative))
-                    try:
-                        if alternative.is_file():
-                            return alternative
-                    except OSError:
-                        continue
-        mappings = '；已检查替代路径: ' + '；'.join(attempted[:3]) if attempted else '；尚无匹配的替代路径映射'
-        raise FileNotFoundError('素材路径不可用，请检查映射盘或网络连接: ' + record['path'] + mappings
-                                + '。索引已保留；仅共享盘暂时离线时，恢复连接即可，无需重新扫描。')
+            routes = read_routes(connection, file_id)
+        return resolve_source(routes)
 
     def annotate(self, file_id, favorite=None, tags=None):
         with connect(self.database) as connection:
@@ -1162,6 +1157,11 @@ class DesktopService:
                 self.reference_uploads.close()
 
     def dispatch(self, method: str, params: dict):
+        if method in ("library_health", "preview_library_mapping"):
+            from .library_health import library_health, preview_library_mapping
+
+            handler = library_health if method == "library_health" else preview_library_mapping
+            return handler(self.database, **params)
         methods = {"health": self.health, "search": self.search, "search_progress": self.search_progress, "facets": self.facets, "browse_paths": self.browse_paths,
                    "list_workspaces": self.list_workspaces, "save_workspace": self.save_workspace,
                    "delete_workspace": self.delete_workspace, "select_workspace": self.select_workspace,

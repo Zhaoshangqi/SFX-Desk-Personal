@@ -170,9 +170,21 @@ def test_lane_registry_covers_every_actual_service_dispatch_method():
     dispatch = next(node for node in ast.walk(source) if isinstance(node, ast.FunctionDef) and node.name == "dispatch")
     methods = next(node.value for node in dispatch.body if isinstance(node, ast.Assign))
     names = {node.value for node in methods.keys}
+    # Include literal routes dispatched before the bound-method table.
+    for branch in dispatch.body:
+        if not isinstance(branch, ast.If) or not isinstance(branch.test, ast.Compare):
+            continue
+        condition = branch.test
+        if (
+            isinstance(condition.left, ast.Name) and condition.left.id == "method"
+            and len(condition.ops) == 1 and isinstance(condition.ops[0], ast.In)
+            and isinstance(condition.comparators[0], ast.Tuple)
+        ):
+            names.update(item.value for item in condition.comparators[0].elts)
     assert set(METHOD_LANES) == names | {"worker_capabilities", "cancel_request"}
     assert {METHOD_LANES[method] for method in ("search", "translate_zh_en", "classify", "import_index")} == {"query"}
     assert {METHOD_LANES[method] for method in ("preview", "prepare_clip", "export")} == {"media"}
+    assert {METHOD_LANES[method] for method in ("library_health", "preview_library_mapping")} == {"maintenance"}
 
 
 @pytest.mark.parametrize("limits,first_bytes,second_bytes", [

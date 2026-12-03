@@ -1,4 +1,5 @@
 from pathlib import Path
+import hashlib
 import os
 
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, copy_metadata
@@ -37,6 +38,38 @@ analysis = Analysis(
     excludes=['torch', 'matplotlib', 'transformers', 'tensorflow', 'numba', 'pandas', 'pytest'],
     noarchive=False, optimize=0,
 )
+
+# Frozen inference explicitly preloads this directory. Avoid a second copy
+# discovered by PyInstaller's dependency search and older torch DLL copies.
+gpu_binaries = {
+    Path(name).name.lower(): Path(source)
+    for name, source, _ in analysis.binaries
+    if Path(name).parts[0].lower() == 'gpu-libs'
+}
+
+
+def same_binary(first, second):
+    if first.samefile(second):
+        return True
+    if first.stat().st_size != second.stat().st_size:
+        return False
+    with first.open('rb') as first_file, second.open('rb') as second_file:
+        return hashlib.file_digest(first_file, 'sha256').digest() == hashlib.file_digest(second_file, 'sha256').digest()
+
+
+def keep_binary(entry):
+    name, source, _ = entry
+    target = Path(name)
+    shared = gpu_binaries.get(target.name.lower())
+    if shared is None:
+        return True
+    parts = tuple(part.lower() for part in target.parts)
+    if parts[:2] == ('torch', 'lib'):
+        return False
+    return parts[0] != 'nvidia' or not same_binary(Path(source), shared)
+
+
+analysis.binaries = [entry for entry in analysis.binaries if keep_binary(entry)]
 archive = PYZ(analysis.pure)
 executable = EXE(archive, analysis.scripts, [], exclude_binaries=True,
                  append_pkg=False, name='sfx-worker', console=True, upx=False)

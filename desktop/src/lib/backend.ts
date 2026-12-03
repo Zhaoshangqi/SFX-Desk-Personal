@@ -1,6 +1,7 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { NativeTransfers } from "./native-transfer";
+import type { DiagnosticExport, NativeDiagnostics } from "../native-diagnostics";
 import type { StartupCatalogPreview } from "../startup-preview";
 import { requestError, scheduleRequest, type RequestScope, type ScheduledRequest } from "./request-scheduling";
 import type {
@@ -18,6 +19,10 @@ export interface NativeTransferResult {
 export type NativeTransferOperation = Promise<NativeTransferResult | void> & { cancelBeforeStart?: () => void };
 
 export interface DesktopApi {
+  openQuickSearch?(): Promise<void>;
+  diagnostics?(): Promise<NativeDiagnostics>;
+  chooseDiagnosticDirectory?(): Promise<string | null>;
+  exportDiagnostics?(directory: string): Promise<DiagnosticExport>;
   productInfo?(): Promise<{ supports_soundseeker_import: boolean }>;
   chooseLibrary(): Promise<string | null>;
   inspectSoundSeekerIndex(): Promise<SoundSeekerIndexStatus>;
@@ -46,6 +51,19 @@ const transferOperation = (method: "transfer_files" | "transfer_clip", params: R
 };
 
 export const desktopApi: DesktopApi = {
+  openQuickSearch() {
+    return invoke<void>("open_quick_search").catch((error: unknown) => { throw requestError(error); });
+  },
+  diagnostics() {
+    return invoke<NativeDiagnostics>("worker_diagnostics").catch((error: unknown) => { throw requestError(error); });
+  },
+  async chooseDiagnosticDirectory() {
+    const selected = await open({ directory: true, multiple: false, title: "选择诊断导出目录（非 C 盘）" });
+    return typeof selected === "string" ? selected : null;
+  },
+  exportDiagnostics(directory) {
+    return invoke<DiagnosticExport>("export_diagnostics", { directory }).catch((error: unknown) => { throw requestError(error); });
+  },
   productInfo() {
     return invoke<{ supports_soundseeker_import: boolean }>("get_product_info");
   },
@@ -73,7 +91,7 @@ export const desktopApi: DesktopApi = {
     return typeof selected === "string" ? selected : null;
   },
   revealFile(fileId) {
-    return invoke("reveal_file", { fileId });
+    return invoke<void>("reveal_file", { fileId }).catch((error: unknown) => { throw requestError(error); });
   },
   transferFiles(fileIds, clipboard) {
     return transferOperation("transfer_files", { fileIds, clipboard });

@@ -9,6 +9,8 @@ from pathlib import Path
 import sys
 from threading import RLock
 
+import numpy as np
+
 from .keyword_projection_cache import trusted_schema
 from .request_context import checkpoint
 from .catalog_search_revision import trusted_search_revision
@@ -27,6 +29,26 @@ def primary_eligible(raw):
         return True
     value = metadata.get("is_primary") if isinstance(metadata, dict) else None
     return not (value is False or type(value) in (int, float) and value == 0)
+
+
+def _covered_selection(packed, previous):
+    _, covered, selected = previous
+    eligible = np.frombuffer(selected, dtype=np.uint64)
+    if packed == covered:
+        return set(eligible.tolist())
+    if len(packed) >= len(covered):
+        return None
+    requested = np.frombuffer(packed, dtype=np.uint64)
+    if not len(requested):
+        return set()
+    coverage = np.frombuffer(covered, dtype=np.uint64)
+    positions = np.searchsorted(coverage, requested)
+    if positions[-1] >= len(coverage) or not np.array_equal(coverage[positions], requested):
+        return None
+    indices = np.searchsorted(eligible, requested)
+    valid = indices < len(eligible)
+    candidates = requested[valid]
+    return set(candidates[eligible[indices[valid]] == candidates].tolist())
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,12 +177,14 @@ class PrimaryEligibilityCache:
         token = trusted_search_revision(connection) if scope.trusted else None
         packed_requested = array("Q", sorted(requested)).tobytes() if token is not None and len(requested) <= self.selection_max_rows else None
         with self._lock:
-            if token is not None and not self._closed and scope.epoch == self._epoch and self._selection is not None:
-                previous_token, previous_ids, previous_selected = self._selection
-                if token == previous_token and packed_requested == previous_ids:
-                    restored = array("Q")
-                    restored.frombytes(previous_selected)
-                    return set(restored)
+            previous = self._selection if (packed_requested is not None and not self._closed and scope.epoch == self._epoch
+                                           and self._selection is not None and self._selection[0] == token) else None
+        if previous is not None:
+            selected = _covered_selection(packed_requested, previous)
+            checkpoint()
+            with self._lock:
+                if selected is not None and not self._closed and scope.epoch == self._epoch:
+                    return selected
         restart_binding = None
         if self._restart is not None and packed_requested is not None and not self._closed and scope.epoch == self._epoch:
             binding = catalog_binding(self.database, self._proof, token)
@@ -191,14 +215,15 @@ class PrimaryEligibilityCache:
                             checkpoint()
                         charge = _ENTRY_FIXED_BYTES + sys.getsizeof(file_id)
                         if (len(self._entries) >= self._admission_rows
-                                or self._payload_bytes + charge + self._container_bytes > self.max_bytes):
+                                or self._payload_bytes + charge + self._container_bytes + self._selection_bytes > self.max_bytes):
                             break
                         self._entries[file_id] = _Entry(revision, bool(flag), charge)
                         self._payload_bytes += charge
                         self._entry_version += 1
                     self._disk_saved = (token, self._entry_version)
-            self._selection = None
-            self._selection_bytes = 0
+            if self._selection is not None and self._selection[0] != token:
+                self._selection = None
+                self._selection_bytes = 0
         selected = set()
         identifiers = iter(requested)
         while batch := list(islice(identifiers, 500)):
@@ -243,6 +268,8 @@ class PrimaryEligibilityCache:
         with self._lock:
             if (not self._closed and scope.epoch == self._epoch
                     and self._payload_bytes + sys.getsizeof(self._entries) + charge <= self.max_bytes):
+                if self._selection is not None and self._selection[0] == token and len(self._selection[1]) > len(requested):
+                    return
                 self._selection = (token, requested, selected)
                 self._selection_bytes = charge
 

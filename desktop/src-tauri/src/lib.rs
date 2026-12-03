@@ -1,5 +1,6 @@
 pub mod commands;
 pub mod db;
+pub mod diagnostics;
 pub mod error;
 pub mod file_transfer;
 pub mod library;
@@ -7,6 +8,8 @@ pub mod ownership;
 pub mod portable;
 #[cfg(feature = "portable-distribution")]
 pub mod portable_runtime;
+mod quick_search;
+mod source_path;
 pub mod soundseeker;
 mod startup_assets;
 mod startup_catalog;
@@ -84,7 +87,7 @@ pub fn run() {
                 .collect();
             let source_scope = app.asset_protocol_scope();
             app.manage(state);
-            tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
+            let main = tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
                 .disable_drag_drop_handler()
                 .title("SFX Desk Personal")
                 .inner_size(1440.0, 900.0)
@@ -92,6 +95,7 @@ pub fn run() {
                 .resizable(true)
                 .data_directory(webview_data_root)
                 .build()?;
+            quick_search::attach(&main);
             startup_assets::restore_library_scopes(
                 library_roots,
                 std::path::Path::is_dir,
@@ -105,6 +109,11 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_product_info,
+            quick_search::open_quick_search,
+            quick_search::quick_search_shortcut_status,
+            quick_search::hide_quick_search,
+            commands::worker_diagnostics,
+            commands::export_diagnostics,
             commands::list_libraries,
             commands::read_startup_catalog,
             commands::list_library_workspaces,

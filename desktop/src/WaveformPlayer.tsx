@@ -6,6 +6,7 @@ import { WaveformChannels, waveformGeometry } from "./waveform-geometry";
 import { useWaveformClock } from "./use-waveform-clock";
 import { useRegionPreview } from "./use-region-preview";
 import { PreviewAudioEnvelope } from "./preview-audio-envelope";
+import { auditionLevelGain } from "./audition-level";
 import "./styles/waveform.css";
 
 export interface PreviewData {
@@ -45,11 +46,12 @@ interface Props {
   active?: boolean;
   stopSignal?: number;
   autoPlaySignal?: number;
+  matchAuditionLevel?: boolean;
   volume?: number;
   onVolumeChange?: (volume: number) => void;
 }
 
-export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed, active = true, stopSignal = 0, autoPlaySignal = 0, volume: sharedVolume, onVolumeChange }: Props) {
+export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed, active = true, stopSignal = 0, autoPlaySignal = 0, matchAuditionLevel = false, volume: sharedVolume, onVolumeChange }: Props) {
   const [selection, setSelection] = useState<Range | null>(null);
   const [view, setView] = useState<Range>({ start: 0, end: preview.duration });
   const [loop, setLoop] = useState(false);
@@ -84,6 +86,9 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
   const sourceMatches = preview.fileId === undefined || preview.fileId === file.id;
   const sourceAvailable = active && sourceMatches && file.available !== false;
   const playable = sourceAvailable && Boolean(preview.path);
+  const levelGain = useMemo(() => matchAuditionLevel && playable ? auditionLevelGain(preview.peaks, preview.channels) : 1,
+    [matchAuditionLevel, playable, preview.peaks, preview.channels]);
+  const mainGain = useRef(levelGain);
   const audition = useRef({ sourceKey, api, signal: autoPlaySignal, pending: autoPlaySignal > 0 && sourceAvailable });
   const geometry = useMemo(() => waveformGeometry(preview), [preview.channels, preview.channelPeaks, preview.peaks]);
   const { hasChannelPeaks } = geometry;
@@ -192,6 +197,12 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
     if (audioRef.current) audioRef.current.volume = volume;
     if (regionRef.current) regionRef.current.volume = volume;
   }, [volume, sourceKey, audioRef]);
+
+  useEffect(() => {
+    mainGain.current = levelGain;
+    const main = audioRef.current;
+    if (main && !main.paused && playbackTarget.current === "main") audioEnvelope.fadeIn(main, levelGain);
+  }, [levelGain, audioRef, audioEnvelope]);
 
   useEffect(() => {
     if (!selection || !validRange(selection) || gesturing || !api.request || !sourceAvailable || !preview.sourceIdentity || clip?.key === selectionKey) return;
@@ -321,7 +332,7 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
           if (playIntent.current?.element !== element || playIntent.current.epoch === epoch) element.pause();
           return;
         }
-        audioEnvelope.fadeIn(element);
+        audioEnvelope.fadeIn(element, target === "main" ? mainGain.current : 1);
         onPlayed();
       } catch (reason) {
         if (mounted.current && epoch === playbackSequence.current) { playIntent.current = null; audioEnvelope.stop(element); setPlaying(false); setClipError(String(reason)); }
@@ -374,6 +385,7 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
       if (event.defaultPrevented || event.code !== "Space" && event.key !== " " || event.isComposing || event.keyCode === 229
         || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
       const target = event.target;
+      if (target instanceof Element && target.closest("[data-audition-controls]")) return;
       if (Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"], dialog[open]')).some((dialog) => !dialog.closest('[hidden], [aria-hidden="true"]'))) return;
       if (target instanceof Element && target.closest('input:not([type="checkbox"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, select, summary, a[href], [role="dialog"], [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="textbox"], [role="combobox"], [role="spinbutton"], [role="menu"], [role="menubar"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [aria-haspopup="menu"], [role="tab"], [role="radio"], [role="option"], [role="listbox"], audio[controls], video[controls]')) return;
       if (target instanceof Element && target.closest('[role="treeitem"]') && !target.closest('button, input[type="checkbox"], input[type="button"], input[type="submit"], input[type="reset"], [role="button"], [role="checkbox"], [role="switch"]')) return;
@@ -478,7 +490,7 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
       {regionPreview.error ? <button type="button" disabled={!auditionAllowed} onClick={regionPreview.retry}>重试选区试听</button> : null}
     </div>
     <audio key={sourceKey} ref={audioRef} aria-label="音频预览" crossOrigin="anonymous" preload="auto" src={sourceMatches && preview.path ? api.toAssetUrl(preview.path) : undefined} onPlaying={(event) => {
-      if (playIntent.current?.element === event.currentTarget && playIntent.current.epoch === playbackSequence.current) audioEnvelope.fadeIn(event.currentTarget);
+      if (playIntent.current?.element === event.currentTarget && playIntent.current.epoch === playbackSequence.current) audioEnvelope.fadeIn(event.currentTarget, mainGain.current);
     }} onCanPlay={() => { if (!playable) return; readySource.current = sourceKey; tryAutoplay(); }} onPlay={(event) => {
       if (!canStartPlayback || selection || playIntent.current?.element !== event.currentTarget || playIntent.current.epoch !== playbackSequence.current) { event.currentTarget.pause(); return; }
       regionRef.current?.pause(); setPlayingRegion(false); setPlaying(true);

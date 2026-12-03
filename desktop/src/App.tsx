@@ -24,16 +24,20 @@ import IndexProgressPanel from "./IndexProgressPanel";
 import { useIndexActions } from "./index-actions";
 import Studio from "./Studio";
 import Organizer from "./Organizer";
+import SelectionNotes from "./SelectionNotes";
+import CandidateAudition from "./CandidateAudition";
 import HistoryPersistenceStatus, { canRetrySearchHistory } from "./HistoryPersistenceStatus";
 import MetadataEditor from "./MetadataEditor";
 import WaveformPlayer, { type PreviewData } from "./WaveformPlayer";
 import { usePreviewVolume } from "./use-preview-volume";
 import LibraryNavigator from "./LibraryNavigator";
+import LibraryHealth from "./LibraryHealth";
 import { categoryLabel, fileCategoryLabel, useCategoryLanguage } from "./category-language";
 import PanelSplitter from "./PanelSplitter";
 import ReferencePicker from "./ReferencePicker";
 import RetrievalPolicyControls from "./RetrievalPolicyControls";
 import RetrievalStatus from "./RetrievalStatus";
+import WorkerDiagnostics from "./WorkerDiagnostics";
 import KeywordRefinementStatus from "./KeywordRefinementStatus";
 import SearchHistoryDrawer from "./SearchHistoryDrawer";
 import SearchScopeBar from "./SearchScopeBar";
@@ -142,6 +146,8 @@ export default function App({ api = desktopApi }: AppProps) {
   const workspaceLibraries = workspaces.ready ? workspaces.activeGroup ? libraries.filter((library) => workspaces.activeGroup!.libraryIds.includes(library.id)) : libraries : [];
   const [results, setResults] = columnField(columns, columnHandle, "results");
   const [selected, setSelectedState] = columnField(columns, columnHandle, "selected");
+  const [comparisonCandidates, setComparisonCandidates] = useState<AudioFileRecord[]>([]);
+  const [matchComparisonLevel, setMatchComparisonLevel] = useState(false);
   const [playerSelection, setPlayerSelection] = useState<{ file: AudioFileRecord; owner: ResultColumnHandle; api: DesktopApi; autoPlaySignal: number; stopSignal: number } | null>(null);
   const autoPlaySequence = useRef(0);
   const playerOwner = playerSelection?.api === api ? columns.get(playerSelection.owner) : undefined;
@@ -155,6 +161,11 @@ export default function App({ api = desktopApi }: AppProps) {
   const setSelected = (file: AudioFileRecord | null) => {
     setSelectedState(file);
     if (isFocusedColumn()) selectPlayer(columnHandle, file);
+  };
+  const auditionComparison = (file: AudioFileRecord) => {
+    if (!isFocusedColumn()) return;
+    setSelectedState(file);
+    selectPlayer(columnHandle, file, true);
   };
   const [query, setQuery] = columnField(columns, columnHandle, "query");
   const [scanSummary, setScanSummary] = useState<ScanSummary | null>(null);
@@ -1318,6 +1329,7 @@ export default function App({ api = desktopApi }: AppProps) {
 
         <HistoryPersistenceStatus summary={historySummary} retrying={historyRetrying} retryError={historyRetryError?.message ?? null} onRetry={api.request ? () => { void retrySearchHistory(); } : undefined} />
         <div className="workbench-topbar__actions">
+          {api.openQuickSearch ? <button type="button" className="quiet-button" aria-label="打开快捷搜索浮窗" title="快捷搜索浮窗" onClick={() => { void api.openQuickSearch!().catch((reason) => { showWorkbench(); setError(String(reason)); }); }}>⌕</button> : null}
           {api.request ? <label className="workspace-selector"><span>工作区</span><select aria-label="搜索工作区" value={workspaces.state.activeId ?? ""} disabled={!workspaces.ready || workspaces.pending} onChange={(event) => { void changeWorkspace(event.target.value || null).catch((reason) => setError(String(reason))); }}><option value="">全部素材库</option>{workspaces.state.workspaces.map((group) => <option value={group.id} key={group.id}>{group.name} · {group.libraryIds.length} 个库</option>)}</select><button type="button" className="quiet-button" aria-label="管理工作区" onClick={() => { setImportManagementOpen(false); showIndexes(); }}>管理</button></label> : null}
           <ReferencePicker api={api} onActivate={(reference) => { showWorkbench(); activateExternalReference(reference); }} disabled={isSearching} stopSignal={referenceStopSignal} onPreviewPlay={() => { audioRef.current?.pause(); setSourceStopSignal((value) => value + 1); setStudioStopSignal((value) => value + 1); }} />
 
@@ -1538,8 +1550,8 @@ export default function App({ api = desktopApi }: AppProps) {
         ) : <p className="resource-hint">未检测到可迁移的 SoundSeeker 索引；可以直接添加目录独立建库。</p>}
         {importedLibraries.filter((entry) => !entry.sourceLibraryId || !soundSeekerStatus?.libraries.some((library) => library.libraryId === entry.sourceLibraryId)).map((entry) => <div className="migration-card__library" key={entry.libraryId}><strong>{entry.libraryId}</strong><span>已导入 · {entry.files.toLocaleString()} 条素材 · {entry.vectors.toLocaleString()} 条向量</span><small>原索引当前未匹配，暂不能检查更新；个人版独立副本保留。</small></div>)}
         </div> : null}
-        {libraryManagementOpen && !importManagementOpen && api.request ? <><WorkspaceManager state={workspaces.state} libraries={libraries} busy={workspaces.pending} error={workspaces.error} onSave={saveWorkspace} onDelete={deleteWorkspace} onSelect={changeWorkspace} onRetry={retryWorkspaces} /><IndexProgressPanel {...indexPanelProps} presentation="page" /></> : null}
-        {libraryManagementOpen ? <section className="diagnostic-page" aria-label="本地诊断与检索说明"><h2>本地诊断与检索说明</h2>{health ? <p>模型：{health.modelRoot} · 剩余空间：{formatBytes(health.freeBytes)}</p> : null}<RetrievalStatus retrieval={searchInfo?.retrieval} pending={isSearching} hasSnapshot={Boolean(searchInfo)} /></section> : null}
+        {libraryManagementOpen && !importManagementOpen && api.request ? <><WorkspaceManager state={workspaces.state} libraries={libraries} busy={workspaces.pending} error={workspaces.error} onSave={saveWorkspace} onDelete={deleteWorkspace} onSelect={changeWorkspace} onRetry={retryWorkspaces} /><IndexProgressPanel {...indexPanelProps} presentation="page" /><LibraryHealth api={api} libraries={libraries} /></> : null}
+        {libraryManagementOpen ? <section className="diagnostic-page" aria-label="本地诊断与检索说明"><h2>本地诊断与检索说明</h2><WorkerDiagnostics api={api} />{health ? <p>模型：{health.modelRoot} · 剩余空间：{formatBytes(health.freeBytes)}</p> : null}<RetrievalStatus retrieval={searchInfo?.retrieval} pending={isSearching} hasSnapshot={Boolean(searchInfo)} /></section> : null}
       </section>
       {api.request ? <section className="management-page batch-search" aria-label="批量搜索工作区" hidden={!batchOpen}>{batchOpen && searchError ? <p className="error-banner" role="alert">{searchError}</p> : null}{batchOpen && error ? <p className="error-banner" role="alert">{error}</p> : null}{batchOpen && notice ? <p className="success-banner" role="status">{notice}</p> : null}<header className="management-page__heading"><h2>批量搜索</h2><button type="button" className="quiet-button" onClick={showWorkbench}>返回搜索</button></header><p>每行输入一个描述，沿用当前搜索模式与筛选。任务运行时可以返回搜索工作台。</p><textarea aria-label="批量查询内容" placeholder="每行一个描述，最多 100 条" value={batchText} onChange={(event) => setBatchText(event.target.value)} disabled={batchRunning} /><button type="button" className="quiet-button" disabled={batchRunning || isSearching} onClick={() => { void startBatch(); }}>执行批量</button><button type="button" className="quiet-button" disabled={!batchRunning} onClick={() => { batchControl.current.stopped = true; cancelOwnedRequest(batchOperation.current); }}>停止后续查询</button><p>使用开始时的模式、筛选与范围。结果加入节点，不切换当前视图；{api.scheduledRequest ? "停止会请求取消当前任务，不保留其结果，也不提交后续查询；已发布的后端记录无法撤销。" : "当前接口不支持后端取消；停止会丢弃当前结果，不提交后续查询。"}{treeState.status === "unsupported" ? "旧接口仅保留本次最近32条条件，临时快照最多8个、15分钟。" : "完整搜索树为自研可靠性增强：最多保存32节点、合计200万行、128 MiB。保存失败可单独重试；未保存节点最多暂存100条，达到上限须先处理，不静默丢弃祖先。"}</p><ul>{batchItems.map((item, index) => <li key={index}>{item.query} · {{ pending: "等待", running: "执行中", completed: "完成", failed: "失败", cancelled: "已停止（结果不保留）" }[item.status]}{item.error ? `：${item.error}` : ""}</li>)}</ul></section> : null}
       {studioMounted && api.request ? <Studio api={api} visible={studioOpen} addition={studioAddition} stopSignal={studioStopSignal} onPreviewPlay={() => { setSourceStopSignal((value) => value + 1); setReferenceStopSignal((value) => value + 1); }} /> : null}
@@ -1554,7 +1566,7 @@ export default function App({ api = desktopApi }: AppProps) {
           <div className="preview-workspace">
             {previewLoading ? <span role="status">{preview ? "正在准备试听音频…" : "正在生成波形…"}</span> : null}
             {previewError ? <span role="alert">{previewError}</span> : null}
-            {preview ? <WaveformPlayer key={`${playerFile.id}:${preview.sourceIdentity || preview.path}`} file={playerFile} preview={preview} api={api} audioRef={audioRef} volume={previewVolume} onVolumeChange={setPreviewVolume} autoPlaySignal={playerAutoPlaySignal} stopSignal={sourceStopSignal} onPlayed={onSourcePlayed} /> : null}
+            {preview ? <WaveformPlayer key={`${playerFile.id}:${preview.sourceIdentity || preview.path}`} file={playerFile} preview={preview} api={api} audioRef={audioRef} volume={previewVolume} onVolumeChange={setPreviewVolume} autoPlaySignal={playerAutoPlaySignal} stopSignal={sourceStopSignal} onPlayed={onSourcePlayed} matchAuditionLevel={matchComparisonLevel && comparisonCandidates.length >= 2 && comparisonCandidates.some((item) => item.id === playerFile.id && item.path === playerFile.path)} /> : null}
             {!api.request ? <audio ref={audioRef} className="audio-preview" aria-label="音频预览" controls src={api.toAssetUrl(playerFile.path)} /> : null}
           </div>
         ) : (
@@ -1564,6 +1576,13 @@ export default function App({ api = desktopApi }: AppProps) {
             ))}
           </div>
         )}
+        {api.request && !studioOpen && !organizerOpen && !libraryManagementOpen && !batchOpen ? (
+          <details className="selection-notes-disclosure">
+            <summary>A/B 试听与选材</summary>
+            <CandidateAudition candidates={comparisonCandidates} candidateToAdd={selected} selectedCandidateId={playerFile?.id ?? null} levelMatch={matchComparisonLevel} onCandidatesChange={setComparisonCandidates} onAudition={auditionComparison} onLevelMatchChange={setMatchComparisonLevel} />
+            <SelectionNotes selected={selected} candidates={results} query={lastSearch?.query ?? ""} onAudition={auditionComparison} />
+          </details>
+        ) : null}
       </section>
       {api.request ? <footer className="index-status-footer" aria-label="索引状态栏"><span className="workbench-shortcuts">单击试听 · ↑↓ 切换 · Space 播放 / 暂停 · 拖到 DAW</span><IndexProgressPanel {...indexPanelProps} presentation="summary" onOpen={showIndexes} /></footer> : null}
     </div>

@@ -7,6 +7,7 @@ import sqlite3
 import sys
 from threading import RLock
 
+from .catalog_search_revision import schema_definitions
 from .keyword_refinement import PROJECTION_POLICY, keyword_text
 from .request_context import checkpoint
 
@@ -43,7 +44,7 @@ def trusted_schema(connection):
         shadowed = connection.execute(
             "SELECT 1 FROM temp.sqlite_schema WHERE name IN ('audio_files','audio_details','schema_migrations','catalog_keyword_revisions') LIMIT 1"
         ).fetchone()
-        if shadowed is not None or tuple(tuple(row) for row in connection.execute(OBJECT_SQL, OBJECT_NAMES)) != expected_schema():
+        if shadowed is not None or schema_definitions(connection.execute(OBJECT_SQL, OBJECT_NAMES)) != expected_schema():
             return None
         versions = connection.execute("SELECT version,applied_at FROM main.schema_migrations ORDER BY version LIMIT 9").fetchall()
         if len(versions) not in (7, 8) or any(type(row[0]) is not int or row[0] != index + 1

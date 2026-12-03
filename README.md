@@ -2,6 +2,12 @@
 
 这是从本机 SoundSeeker 安装目录中独立整理的个人复用工具包。它直接运行已经合并 SFX LoRA 的 CLAP ONNX 编码器，以及配套的 753 类 UCS 分类器和 UCS 原型向量。
 
+## Windows 正式发布
+
+当前发布：[SFX Desk Personal 0.1.35](https://github.com/Zhaoshangqi/SFX-Desk-Personal/releases/tag/v0.1.35)。全离线 GPU 安装需把 Setup EXE 和所有同版本 BIN 分卷放到同一目录，再运行 EXE。安装说明与变更见 [0.1.35 发布说明](docs/release-v0.1.35.md)。
+
+Git 中的 `distribution/windows-x64` 是既有运行时归档，不是当前版的安装入口。安装包不包含个人素材、索引或导入缓存。
+
 ## 独立桌面预览版
 
 2026-09-10 播放/历史/启动修复版：当前固定入口 `Start-SFX-Desk.cmd` 指向 `portable-candidates/player-history-startup-20260910-v4/SFX Desk Personal/SFX Desk Personal.exe`，继续绑定 `personal-data/default`，无需重新导入或重扫。请正常退出旧窗口后再打开固定入口；不会强制重启你的软件。

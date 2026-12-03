@@ -1,0 +1,14 @@
+.candidate-audition { display: grid; min-width: 0; gap: 6px; padding-block: 6px; border-block-end: 1px solid var(--line); font-size: 12px; }
+.candidate-audition__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.candidate-audition__toolbar label { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); }
+.candidate-audition__toolbar input { margin: 0; accent-color: var(--mint); }
+.candidate-audition__slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 6px; list-style: none; padding: 0; margin: 0; }
+.candidate-audition__slot { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 3px; min-width: 0; }
+.candidate-audition button { min-block-size: 28px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); background: transparent; }
+.candidate-audition button:disabled { opacity: .55; }
+.candidate-audition button:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
+.candidate-audition__play { display: grid; grid-template-columns: 1ch minmax(0, 1fr); align-items: center; gap: 7px; padding-inline: 7px; text-align: start; }
+.candidate-audition__play span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.candidate-audition__play b { color: var(--mint); }
+.candidate-audition .candidate-audition__play[aria-pressed="true"] { border-color: var(--mint); }
+.candidate-audition .candidate-audition__remove { padding-inline: 0; font-size: 15px; }

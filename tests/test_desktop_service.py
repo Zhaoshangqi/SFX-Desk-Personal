@@ -28,6 +28,29 @@ def test_missing_source_reports_configured_replacement_root(service, tmp_path):
     assert '无需重新扫描' in str(error.value)
 
 
+def test_source_routes_prefer_original_then_most_specific_mapping(service, tmp_path):
+    file_id = service.search()['results'][0]['id']
+    source = tmp_path / 'offline' / 'impacts' / 'hit.wav'
+    broad = tmp_path / 'broad' / 'impacts' / 'hit.wav'
+    specific = tmp_path / 'specific' / 'hit.wav'
+    for path in (broad, specific):
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b'fixture')
+    with connect(service.database) as connection:
+        library_id = connection.execute('SELECT library_id FROM audio_files WHERE id=?', (file_id,)).fetchone()[0]
+        connection.execute('UPDATE audio_files SET path=? WHERE id=?', (str(source), file_id))
+        connection.executemany('INSERT INTO path_aliases VALUES(?,?,?)', [
+            (library_id, str(source.parent.parent), str(broad.parent.parent)),
+            (library_id, str(source.parent), str(specific.parent)),
+        ])
+    assert service.file_path(file_id) == specific
+    specific.unlink()
+    assert service.file_path(file_id) == broad
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b'original')
+    assert service.file_path(file_id) == source
+
+
 @pytest.fixture
 def service(fixture_store, tmp_path):
     database, source = fixture_store

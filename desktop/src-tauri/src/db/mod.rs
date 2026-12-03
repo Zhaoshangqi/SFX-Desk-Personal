@@ -90,6 +90,16 @@ pub fn open_existing_database(path: &Path) -> rusqlite::Result<Connection> {
     Ok(connection)
 }
 
+pub(crate) fn open_catalog_reader(path: &Path) -> rusqlite::Result<Connection> {
+    let connection = Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )?;
+    connection.set_db_config(DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)?;
+    validate_schema(&connection, false)?;
+    Ok(connection)
+}
+
 fn configure_connection(connection: &Connection) -> rusqlite::Result<()> {
     connection.set_db_config(DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)?;
     connection.execute_batch(

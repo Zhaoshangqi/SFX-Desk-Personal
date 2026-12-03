@@ -3,6 +3,14 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rolldownOptions: {
+      input: {
+        main: "index.html",
+        quickSearch: "quick-search.html",
+      },
+    },
+  },
   clearScreen: false,
   server: {
     host: "127.0.0.1",

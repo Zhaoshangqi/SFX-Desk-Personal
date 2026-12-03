@@ -294,7 +294,7 @@ fn owned_host_requests_and_both_local_cancellation_paths_preserve_owner() {
     };
     assert!(host.cancel_worker_request(invalid.clone()).is_err());
     let result = host.request_using::<Vec<u8>>("search", json!({}), Some(invalid), || {
-        Err("unexpected startup".into())
+        Err(PublicError::operation("unexpected startup"))
     });
     assert_ne!(result.unwrap_err().message, "unexpected startup");
 }
@@ -428,7 +428,7 @@ fn reserve_and_cancel_before_start_never_start_worker_or_revive_cancelled_work()
     );
     let result =
         host.request_using::<Vec<u8>>("search", json!({}), Some(scheduling.clone()), || {
-            Err("unexpected startup".into())
+            Err(PublicError::operation("unexpected startup"))
         });
     assert_eq!(result.unwrap_err().code, "request_cancelled");
     let state = host.0.state.lock();
@@ -543,7 +543,7 @@ fn invalid_future_or_wrong_method_scheduling_is_rejected_before_connection() {
         ),
     ] {
         let result = host.request_using::<Vec<u8>>(method, json!({}), Some(token.clone()), || {
-            Err("unexpected startup".into())
+            Err(PublicError::operation("unexpected startup"))
         });
         assert_ne!(result.unwrap_err().message, "unexpected startup");
     }

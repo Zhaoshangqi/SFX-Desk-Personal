@@ -69,6 +69,22 @@ def test_requires_a_pinned_transaction(catalog):
     assert trust(catalog) is not None
 
 
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_windows_sql_line_endings_do_not_invalidate_the_catalog(newline):
+    from sfx_model_kit.keyword_projection_cache import trusted_schema
+
+    with closing(sqlite3.connect(":memory:")) as connection:
+        connection.executescript((INITIAL + SHARED).replace("\n", newline))
+        seed(connection)
+        connection.execute("BEGIN")
+        assert trusted_schema(connection) is not None
+        assert trust(connection) is not None
+        connection.executescript("DROP TRIGGER catalog_keyword_details_update")
+        connection.execute("BEGIN")
+        assert trusted_schema(connection) is None
+        assert trust(connection) is None
+
+
 @pytest.mark.parametrize("sql", [
     "UPDATE audio_files SET available=0 WHERE id=1",
     "UPDATE audio_files SET library_id='other' WHERE id=1",

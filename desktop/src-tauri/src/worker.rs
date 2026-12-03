@@ -17,6 +17,7 @@ use serde_json::{Value, json};
 
 use crate::{error::PublicError, portable::PortableLayout};
 
+mod health;
 mod lifecycle;
 mod minidump;
 mod scheduling;
@@ -43,6 +44,7 @@ struct HostState {
     starting: bool,
     starts: VecDeque<Instant>,
     owner: Option<crate::ownership::DesktopOwner>,
+    last_failure: Option<PublicError>,
 }
 
 impl HostState {
@@ -55,10 +57,7 @@ impl HostState {
             self.starts.pop_front();
         }
         if self.starts.len() >= 3 {
-            return Err(
-                "AI 后台短时间内反复退出，已暂停重启；请稍后重试并检查日志（每分钟最多 3 次启动）"
-                    .into(),
-            );
+            return Err("AI 后台启动尝试已达上限；请稍后重试（每分钟最多 3 次启动）".into());
         }
         self.starts.push_back(instant);
         Ok(())
@@ -234,29 +233,7 @@ fn development_root(executable: &Path) -> Option<PathBuf> {
 
 impl Worker {
     fn start(layout: &PortableLayout, session: &str) -> Result<Self, String> {
-        #[cfg(feature = "portable-distribution")]
-        let (mut command, models) = (
-            Command::new(
-                crate::portable_runtime::required_worker(layout)
-                    .map_err(|error| error.to_string())?,
-            ),
-            layout.resource_root.join("models"),
-        );
-        #[cfg(not(feature = "portable-distribution"))]
-        let (mut command, models) = {
-            let packaged = layout.resource_root.join("worker/sfx-worker.exe");
-            if packaged.is_file() {
-                (Command::new(packaged), layout.resource_root.join("models"))
-            } else {
-                let project = development_root(&layout.executable_dir)
-                    .ok_or("AI worker runtime is missing")?;
-                let mut command = Command::new(project.join(".venv/Scripts/python.exe"));
-                command.args(["-u", "-m", "sfx_model_kit.desktop_worker"]);
-                command.env("PYTHONPATH", project.join("src"));
-                command.current_dir(&project);
-                (command, project.join("models"))
-            }
-        };
+        let (mut command, models) = health::command(layout).map_err(|error| error.message)?;
         let temporary = layout.data_root.join("cache/temp");
         std::fs::create_dir_all(&temporary).map_err(|error| error.to_string())?;
         let log = OpenOptions::new()
@@ -431,13 +408,13 @@ impl WorkerHost {
         method: &str,
         params: Value,
         scheduling: Option<RequestScheduling>,
-        connect: impl FnOnce() -> Result<Arc<transport::Transport<Input>>, String>,
+        connect: impl FnOnce() -> Result<Arc<transport::Transport<Input>>, PublicError>,
     ) -> Result<Value, PublicError> {
         let (id, request) = make_scheduled_request(method, params, scheduling.clone())?;
         if let Some(scheduling) = &scheduling {
             self.0.state.lock().reservations.validate(scheduling)?;
         }
-        let connection = connect().map_err(PublicError::operation)?;
+        let connection = connect()?;
         let seconds = if method == "import_index" { 900 } else { 240 };
         let mut admitted = false;
         let response =
@@ -456,7 +433,20 @@ impl WorkerHost {
                 .reservations
                 .finish(scheduling.as_ref().unwrap());
         }
-        public_result(response?)
+        let response = response.map_err(|error| {
+            if error.code == "operation_failed" && connection.router.check_alive().is_err() {
+                let failure = health::failure(
+                    "worker_disconnected",
+                    format!("AI 后台连接已中断：{}", error.message),
+                    true,
+                );
+                self.0.state.lock().last_failure = Some(failure.clone());
+                failure
+            } else {
+                error
+            }
+        })?;
+        public_result(response)
     }
 
     pub fn new(owner: crate::ownership::DesktopOwner) -> Self {
@@ -470,13 +460,15 @@ impl WorkerHost {
     }
 
     pub fn prestart(&self, layout: &PortableLayout) -> Result<(), String> {
-        self.connection(layout).map(|_| ())
+        self.connection(layout)
+            .map(|_| ())
+            .map_err(|error| error.message)
     }
 
     fn connection(
         &self,
         layout: &PortableLayout,
-    ) -> Result<Arc<transport::Transport<ChildStdin>>, String> {
+    ) -> Result<Arc<transport::Transport<ChildStdin>>, PublicError> {
         let (stale, session) = {
             let mut host = self.0.state.lock();
             loop {
@@ -485,16 +477,38 @@ impl WorkerHost {
                     continue;
                 }
                 if let Some(worker) = &host.worker {
-                    if worker.connection.router.check_alive().is_ok() {
-                        return Ok(worker.connection.clone());
+                    match worker.connection.router.check_alive() {
+                        Ok(()) => return Ok(worker.connection.clone()),
+                        Err(reason) => {
+                            host.last_failure = Some(health::failure(
+                                "worker_disconnected",
+                                format!("AI 后台连接已中断：{reason}"),
+                                true,
+                            ));
+                        }
                     }
                     host.reservations.seal_pending();
                 }
-                host.reserve_start(Instant::now())?;
+                if let Err(error) = health::command(layout) {
+                    host.last_failure = Some(error.clone());
+                    return Err(error);
+                }
+                if let Err(message) = host.reserve_start(Instant::now()) {
+                    let cause = host
+                        .last_failure
+                        .as_ref()
+                        .map(|failure| failure.message.as_str())
+                        .unwrap_or("未记录失败原因");
+                    return Err(health::failure(
+                        "worker_restart_limited",
+                        format!("{message}。最近原因：{cause}"),
+                        true,
+                    ));
+                }
                 let session = host
                     .owner
                     .as_ref()
-                    .ok_or("Desktop ownership is missing")?
+                    .ok_or_else(|| PublicError::operation("Desktop ownership is missing"))?
                     .session
                     .clone();
                 host.starting = true;
@@ -511,7 +525,17 @@ impl WorkerHost {
                 host.worker = Some(worker);
                 Ok(connection)
             }
-            Err(error) => Err(error),
+            Err(error) => {
+                let failure = health::command(layout).err().unwrap_or_else(|| {
+                    health::failure(
+                        "worker_start_failed",
+                        format!("AI 后台未能启动或完成握手：{error}"),
+                        true,
+                    )
+                });
+                host.last_failure = Some(failure.clone());
+                Err(failure)
+            }
         };
         self.0.changed.notify_all();
         result
@@ -631,5 +655,86 @@ mod tests {
         assert!(host.reserve_start(start + Duration::from_secs(59)).is_err());
         assert!(host.reserve_start(start + Duration::from_secs(60)).is_ok());
         assert!(host.reserve_start(start + Duration::from_secs(60)).is_err());
+    }
+
+    #[test]
+    fn missing_runtime_retains_its_reason_without_charging_restart_budget() {
+        let directory = tempfile::tempdir().unwrap();
+        let layout =
+            crate::portable::resolve_layout(&directory.path().join("desktop.exe"), None).unwrap();
+        let host =
+            WorkerHost::new(crate::ownership::DesktopOwner::acquire(&layout.data_root).unwrap());
+        for _ in 0..4 {
+            let error = host
+                .request_scheduled(&layout, "health", json!({}), None)
+                .unwrap_err();
+            assert_eq!(error.code, "worker_runtime_missing", "{}", error.message);
+            assert!(!error.message.contains(&directory.path().to_string_lossy().to_string()));
+        }
+        assert!(host.0.state.lock().starts.is_empty());
+    }
+
+    #[test]
+    fn failed_starts_keep_the_original_cause_after_rate_limiting() {
+        let directory = tempfile::tempdir().unwrap();
+        let layout =
+            crate::portable::resolve_layout(&directory.path().join("desktop.exe"), None).unwrap();
+        std::fs::create_dir_all(layout.resource_root.join("worker")).unwrap();
+        std::fs::write(
+            layout.resource_root.join("worker/sfx-worker.exe"),
+            b"invalid executable fixture",
+        )
+        .unwrap();
+        crate::portable::initialize_layout(&layout).unwrap();
+        let host =
+            WorkerHost::new(crate::ownership::DesktopOwner::acquire(&layout.data_root).unwrap());
+        for _ in 0..3 {
+            assert_eq!(
+                host.request_scheduled(&layout, "health", json!({}), None)
+                    .unwrap_err()
+                    .code,
+                "worker_start_failed"
+            );
+        }
+        let original = host.0.state.lock().last_failure.clone().unwrap();
+        let limited = host
+            .request_scheduled(&layout, "health", json!({}), None)
+            .unwrap_err();
+        assert_eq!(limited.code, "worker_restart_limited");
+        assert!(limited.message.contains(&original.message));
+        assert_eq!(
+            host.0.state.lock().last_failure.as_ref().unwrap().code,
+            "worker_start_failed"
+        );
+    }
+
+    #[test]
+    fn closed_transport_is_distinct_from_a_worker_application_error() {
+        let host = WorkerHost(Arc::new(SharedHost::default()));
+        let connection = Arc::new(transport::Transport::new(Vec::<u8>::new(), || {}));
+        connection.router.fail("fixture EOF".into());
+        let error = host
+            .request_using("health", json!({}), None, || Ok(connection))
+            .unwrap_err();
+        assert_eq!(error.code, "worker_disconnected");
+        assert_eq!(
+            host.0.state.lock().last_failure.as_ref().unwrap().code,
+            "worker_disconnected"
+        );
+    }
+
+    #[cfg(not(feature = "portable-distribution"))]
+    #[test]
+    fn missing_development_python_is_checked_before_charging_a_start() {
+        let directory = tempfile::tempdir().unwrap();
+        let source = directory.path().join("src/sfx_model_kit");
+        std::fs::create_dir_all(&source).unwrap();
+        std::fs::write(source.join("desktop_worker.py"), b"# not executed").unwrap();
+        let layout = crate::portable::resolve_layout(&directory.path().join("desktop.exe"), None).unwrap();
+        let host = WorkerHost::new(crate::ownership::DesktopOwner::acquire(&layout.data_root).unwrap());
+        let error = host.request_scheduled(&layout, "health", json!({}), None).unwrap_err();
+        assert_eq!(error.code, "worker_runtime_missing");
+        assert!(error.message.contains(".venv/Scripts/python.exe"));
+        assert!(host.0.state.lock().starts.is_empty());
     }
 }

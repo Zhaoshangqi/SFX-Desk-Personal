@@ -53,6 +53,23 @@ def test_compact_selection_outgrows_row_cache_without_rechecking_metadata(catalo
     assert eligible(cache, database) == {2, 4, 6}
 
 
+def test_previously_checked_scope_covers_multiple_subsets_but_not_new_catalog_data(catalog):
+    database, writer = catalog
+    cache = module.PrimaryEligibilityCache(database, max_rows=2, selection_max_rows=100)
+    assert eligible(cache, database, range(1, 8)) == {2, 4, 6}
+    before = cache.statistics
+    assert eligible(cache, database, [4, 3, 2]) == {2, 4}
+    assert eligible(cache, database, [1, 6, 7]) == {6}
+    assert eligible(cache, database, [1, 5, 7]) == set()
+    assert cache.statistics == before
+    assert eligible(cache, database, [7, 8]) == {8}
+    assert cache.statistics["revisionRows"] > before["revisionRows"]
+    assert cache.retained_bytes <= cache.max_bytes
+    writer.execute("UPDATE audio_details SET metadata_json='{}' WHERE file_id=3")
+    writer.commit()
+    assert eligible(cache, database, [3, 4]) == {3, 4}
+
+
 def test_new_process_reuses_only_revision_validated_flags(catalog):
     database, _ = catalog
     cache = module.PrimaryEligibilityCache(database)

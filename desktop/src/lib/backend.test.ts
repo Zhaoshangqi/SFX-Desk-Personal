@@ -20,6 +20,14 @@ it("reads startup rows directly without starting the Python worker", async () =>
   expect(invoke).toHaveBeenLastCalledWith("read_startup_catalog");
 });
 
+it("opens the native quick search from the main window without depending on the worker", async () => {
+  vi.mocked(invoke).mockResolvedValueOnce(undefined);
+  await expect(desktopApi.openQuickSearch!()).resolves.toBeUndefined();
+  expect(invoke).toHaveBeenLastCalledWith("open_quick_search");
+  vi.mocked(invoke).mockRejectedValueOnce({ code: "operation_failed", message: "Window could not be opened" });
+  await expect(desktopApi.openQuickSearch!()).rejects.toThrow("Window could not be opened");
+});
+
 it("loads workspace settings through the native startup bridge", async () => {
   const state = { activeId: null, workspaces: [] };
   vi.mocked(invoke).mockResolvedValueOnce(state);
@@ -30,6 +38,21 @@ it("loads workspace settings through the native startup bridge", async () => {
 it("retains a native clip-transfer failure message", async () => {
   vi.mocked(invoke).mockRejectedValueOnce({ code: "operation", message: "Native clipboard unavailable" });
   await expect(desktopApi.transferClip!("clip-token", true)).rejects.toBeInstanceOf(Error);
+});
+
+it("preserves the native source error when a file cannot be revealed", async () => {
+  vi.mocked(invoke).mockRejectedValueOnce({
+    code: "source_unavailable",
+    message: "Source unavailable; the index was kept",
+    retryable: true,
+  });
+  const reveal = desktopApi.revealFile!(4);
+  await expect(reveal).rejects.toBeInstanceOf(Error);
+  await expect(reveal).rejects.toMatchObject({
+    code: "source_unavailable",
+    message: "Source unavailable; the index was kept",
+  });
+  expect(invoke).toHaveBeenLastCalledWith("reveal_file", { fileId: 4 });
 });
 
 it("selects a single supported external audio path without uploading bytes", async () => {

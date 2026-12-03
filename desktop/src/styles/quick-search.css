@@ -1,0 +1,124 @@
+body:has(.quick-search) {
+  margin: 0;
+  background: #151918;
+}
+
+.quick-search {
+  --quick-line: #36413e;
+  --quick-panel: #202725;
+  --quick-text: #edf3f0;
+  --quick-muted: #a7b6b0;
+  --quick-accent: #8de0ba;
+  color-scheme: dark;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100dvh;
+  padding: 14px;
+  gap: 10px;
+  overflow: auto;
+  color: var(--quick-text);
+  font: 13px/1.4 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+
+.quick-search *, .quick-search *::before, .quick-search *::after { box-sizing: border-box; }
+.quick-search button, .quick-search select, .quick-search input { font: inherit; }
+.quick-search button, .quick-search select, .quick-search input:not([type="range"]) {
+  min-width: 0;
+  min-height: 34px;
+  border: 1px solid var(--quick-line);
+  border-radius: 5px;
+  background: var(--quick-panel);
+  color: var(--quick-text);
+}
+.quick-search button { padding: 4px 9px; cursor: pointer; }
+.quick-search button[aria-pressed="true"] { color: var(--quick-accent); }
+.quick-search button:disabled { opacity: .48; cursor: default; }
+.quick-search button:not(:disabled):hover { border-color: #627970; background: #2c3934; }
+.quick-search :focus-visible { outline: 2px solid var(--quick-accent); outline-offset: 1px; }
+
+.quick-header, .quick-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.quick-header h1 { margin: 0; font-size: 17px; }
+.quick-header kbd { font-size: 11px; color: var(--quick-muted); white-space: nowrap; }
+.quick-warning { color: #edd283; }
+.quick-error { color: #ffb3aa; }
+.quick-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content 50px 36px;
+  gap: 6px;
+}
+.quick-form input { padding: 6px 9px; }
+.quick-form input::placeholder { color: #94a49e; }
+.quick-form select { padding-inline: 6px; }
+.quick-form .quick-primary {
+  background: #a0dfc1;
+  border-color: #a0dfc1;
+  color: #12251d;
+  font-weight: 600;
+}
+.quick-form .quick-primary:not(:disabled):hover { color: #12251d; background: #c0f0d8; }
+.quick-form button[aria-pressed] { padding: 0; font-size: 17px; }
+.quick-pins { display: flex; flex-wrap: wrap; gap: 5px; }
+.quick-pins button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 26px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.quick-pins small { color: var(--quick-muted); white-space: nowrap; }
+.quick-results-head { color: var(--quick-muted); font-size: 12px; }
+.quick-results {
+  flex: 1 1 auto;
+  min-height: 72px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  border-block: 1px solid var(--quick-line);
+}
+.quick-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 45px 74px;
+  align-items: center;
+  gap: 8px;
+  min-height: 33px;
+  padding: 4px 8px;
+  border-bottom: 1px solid #293330;
+  cursor: default;
+}
+.quick-row:hover { background: #222c28; }
+.quick-row[aria-selected="true"] { background: #293e34; box-shadow: inset 2px 0 var(--quick-accent); }
+.quick-name, .quick-selected { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.quick-file-meta, .quick-duration { color: var(--quick-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.quick-empty, .quick-message { margin: 0; overflow-wrap: anywhere; }
+.quick-empty { padding: 12px 8px; color: var(--quick-muted); }
+.quick-message {
+  flex-shrink: 0;
+  max-height: 5em;
+  overflow: auto;
+}
+.quick-preview {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 68px 96px;
+  align-items: center;
+  gap: 8px;
+}
+.quick-preview .quick-play { color: var(--quick-accent); padding: 0; }
+.quick-preview .quick-volume { width: 100%; margin: 0; accent-color: var(--quick-accent); }
+.quick-preview .quick-drag:not(:disabled) { cursor: grab; touch-action: none; user-select: none; }
+.quick-preview .quick-drag:active { cursor: grabbing; }
+.quick-search audio { display: none; }
+
+@media (max-width: 380px) {
+  .quick-search { padding: 10px; }
+  .quick-form { grid-template-columns: minmax(0, 1fr) max-content 43px 30px; }
+  .quick-form button { padding-inline: 3px; }
+  .quick-preview { grid-template-columns: 34px minmax(0, 1fr) 48px 86px; gap: 6px; }
+  .quick-row { grid-template-columns: minmax(0, 1fr) 38px 58px; }
+}

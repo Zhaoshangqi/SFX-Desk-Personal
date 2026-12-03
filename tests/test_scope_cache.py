@@ -3,7 +3,7 @@ from contextlib import closing
 
 import pytest
 
-from sfx_model_kit.scope_cache import ScopeCache
+from sfx_model_kit.scope_cache import DurationScope, ScopeCache
 from sfx_model_kit.restart_cache import RestartCache
 from test_catalog_status import INITIAL_SCHEMA, DESKTOP_SCHEMA, add_library, add_file
 
@@ -115,6 +115,57 @@ def test_revision_and_filter_invalidate(catalog):
         connection.rollback()
         connection.execute('BEGIN')
         assert select(cache, connection) == {1, 2}
+
+
+@pytest.mark.parametrize("reason", ["non_integer", "capacity", "untrusted", "uncacheable"])
+def test_duration_projection_falls_back_to_exact_sql(catalog, reason):
+    cache = ScopeCache(catalog, max_rows=1 if reason == "capacity" else 10)
+    base = " FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id"
+    clause = "a.available=1 AND d.duration_ms<?"
+    scope = DurationScope("a.available=1", (), (("<", 2000),))
+    with closing(sqlite3.connect(catalog)) as connection:
+        connection.execute("BEGIN")
+        connection.executemany("INSERT INTO audio_details(file_id,duration_ms) VALUES(?,?)", (
+            (1, 1999.5 if reason == "non_integer" else 1999), (2, 2000)))
+        if reason == "untrusted":
+            connection.execute("DROP TRIGGER catalog_search_details_update")
+        seen = []
+        connection.set_trace_callback(seen.append)
+        assert cache.select(connection, base, clause, [2000], cacheable=reason != "uncacheable", duration_scope=scope) == {1}
+        assert any(sql.startswith("SELECT a.id FROM audio_files") for sql in seen)
+        assert cache._duration_bytes == 0
+
+
+def test_duration_projection_excludes_nulls_and_explicit_clear_removes_it(catalog):
+    cache = ScopeCache(catalog)
+    base = " FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id"
+    with closing(sqlite3.connect(catalog)) as connection:
+        connection.execute("BEGIN")
+        connection.execute("INSERT INTO audio_details(file_id,duration_ms) VALUES(1,2000),(2,NULL)")
+        scope = DurationScope("a.available=1", (), (("<=", 2000),))
+        assert cache.select(connection, base, "a.available=1 AND d.duration_ms<=?", [2000], duration_scope=scope) == {1}
+        assert 0 < cache._duration_bytes <= cache.max_bytes
+        cache.clear()
+        assert cache._duration_entry is None and cache._duration_bytes == 0
+
+
+def test_duration_projection_keeps_concurrent_pinned_revisions_separate(catalog):
+    cache = ScopeCache(catalog)
+    base = " FROM audio_files a LEFT JOIN audio_details d ON d.file_id=a.id"
+    where = "a.available=1 AND d.duration_ms<?"
+    scope = DurationScope("a.available=1", (), (("<", 2000),))
+    with closing(sqlite3.connect(catalog)) as writer, closing(sqlite3.connect(catalog)) as old:
+        assert writer.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
+        writer.execute("INSERT INTO audio_details(file_id,duration_ms) VALUES(1,1000),(2,3000)")
+        writer.commit()
+        old.execute("BEGIN")
+        assert cache.select(old, base, where, [2000], duration_scope=scope) == {1}
+        writer.execute("UPDATE audio_details SET duration_ms=4000 WHERE file_id=1")
+        writer.commit()
+        with closing(sqlite3.connect(catalog)) as fresh:
+            fresh.execute("BEGIN")
+            assert cache.select(fresh, base, where, [2000], duration_scope=scope) == set()
+        assert cache.select(old, base, where, [2000], duration_scope=scope) == {1}
 
 
 @pytest.mark.parametrize('kind', ['capacity', 'untrusted', 'uncacheable', 'clear'])

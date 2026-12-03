@@ -816,6 +816,75 @@ mod native_drag_behavior_tests {
     }
 
     #[test]
+    fn source_path_mapping_supplies_the_native_hdrop_payload() {
+        use crate::{db::open_database, source_path::resolve_batch};
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
+        let database = root.join("app.sqlite3");
+        let connection = open_database(&database).unwrap();
+        let offline = root.join("offline");
+        let indexed = offline.join("Impacts").join("音效.wav");
+        let broad = root.join("broad");
+        let specific = root.join("specific");
+        let unrelated = root.join("another-library");
+        let file = specific.join("音效.wav");
+        let alternate = broad.join("Impacts").join("音效.wav");
+        for path in [&file, &alternate, &unrelated.join("音效.wav")] {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, b"fixture").unwrap();
+        }
+        connection.execute(
+            "INSERT INTO libraries(id,name,root_path,created_at,updated_at)
+             VALUES('a','A',?1,'now','now'),('b','B',?2,'now','now')",
+            rusqlite::params![offline.to_str().unwrap(), unrelated.to_str().unwrap()],
+        ).unwrap();
+        connection.execute(
+            "INSERT INTO audio_files(id,library_id,path,file_name,stem,extension,parent_path,size_bytes,modified_ns,created_at)
+             VALUES(1,'a',?1,'fixture.wav','fixture','wav',?2,7,0,'now')",
+            rusqlite::params![indexed.to_str().unwrap(), indexed.parent().unwrap().to_str().unwrap()],
+        ).unwrap();
+        for (library, old, new) in [
+            ("a", offline.clone(), broad),
+            ("a", offline.join("impacts"), specific),
+            ("b", indexed.parent().unwrap().to_owned(), unrelated),
+        ] {
+            connection.execute(
+                "INSERT INTO path_aliases VALUES(?1,?2,?3)",
+                rusqlite::params![library, old.to_str().unwrap(), new.to_str().unwrap()],
+            ).unwrap();
+        }
+        let resolved = resolve_batch(&database, &[1, 1]).unwrap();
+        assert_eq!(resolved, [file.clone()]);
+        let data = create_data_object(&resolved).unwrap();
+        unsafe {
+            let mut medium = data.GetData(&file_format()).unwrap();
+            let drop_handle = HDROP(medium.u.hGlobal.0);
+            let count = DragQueryFileW(drop_handle, u32::MAX, None);
+            let length = DragQueryFileW(drop_handle, 0, None);
+            let mut buffer = vec![0u16; length as usize + 1];
+            DragQueryFileW(drop_handle, 0, Some(&mut buffer));
+            ReleaseStgMedium(&mut medium);
+            assert_eq!(count, 1);
+            assert_eq!(String::from_utf16(&buffer[..length as usize]).unwrap(), file.to_str().unwrap());
+        }
+        std::fs::remove_file(&file).unwrap();
+        assert_eq!(resolve_batch(&database, &[1]).unwrap(), [alternate.clone()]);
+        std::fs::create_dir_all(indexed.parent().unwrap()).unwrap();
+        std::fs::write(&indexed, b"original").unwrap();
+        assert_eq!(resolve_batch(&database, &[1]).unwrap(), [indexed.clone()]);
+        std::fs::remove_file(&indexed).unwrap();
+        std::fs::remove_file(&alternate).unwrap();
+        let error = resolve_batch(&database, &[1]).unwrap_err();
+        assert_eq!(error.code, "source_unavailable");
+        assert!(error.retryable);
+        assert!(error.message.contains(file.to_str().unwrap()));
+        let stored: String = connection.query_row(
+            "SELECT path FROM audio_files WHERE id=1", [], |row| row.get(0)
+        ).unwrap();
+        assert_eq!(stored, indexed.to_str().unwrap());
+    }
+
+    #[test]
     fn file_object_rejects_empty_relative_nul_and_oversized_lists() {
         assert!(create_data_object(&[]).is_err());
         for path in [

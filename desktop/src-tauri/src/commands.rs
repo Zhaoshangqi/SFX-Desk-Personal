@@ -10,6 +10,7 @@ use crate::{
         AudioFileRecord, LibraryRecord, ScanSummary, list_libraries as query_libraries,
         scan_library as scan_library_into_database, search_audio_files,
     },
+    source_path::resolve_batch,
     soundseeker::SoundSeekerIndexStatus,
     state::AppState,
     transfer_intent::DragIntent,
@@ -18,6 +19,32 @@ use crate::{
 
 #[cfg(not(feature = "portable-distribution"))]
 use crate::soundseeker::inspect_default_index;
+
+#[tauri::command]
+pub async fn worker_diagnostics(
+    state: tauri::State<'_, AppState>,
+) -> Result<serde_json::Value, PublicError> {
+    let layout = state.layout.clone();
+    let worker = state.worker.clone();
+    tauri::async_runtime::spawn_blocking(move || crate::diagnostics::collect(&layout, &worker))
+        .await
+        .map_err(|error| PublicError::operation(error.to_string()))
+}
+
+#[tauri::command]
+pub async fn export_diagnostics(
+    state: tauri::State<'_, AppState>,
+    directory: String,
+) -> Result<serde_json::Value, PublicError> {
+    let layout = state.layout.clone();
+    let worker = state.worker.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::diagnostics::export(&layout, &worker, Path::new(&directory))
+    })
+    .await
+    .map_err(|error| PublicError::operation(error.to_string()))?
+    .map_err(PublicError::operation)
+}
 
 #[tauri::command]
 pub async fn inspect_soundseeker_index() -> Result<SoundSeekerIndexStatus, PublicError> {
@@ -201,29 +228,7 @@ pub async fn transfer_files(
         Some(permit)
     };
     let database_path = state.layout.database_path.clone();
-    let paths = tauri::async_runtime::spawn_blocking(move || {
-        let connection = open_existing_database(&database_path).map_err(PublicError::database)?;
-        let mut paths = Vec::new();
-        for file_id in file_ids {
-            let path: String = connection
-                .query_row(
-                    "SELECT path FROM audio_files WHERE id=?1",
-                    [file_id],
-                    |row| row.get(0),
-                )
-                .map_err(PublicError::database)?;
-            let path = PathBuf::from(path);
-            if !path.is_file() {
-                return Err(PublicError::operation(
-                    "A selected source file is unavailable",
-                ));
-            }
-            if !paths.contains(&path) {
-                paths.push(path);
-            }
-        }
-        Ok(paths)
-    })
+    let paths = tauri::async_runtime::spawn_blocking(move || resolve_batch(&database_path, &file_ids))
     .await
     .map_err(|error| PublicError::operation(error.to_string()))??;
     if permit.as_ref().is_some_and(|intent| !intent.is_pending()) {
@@ -323,21 +328,23 @@ pub async fn cancel_transfer_intent(
 }
 
 #[tauri::command]
-pub fn reveal_file(state: tauri::State<'_, AppState>, file_id: i64) -> Result<(), PublicError> {
-    let connection =
-        open_existing_database(&state.layout.database_path).map_err(PublicError::database)?;
-    let path: String = connection
-        .query_row(
-            "SELECT path FROM audio_files WHERE id=?1",
-            [file_id],
-            |row| row.get(0),
-        )
-        .map_err(PublicError::database)?;
-    std::process::Command::new("explorer.exe")
-        .arg(format!("/select,{path}"))
-        .spawn()
-        .map_err(|error| PublicError::operation(error.to_string()))?;
-    Ok(())
+pub async fn reveal_file(
+    state: tauri::State<'_, AppState>,
+    file_id: i64,
+) -> Result<(), PublicError> {
+    let database_path = state.layout.database_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let paths = resolve_batch(&database_path, &[file_id])?;
+        let mut selection = std::ffi::OsString::from("/select,");
+        selection.push(&paths[0]);
+        std::process::Command::new("explorer.exe")
+            .arg(selection)
+            .spawn()
+            .map_err(|error| PublicError::operation(error.to_string()))?;
+        Ok(())
+    })
+    .await
+    .map_err(|error| PublicError::operation(error.to_string()))?
 }
 
 #[cfg(test)]

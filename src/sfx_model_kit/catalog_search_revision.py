@@ -16,6 +16,12 @@ _OBJECTS = (
 _SCHEMA_QUERY = f"SELECT type,name,tbl_name,sql FROM main.sqlite_schema WHERE {_OBJECTS} ORDER BY name"
 
 
+def schema_definitions(rows) -> tuple:
+    # Rust's include_str preserves checkout line endings; Python's read_text does not.
+    return tuple((kind, name, table, sql.replace("\r\n", "\n") if sql is not None else None)
+                 for kind, name, table, sql in rows)
+
+
 @lru_cache(maxsize=1)
 def _canonical_schema() -> tuple:
     with closing(sqlite3.connect(":memory:")) as connection:
@@ -33,7 +39,7 @@ def trusted_search_revision(connection: sqlite3.Connection) -> tuple[bytes, int]
             f"SELECT 1 FROM temp.sqlite_schema WHERE {_OBJECTS} LIMIT 1", _TABLES * 2
         ).fetchone() is not None:
             return None
-        actual = tuple(tuple(row) for row in connection.execute(_SCHEMA_QUERY, _TABLES * 2))
+        actual = schema_definitions(connection.execute(_SCHEMA_QUERY, _TABLES * 2))
         if actual != _canonical_schema():
             return None
         versions = connection.execute(

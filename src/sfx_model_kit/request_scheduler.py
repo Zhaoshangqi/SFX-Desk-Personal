@@ -23,6 +23,7 @@ METHOD_LANES = {
     "search_progress": "control",
     **dict.fromkeys(("search", "search_result_facets", "translate_zh_en", "classify", "import_index", "remove_library"), "query"),
     **dict.fromkeys(("save_workspace", "delete_workspace", "select_workspace"), "maintenance"),
+    **dict.fromkeys(("library_health", "preview_library_mapping"), "maintenance"),
     **dict.fromkeys(("list_search_nodes", "save_search_node", "update_search_node", "delete_search_node"), "maintenance"),
     **dict.fromkeys(("preview", "preview_external_reference", "prepare_clip", "export"), "media"),
     **dict.fromkeys(("annotate", "list_projects", "load_project", "save_project", "effect_presets", "delete_project", "delete_effect_preset",

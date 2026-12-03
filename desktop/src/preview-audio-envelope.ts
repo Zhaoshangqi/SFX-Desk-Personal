@@ -32,9 +32,9 @@ export class PreviewAudioEnvelope {
     return this.context.state === "running" ? Promise.resolve() : this.context.resume();
   }
 
-  fadeIn(element: HTMLMediaElement) {
+  fadeIn(element: HTMLMediaElement, gain = 1) {
     const route = this.routes.get(element);
-    if (route && route.timer === undefined) this.ramp(route, 1);
+    if (route && route.timer === undefined) this.ramp(route, gain);
   }
 
   isPausing(element: HTMLMediaElement) { return this.routes.get(element)?.timer !== undefined; }
