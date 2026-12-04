@@ -224,7 +224,7 @@ describe("independent status ownership adversarial review", () => {
       await advance(3000);
     }
     expect(current.api.listLibraries).toHaveBeenCalledTimes(2);
-    expect(screen.queryByText("7 个素材已建立元数据索引") !== null).toBe(true);
+    expect(screen.getByText("1 个库 · 7 个素材")).toBeVisible();
     await advance(9000);
     const initialSearches = current.request.mock.calls.filter(([method]) => method === "search").length;
     await submit("recovery control");

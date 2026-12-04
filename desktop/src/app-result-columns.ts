@@ -42,7 +42,7 @@ export function createResultView(): ResultView {
 function createRuntime() {
   return {
     requestOwner: crypto.randomUUID(),
-    hydrated: false,
+    hydrated: false, loadingMore: ref(false),
     searchSequence: ref(0), searchOperation: ref<OwnedRequest<SearchResponse> | null>(null), batchOperation: ref<OwnedRequest<SearchResponse> | null>(null),
     retrievalRevision: ref(0), queryRevision: ref(0), userRevision: ref(0),
     provisionalBrowse: ref<{ response: SearchResponse; options: SearchOptions; sequence: number } | null>(null),
@@ -56,6 +56,7 @@ export type ResultRuntime = ReturnType<typeof createRuntime>;
 
 export function cancelColumnRequests(runtime: ResultRuntime) {
   runtime.searchSequence.current++;
+  runtime.loadingMore.current = false;
   runtime.batchControl.current.stopped = true;
   for (const operation of [runtime.searchOperation.current, runtime.batchOperation.current]) {
     try { void operation?.cancel?.().catch((reason: unknown) => console.error("Column request cancellation failed", reason)); }

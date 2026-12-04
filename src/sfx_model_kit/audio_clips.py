@@ -13,6 +13,7 @@ import numpy as np
 import soundfile as sf
 
 from .audio import resolve_ffmpeg
+from .request_context import checkpoint
 
 
 MAX_SELECTION_SECONDS = 30 * 60
@@ -64,12 +65,29 @@ def _bounds(start, end, sample_rate, channels):
     return start_frame, end_frame
 
 
-def _safe_file_name(source):
+def _safe_file_name(source, reverse=False):
     stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", source.stem).strip(" .")[:80].rstrip(" .")
     stem = stem or "audio"
     if re.fullmatch(r"(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", stem):
         stem = "_" + stem
-    return stem + "__clip.wav"
+    return stem + ("__reverse.wav" if reverse else "__clip.wav")
+
+
+def iter_range_blocks(audio, start, end, *, reverse=False, dtype="float32"):
+    if not reverse:
+        audio.seek(start)
+    remaining = end - start
+    while remaining:
+        checkpoint()
+        count = min(BLOCK_FRAMES, remaining)
+        if reverse:
+            audio.seek(start + remaining - count)
+        block = audio.read(count, dtype=dtype, always_2d=True)
+        checkpoint()
+        if len(block) != count:
+            raise ValueError("Source ended before the selection was decoded")
+        yield block[::-1].copy() if reverse else block
+        remaining -= count
 
 
 def _allocate_directory(data_root):
@@ -122,11 +140,13 @@ class AudioClips:
     def __init__(self, service):
         self.service = service
 
-    def prepare(self, file_id, start, end, source_identity):
+    def prepare(self, file_id, start, end, source_identity, reverse=False):
         if isinstance(file_id, bool) or not isinstance(file_id, int) or file_id <= 0:
             raise ValueError("file_id must be a positive integer")
         if not isinstance(source_identity, str) or not source_identity:
             raise ValueError("Source identity must be a nonempty string")
+        if type(reverse) is not bool:
+            raise ValueError("Reverse must be a boolean")
         start, end = _seconds(start, "start"), _seconds(end, "end")
         if end <= start:
             raise ValueError("Selection end must be after start")
@@ -156,7 +176,7 @@ class AudioClips:
 
             token, directory = _allocate_directory(self.service.data_root)
             temporary = directory / "audio.partial.wav"
-            destination = directory / _safe_file_name(source)
+            destination = directory / _safe_file_name(source, reverse)
             manifest_temporary = directory / "artifact.partial.json"
             manifest_path = directory / "artifact.json"
             owned_files.extend([temporary, destination, manifest_temporary, manifest_path])
@@ -182,19 +202,24 @@ class AudioClips:
                         if decoded.frames != decode_end - start_frame:
                             raise ValueError("Selection exceeds source duration")
                         decoded.truncate(end_frame - start_frame)
+                if reverse:
+                    reversed_file = directory / "reverse.partial.wav"
+                    owned_files.append(reversed_file)
+                    with sf.SoundFile(temporary) as decoded, sf.SoundFile(
+                        reversed_file, mode="w", samplerate=sample_rate, channels=channels, format="WAV", subtype="FLOAT"
+                    ) as output:
+                        if decoded.frames != end_frame - start_frame or decoded.samplerate != sample_rate or decoded.channels != channels:
+                            raise ValueError("Decoded clip does not match the selected source frames and format")
+                        for block in iter_range_blocks(decoded, 0, decoded.frames, reverse=True):
+                            output.write(block)
+                    reversed_file.replace(temporary)
             else:
-                audio.seek(start_frame)
-                remaining = end_frame - start_frame
                 with sf.SoundFile(temporary, mode="w", samplerate=sample_rate,
                                   channels=channels, format="WAV", subtype="FLOAT") as output:
-                    while remaining:
-                        block = audio.read(min(BLOCK_FRAMES, remaining), dtype="float32", always_2d=True)
-                        if not len(block):
-                            raise ValueError("Source ended before the selection was decoded")
+                    for block in iter_range_blocks(audio, start_frame, end_frame, reverse=reverse):
                         if not np.isfinite(block).all():
                             raise ValueError("Selected source samples must be finite float32 values")
                         output.write(block)
-                        remaining -= len(block)
                 audio.close()
                 audio = None
 
@@ -214,6 +239,8 @@ class AudioClips:
             result = {"token": token, "path": str(destination), "duration": (end_frame - start_frame) / sample_rate,
                       "sampleRate": sample_rate, "channels": channels, "startFrame": start_frame,
                       "endFrame": end_frame, "sourceIdentity": source_identity}
+            if reverse:
+                result["reversed"] = True
             manifest = {**result, "fileName": destination.name, "bytes": byte_count,
                         "sourcePath": str(source), "fileId": file_id}
             with manifest_temporary.open("x", encoding="utf-8") as output:

@@ -79,7 +79,7 @@ describe("approved library usability hotfix", () => {
     expect(backend.request.mock.calls.filter(([method]) => method === "search")).toHaveLength(0);
   });
 
-  it("shares translated result/detail categories and keeps grouped description and location visible below quick actions", async () => {
+  it("shares translated result/detail categories and keeps the location available below quick actions", async () => {
     const backend = harness();
     const file = { id: 7, libraryId: "qa", fileName: "qa-door.wav", path: "E:\\qa\\qa-door.wav", parentPath: "E:\\qa", extension: "wav", sizeBytes: 120, score: null, ucsCatid: "DOORWood", ucsCategory: "DOORS", ucsSubcategory: "Wood", description: "Wooden door creak" };
     const normal = backend.request.getMockImplementation()!;
@@ -94,9 +94,11 @@ describe("approved library usability hotfix", () => {
     expect(within(detail).getByText("门 › 木门")).toBeVisible();
     const description = within(detail).getByRole("region", { name: "素材描述" });
     expect(within(description).getByText("Wooden door creak")).toBeVisible();
-    const location = within(detail).getByRole("region", { name: "文件位置" });
-    expect(location).toBeVisible();
-    expect(location.closest("details")).toBeNull();
+    const locationToggle = within(detail).getByText("文件位置", { selector: "summary" });
+    const location = locationToggle.closest("details")!;
+    expect(location).not.toHaveAttribute("open");
+    fireEvent.click(locationToggle);
+    expect(location).toHaveAttribute("open");
     expect(within(location).getByText(file.path)).toBeVisible();
     expect(detail.querySelector(".detail-actions")!.compareDocumentPosition(detail.querySelector(".detail-list")!) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     const count = backend.request.mock.calls.filter(([method]) => method === "search").length;

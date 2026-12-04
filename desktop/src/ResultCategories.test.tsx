@@ -1,6 +1,22 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import ResultCategories from "./ResultCategories";
+
+it("shows a capped category row and keeps the remaining exact category IDs reachable", async () => {
+  const onCategory = vi.fn();
+  const categories = Array.from({ length: 8 }, (_, index) => ({
+    category: `fixture-${index + 1}`, categoryZh: `分类 ${index + 1}`, count: 1,
+  }));
+  const api = { request: vi.fn(async () => ({ total: 8, categories, uncategorized: 0 })) } as unknown as DesktopApi;
+  render(<ResultCategories api={api} sessionId="focus" total={8} language="zh" pending={false} onCategory={onCategory} />);
+  const more = await screen.findByRole("button", { name: "更多分类" });
+  expect(screen.queryByRole("button", { name: "筛选分类 8 1条" })).not.toBeInTheDocument();
+  fireEvent.click(more);
+  fireEvent.click(screen.getByRole("button", { name: "筛选分类 8 1条" }));
+  expect(onCategory).toHaveBeenCalledWith("fixture-8");
+  fireEvent.click(screen.getByRole("button", { name: "收起分类" }));
+  expect(screen.queryByRole("button", { name: "筛选分类 8 1条" })).not.toBeInTheDocument();
+});
 import type { DesktopApi } from "./lib/backend";
 
 const counts = { total: 1189, categories: [{ category: "FIRE", categoryZh: "火", count: 584 }, { category: "MAGIC", categoryZh: "魔法", count: 123 }], uncategorized: 482 };
@@ -12,7 +28,7 @@ it("uses complete snapshot counts, never the loaded page, and exposes category s
   fireEvent.click(await screen.findByRole("button", { name: "筛选火 584条" }));
   expect(request).toHaveBeenCalledWith("search_result_facets", { session_id: "whole-result" });
   expect(select).toHaveBeenCalledWith("FIRE");
-  expect(screen.getByText(/1,189.*分类/)).toBeVisible();
+  expect(screen.getByText(/1,189 条/)).toHaveClass("workbench-visually-hidden");
   expect(screen.getByRole("button", { name: "筛选未分类 482条" })).toBeVisible();
 });
 

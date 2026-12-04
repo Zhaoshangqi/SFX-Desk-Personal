@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import KeywordRefinementStatus from "./KeywordRefinementStatus";
 import type { ExternalReference, KeywordRefinementDiagnostics, RetrievalDiagnostics } from "./contracts";
@@ -74,7 +74,10 @@ describe("keyword refinement provenance", () => {
       ...diagnostics,
       scoreOrigin: { ...diagnostics.scoreOrigin, retrieval: inheritedRetrieval, personalizationPolicy: "usage-prior-v1" },
     }} pending={false} />);
-    expect(screen.getByText(/继承的历史检索筛选（非本次应用）/)).toBeVisible();
+    const provenance = screen.getByText(/继承的历史检索筛选（非本次应用）/);
+    expect(provenance).not.toBeVisible();
+    fireEvent.click(screen.getByText("筛选语法与分数来源"));
+    expect(provenance).toBeVisible();
     const status = screen.getByRole("status", { name: "关键词细化结果" });
     expect(status).toHaveTextContent("原请求：指定相似度");
     expect(status).toHaveTextContent("原执行：已筛选");

@@ -160,7 +160,7 @@ describe("connected personal workspace", () => {
     await user.type(screen.getByRole("searchbox", { name: "搜索音效" }), "metal");
     await user.click(screen.getByRole("button", { name: "应用筛选 / 结果内搜索" }));
     await waitFor(() => expect(request).toHaveBeenCalledWith("search", expect.objectContaining({ within_session: "snapshot-1", query: "metal" })));
-    expect(await screen.findByText(/结果内搜索：上次全部 201 条/)).toBeVisible();
+    expect(await screen.findByText(/201 → .* 条/)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "素材管理" }));
     await user.type(screen.getByLabelText("保存搜索名称"), "不能丢范围");
     expect(screen.getByRole("button", { name: "保存本次搜索" })).toBeDisabled();

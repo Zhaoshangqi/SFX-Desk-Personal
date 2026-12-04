@@ -63,7 +63,7 @@ function JobStages({ job, refresh }: { job: IndexJob; refresh?: StatusRefresh })
   </ol>;
 }
 
-export default function IndexProgressPanel({ actions, presentation = "summary", onOpen, jobs: allJobs, libraries, refresh, statusError, owner, onControl, onScan, onRemove, onRefresh }: IndexProgressPanelProps) {
+export default function IndexProgressPanel({ actions, presentation = "summary", compact = false, onOpen, jobs: allJobs, libraries, refresh, statusError, owner, onControl, onScan, onRemove, onRefresh }: IndexProgressPanelProps & { compact?: boolean }) {
   const [removingId, setRemovingId] = useState<string | null>(null);
   useEffect(() => { setRemovingId(null); }, [owner]);
   const localActions = useIndexActions(owner);
@@ -103,7 +103,7 @@ export default function IndexProgressPanel({ actions, presentation = "summary", 
       <div className="index-progress__summary" aria-label="索引进度摘要" role={refreshFailed || actionFailure ? "alert" : "status"}>
         <span className={`index-progress__indicator${refreshFailed || actionFailure || failedJobs ? " index-progress__indicator--error" : ""}`} aria-hidden="true" />
         <span className="index-progress__summary-label">{focusedJob ? <><span className="index-progress__job-name" title={nameOf(focusedJob)}>{nameOf(focusedJob)}</span><span> · {labelOf(focusedJob)} · {refreshLabel(refresh, focusedJob.id)}</span></> : allJobs.length ? "暂无后台索引任务" : "未开始扫描"}{jobs.length > 1 ? <span> · 共 {jobs.length} 个任务</span> : null}</span>
-        {focusedJob ? (["metadata", "vectors", "ucs"] as const).map((key) => {
+        {focusedJob && !compact ? (["metadata", "vectors", "ucs"] as const).map((key) => {
           const counts = progress?.[key];
           const total = counts && (key === "metadata" || planReady) ? counts.total : null;
           const label = { metadata: "提取", vectors: "向量", ucs: "UCS" }[key];

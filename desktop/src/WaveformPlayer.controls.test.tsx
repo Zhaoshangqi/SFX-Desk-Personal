@@ -49,6 +49,47 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("selection-authoritative transport", () => {
+  it.each(["selection", "whole"])("previews and hands off the reversed %s without changing the original", async (scope) => {
+    const { props, main, region } = setup();
+    vi.mocked(props.api.request!).mockImplementation(async (method, params) => method === "prepare_clip"
+      ? params?.reverse ? { ...clip, token: "reverse-token", previewPath: "E:/reverse-proxy.wav", reversed: true } : clip : null);
+    if (scope === "selection") await prepare();
+    const reverse = screen.getByRole("button", { name: "反向" });
+    fireEvent.click(reverse);
+    expect(reverse).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "播放" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "拖动原文件到 DAW" })).toBeDisabled();
+    fireEvent.dragStart(screen.getByRole("button", { name: "拖动反向片段到 DAW" }));
+    expect(props.api.transferClip).not.toHaveBeenCalled();
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(props.api.request).toHaveBeenCalledWith("prepare_clip", {
+      file_id: 1, start: scope === "selection" ? .2 : 0, end: scope === "selection" ? .65 : 1, source_identity: "source-1", reverse: true,
+    });
+    expect(region).toHaveAttribute("src", "E:/reverse-proxy.wav");
+    await space();
+    expect(main.paused).toBe(true);
+    expect(region.paused).toBe(false);
+    fireEvent.dragStart(screen.getByRole("button", { name: "拖动反向片段到 DAW" }));
+    await flush();
+    expect(props.api.transferClip).toHaveBeenCalledWith("reverse-token", false);
+    expect(props.api.transferFiles).not.toHaveBeenCalled();
+    fireEvent.click(reverse);
+    expect(reverse).toHaveAttribute("aria-pressed", "false");
+    expect(region.paused).toBe(true);
+    fireEvent.click(reverse);
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(screen.getByRole("button", { name: "拖动反向片段到 DAW" })).toBeEnabled();
+    expect(vi.mocked(props.api.request!).mock.calls.filter(([, params]) => params?.reverse)).toHaveLength(1);
+  });
+  it("does not play or export a forward artifact returned for a reverse request", async () => {
+    const { props } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "反向" }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(screen.getByRole("alert")).toHaveTextContent("方向不匹配");
+    expect(screen.getByRole("button", { name: "播放" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "拖动反向片段到 DAW" })).toBeDisabled();
+    expect(props.api.transferClip).not.toHaveBeenCalled();
+  });
   it.each(["button", "Space"])("%s chooses the prepared region instead of the previous full-file cursor", async (entry) => {
     const { main, region } = setup(); await prepare(); main.currentTime = .9;
     if (entry === "button") { fireEvent.click(screen.getByRole("button", { name: "播放" })); await flush(); } else await space();

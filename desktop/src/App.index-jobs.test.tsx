@@ -54,22 +54,24 @@ describe("job footer integration without search or playback mutation", () => {
   beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); });
   afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear(); });
 
-  it("keeps stage counts visible in the footer and opens a dedicated management page", async () => {
+  it("keeps the index stage in the footer and opens detailed counts in the management page", async () => {
     const current = harness();
     const view = render(<App api={current.api} />);
     await flush();
     const footer = screen.getByRole("contentinfo", { name: "索引状态栏" });
     const toggle = within(footer).getByRole("button", { name: "后台索引进度" });
     expect(toggle).not.toHaveAttribute("aria-expanded");
-    expect(within(footer).getByLabelText("提取文件信息计数")).toHaveTextContent("提取 0 / 2");
-    expect(within(footer).getByLabelText("生成向量计数")).toBeVisible();
-    expect(within(footer).getByLabelText("UCS 分类计数")).toBeVisible();
+    expect(within(footer).getByLabelText("索引进度摘要")).toBeVisible();
+    expect(within(footer).queryByLabelText("提取文件信息计数")).not.toBeInTheDocument();
+    expect(within(footer).queryByLabelText("生成向量计数")).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "试听播放器" })).not.toContainElement(footer);
     expect(view.container.querySelector("details.index-jobs")).toBeNull();
     await advance();
     expect(screen.getByRole("contentinfo", { name: "索引状态栏" })).toBe(footer);
     expect(current.api.listLibraries).toHaveBeenCalledTimes(1);
     expect(current.count("facets")).toBe(1);
+    fireEvent.click(toggle);
+    expect(screen.getByRole("region", { name: "后台索引任务" })).toBeVisible();
   });
 
   it("removes a confirmed library and refreshes workspace, status and search", async () => {

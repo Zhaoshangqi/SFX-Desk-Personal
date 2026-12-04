@@ -71,11 +71,11 @@ def selection_case(tmp_path, monkeypatch):
     monkeypatch.setattr(service, "preview", forbidden)
     monkeypatch.setattr(service, "_preview", forbidden)
 
-    def prepare(start_frame=6000, frames=126000):
+    def prepare(start_frame=6000, frames=126000, reverse=False):
         rate = sf.info(source).samplerate
         return service.prepare_clip(file_id=1, start=start_frame / rate,
                                     end=(start_frame + frames) / rate,
-                                    source_identity=audio_clips.source_identity(source))
+                                    source_identity=audio_clips.source_identity(source), reverse=reverse)
 
     yield SimpleNamespace(service=service, source=source, state=state, prepare=prepare, is_preview=is_preview)
     if "prepared" in state:
@@ -83,6 +83,25 @@ def selection_case(tmp_path, monkeypatch):
         assert Path(state["prepared"]["path"]).read_bytes() == state["export_before"]
         assert state["manifest"].read_bytes() == state["manifest_before"]
     assert not list(tmp_path.rglob("*.partial*"))
+
+
+def test_reverse_selection_uses_the_same_reversed_artifact_for_daw_and_proxy(selection_case):
+    case = selection_case
+    samples = np.random.default_rng(21).integers(-18000, 18000, size=(100000, 2), dtype=np.int16)
+    sf.write(case.source, samples, 48000, subtype="PCM_16")
+    start, frames = 1517, 75019
+    result = case.prepare(start_frame=start, frames=frames, reverse=True)
+    expected = samples[start:start + frames][::-1]
+    assert result["reversed"] is True
+    manifest = json.loads(case.state["manifest_before"])
+    assert manifest["token"] == result["token"]
+    assert manifest["fileName"] == Path(result["path"]).name
+    exported, rate = sf.read(result["path"], dtype="float32", always_2d=True)
+    assert rate == 48000
+    np.testing.assert_array_equal(exported, expected.astype(np.float32) / 32768)
+    proxy, proxy_rate = sf.read(result["previewPath"], dtype="int16", always_2d=True)
+    assert proxy_rate == 48000
+    np.testing.assert_array_equal(proxy, expected_audition_samples(expected))
 
 
 def test_fallback_selection_natural_end_is_zero_without_changing_durable_clip(selection_case):

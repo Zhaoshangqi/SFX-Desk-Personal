@@ -20,6 +20,7 @@ SCOPES = {"search": "search", "batch": "search", "preview": "preview",
 PROTOCOL_METHODS = {"worker_capabilities", "cancel_request"}
 METHOD_LANES = {
     "waveform_thumbnail": "thumbnail",
+    "package_cover": "thumbnail",
     "search_progress": "control",
     **dict.fromkeys(("search", "search_result_facets", "translate_zh_en", "classify", "import_index", "remove_library"), "query"),
     **dict.fromkeys(("save_workspace", "delete_workspace", "select_workspace"), "maintenance"),

@@ -1,10 +1,12 @@
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import type { AudioFileRecord } from "./contracts";
 import type { ResultView, ResultRuntime } from "./app-result-columns";
 import type { DesktopApi } from "./lib/backend";
 import { fileCategoryLabel } from "./category-language";
 import WaveformThumbnail from "./WaveformThumbnail";
 import SearchExecutionStatus from "./SearchExecutionStatus";
+import { RESULT_BATCH_SIZE, RESULT_ROW_HEIGHT } from "./result-scroll";
 
 interface Props {
   api?: DesktopApi;
@@ -26,6 +28,8 @@ interface Props {
   onSelect: (item: AudioFileRecord) => void;
   onCheck: (id: number, range?: number[]) => void;
   onPage: (offset: number) => void;
+  onLoadMore?: (offset: number) => void;
+  onExpandLimit?: () => void;
   onScroll: (scrollTop: number) => void;
   onTransfer: (ids: number[]) => void;
 }
@@ -36,29 +40,71 @@ function formatDuration(duration?: number | null) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+const resultRowSize = () => RESULT_ROW_HEIGHT;
+
 export default memo(function ResultPane(props: Props) {
   const { name, view, runtime } = props;
   const { results, selected, checked, searchInfo, pageOffset } = view;
+  const beforeLimit = searchInfo?.retrieval?.matchedBeforeLimit;
+  const limited = searchInfo && searchInfo.retrieval?.resultLimit !== undefined && beforeLimit !== undefined && beforeLimit > searchInfo.total;
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState("");
   const selectionAnchor = useRef<number | null>(null);
   const rowGesture = useRef<{ startX: number; startY: number; moved: boolean } | null>(null);
+  const autoRequested = useRef("");
+  const pendingFocus = useRef<number | null>(null);
+  const headerHeight = 26;
+  const resultKey = useCallback((index: number) => results[index].id, [results]);
+  const virtualizer = useVirtualizer({
+    count: results.length,
+    getScrollElement: () => runtime.resultTable.current,
+    estimateSize: resultRowSize,
+    getItemKey: resultKey,
+    enabled: !props.collapsed && results.length > RESULT_BATCH_SIZE,
+    initialOffset: () => runtime.resultTable.current?.scrollTop ?? view.scrollTop,
+    scrollMargin: headerHeight,
+    overscan: 10,
+  });
+  const virtualRows = virtualizer.getVirtualItems();
+  const windowed = results.length > RESULT_BATCH_SIZE && Boolean(virtualizer.scrollRect?.height) && virtualRows.length > 0;
+  const firstRendered = windowed ? virtualRows[0].index : 0;
+  const pastRendered = windowed ? virtualRows.at(-1)!.index + 1 : results.length;
+  const nextOffset = pageOffset + results.length;
+  const loadKey = `${view.nodeId ?? searchInfo?.sessionId ?? ""}:${nextOffset}`;
+  const loadingNext = view.isSearching && runtime.loadingMore.current;
+  const maybeLoadMore = () => {
+    if (!props.focused || !props.onLoadMore || view.isSearching || view.error || !searchInfo?.hasMore || autoRequested.current === loadKey) return;
+    autoRequested.current = loadKey;
+    props.onLoadMore(nextOffset);
+  };
+  const findRow = (index: number) => runtime.resultTable.current?.querySelector<HTMLButtonElement>(`button[data-result-index="${index}"]`);
   useLayoutEffect(() => { setEditing(false); setDraftName(""); }, [runtime]);
-  useLayoutEffect(() => { selectionAnchor.current = null; rowGesture.current = null; }, [runtime, results]);
+  useLayoutEffect(() => { autoRequested.current = ""; }, [runtime, searchInfo]);
+  useLayoutEffect(() => { selectionAnchor.current = null; rowGesture.current = null; pendingFocus.current = null; }, [runtime, view.nodeId, pageOffset, results[0]?.id]);
   useLayoutEffect(() => {
     if (runtime.resultTable.current) runtime.resultTable.current.scrollTop = view.scrollTop;
   }, [runtime, props.collapsed, view.pageOffset]);
+  useLayoutEffect(() => {
+    if (pendingFocus.current === null) return;
+    const row = findRow(pendingFocus.current);
+    if (row) { row.focus({ preventScroll: true }); pendingFocus.current = null; }
+  }, [firstRendered, pastRendered]);
   const rename = () => { if (draftName.trim()) { props.onConfigure({ name: draftName.trim() }); setEditing(false); } };
   const emptyTitle = view.isSearching ? "正在检索…" : view.error ? "检索未完成" : !props.hasLibraries ? "建立你的本地音效索引" : searchInfo ? "没有匹配的素材" : "准备浏览素材库";
   const emptyHint = view.isSearching ? "结果返回后会自动显示，无需重复点击搜索。" : view.error ? "请查看错误提示，确认后重新搜索；不会把失败当作 0 条结果。" : !props.hasLibraries ? props.supportsSoundSeekerImport ? "添加素材目录，或导入已完成的 SoundSeeker 索引。" : "添加素材目录，建立本地音效索引。" : searchInfo ? "试试更短的声音描述，或检查搜索范围与筛选条件。" : "可在上方输入描述搜索，或在左侧选择分类浏览。";
   return <section role="group" aria-label={`结果栏 ${name}`} className={`result-pane${props.focused ? " result-pane--focused" : ""}${props.collapsed ? " result-pane--collapsed" : ""}`} onPointerDown={(event) => { if ((event.target as HTMLElement).closest(".result-table")) props.onFocus(); }}>
     <header className="result-pane__toolbar">
-      <button type="button" className="quiet-button result-pane__title" aria-label={`聚焦结果栏 ${name}`} aria-pressed={props.focused} onClick={props.onFocus}>{name}{view.isSearching ? " · 检索中…" : ""}</button>
-      {!props.collapsed ? <div className="result-pane__feedback"><div><span className="result-pane__count">{searchInfo ? `共 ${searchInfo.total.toLocaleString()} 条 · 当前 ${results.length ? pageOffset + 1 : 0}–${pageOffset + results.length} · ${searchInfo.elapsedMs} ms` : view.isSearching ? "正在读取素材…" : view.error ? "素材读取未完成" : `${results.length} 个素材`}</span>
-        <span className="result-pane__pending" role="status" aria-label={`结果加载状态 ${name}`} title="新的搜索返回前，保留当前结果、选择和试听">{view.isSearching ? results.length > 0 ? searchInfo ? "正在检索，当前仍显示上次结果" : "已显示首批素材，正在准备完整结果" : "正在检索…" : ""}</span>
+      <button type="button" className="quiet-button result-pane__title" aria-label={`聚焦结果栏 ${name}`} aria-pressed={props.focused} onClick={props.onFocus}>{name}{view.isSearching ? loadingNext ? " · 加载中…" : " · 检索中…" : ""}</button>
+      {!props.collapsed ? <div className="result-pane__feedback"><div><span className="result-pane__count">{searchInfo ? `${limited ? "前" : searchInfo.totalIsExact ? "共" : "候选"} ${searchInfo.total.toLocaleString()} 条${pageOffset > 0 || searchInfo.hasMore ? ` · ${results.length ? pageOffset + 1 : 0}–${pageOffset + results.length}` : ""}` : view.isSearching ? "正在读取素材…" : view.error ? "素材读取未完成" : `${results.length} 个素材`}</span>
+        <span className="result-pane__pending" role="status" aria-label={`结果加载状态 ${name}`} title="新的搜索返回前，保留当前结果、选择和试听">{loadingNext ? "加载更多…" : view.isSearching ? results.length > 0 ? searchInfo ? "正在检索，当前仍显示上次结果" : "已显示首批素材，正在准备完整结果" : "正在检索…" : ""}</span>
       </div>{searchInfo ? <details className="result-pane__help" onKeyDown={(event) => {
         if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); }
-      }}><summary>结果说明</summary><div><p>翻页保持本次结果与顺序；修改条件后点搜索生效。{props.durable ? "已保存结果按持久节点恢复；重查请显式点击 ↻。" : "未保存快照最多保留 15 分钟；保存失败请及时重试。"}</p><p>单击试听 · ↑↓ 切换音效 · 空格播放 / 暂停 · 直接拖动到 DAW</p></div></details> : null}</div> : null}
+      }}><summary>结果说明</summary><div>
+        {searchInfo.translatedQuery ? <p>本地译文：{searchInfo.translatedQuery}</p> : null}
+        <p>检索耗时：{searchInfo.elapsedMs.toLocaleString()} ms</p>
+        <p>连续加载和手动翻页保持本次结果与顺序。{props.durable ? "已保存结果可恢复；重查请显式点击 ↻。" : "未保存快照最多保留 15 分钟；保存失败请及时重试。"}</p>
+        <p>单击试听 · ↑↓ 切换音效 · 空格播放 / 暂停 · 直接拖动到 DAW</p>
+      </div></details> : null}</div> : null}
       <button type="button" className="quiet-button" aria-label={`固定结果栏 ${name}`} aria-pressed={props.pinned} onClick={() => props.onConfigure({ pinned: !props.pinned })}>{props.pinned ? "已固定" : "固定"}</button>
       <button type="button" className="quiet-button" aria-label={`${props.collapsed ? "展开" : "收起"}结果栏 ${name}`} onClick={() => props.onConfigure({ collapsed: !props.collapsed })}>{props.collapsed ? "展开" : "收起"}</button>
       <button type="button" className="quiet-button" aria-label={`重命名结果栏 ${name}`} onClick={() => { setDraftName(name); setEditing(true); }}>改名</button>
@@ -72,13 +118,24 @@ export default memo(function ResultPane(props: Props) {
     }} /><button type="button" onClick={rename}>确认栏名</button><button type="button" onClick={() => setEditing(false)}>取消栏名</button></div> : null}
     {!props.collapsed ? <>
       <SearchExecutionStatus approximate={searchInfo?.approximate} execution={searchInfo?.searchExecution} />
+      {limited ? <div className="result-limit">
+        <span role="status" aria-label="结果条数限制">{searchInfo.totalIsExact ? "筛选通过" : "本次候选通过筛选"} {beforeLimit.toLocaleString()} 条 · 仅返回前 {searchInfo.total.toLocaleString()} 条</span>
+        {view.lastSearch?.retrievalPolicy?.mode === "focused" && searchInfo.totalIsExact && props.onExpandLimit ? <button type="button" className="quiet-button" disabled={view.isSearching} onClick={props.onExpandLimit}>查看全部筛选结果</button> : null}
+      </div> : null}
       {view.error && !props.focused ? <p className="error-banner" role="alert">{view.error}</p> : null}
       {!results.length ? <div className="empty-state" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching}><div className="empty-state__icon" aria-hidden="true">≈</div><h3>{emptyTitle}</h3><p>{emptyHint}</p></div> :
-        <div className="result-table" role="list" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching} ref={runtime.resultTable} onScroll={(event) => props.onScroll(event.currentTarget.scrollTop)}>
+        <div className={`result-table${props.canCheck ? " result-table--selectable" : ""}`} role="list" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching} ref={runtime.resultTable} onScroll={(event) => {
+          const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+          props.onScroll(scrollTop);
+          if (clientHeight > 0 && scrollTop > 0 && scrollHeight - scrollTop - clientHeight <= 12 * RESULT_ROW_HEIGHT) maybeLoadMore();
+        }}>
           <div className="result-table__header" aria-hidden="true"><span>波形</span><span>名称</span><span>分类</span><span>时长</span><span>匹配</span><span>采样率</span><span>声道</span></div>
-          {results.map((item, itemIndex) => <div role="listitem" key={item.id} className="selectable-row">
+          {windowed && firstRendered > 0 ? <div aria-hidden="true" style={{ height: firstRendered * RESULT_ROW_HEIGHT }} /> : null}
+          {results.slice(firstRendered, pastRendered).map((item, index) => {
+            const itemIndex = firstRendered + index;
+            return <div role="listitem" key={item.id} aria-posinset={pageOffset + itemIndex + 1} aria-setsize={searchInfo?.total ?? results.length} className="selectable-row">
             {props.canCheck ? <input type="checkbox" aria-label={`勾选 ${item.fileName}`} checked={checked.has(item.id)} onChange={() => { selectionAnchor.current = item.id; props.onCheck(item.id); }} /> : null}
-            <button type="button" aria-label={`选择 ${item.fileName}`} aria-pressed={selected?.id === item.id} className={selected?.id === item.id ? "result-row result-row--selected" : "result-row"}
+            <button type="button" data-result-index={itemIndex} aria-label={`选择 ${item.fileName}`} aria-pressed={selected?.id === item.id} className={selected?.id === item.id ? "result-row result-row--selected" : "result-row"}
               onKeyDown={(event) => {
                 if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
                 if (event.key === "Enter") { rowGesture.current = null; return; }
@@ -86,12 +143,20 @@ export default memo(function ResultPane(props: Props) {
                 event.preventDefault(); event.stopPropagation();
                 rowGesture.current = null;
                 const targetIndex = event.key === "Home" ? 0 : event.key === "End" ? results.length - 1 : Math.max(0, Math.min(results.length - 1, itemIndex + (event.key === "ArrowDown" ? 1 : -1)));
-                if (targetIndex === itemIndex) return;
+                if (targetIndex === itemIndex) {
+                  if (event.key === "ArrowDown" && itemIndex === results.length - 1) maybeLoadMore();
+                  return;
+                }
                 const target = results[targetIndex];
                 selectionAnchor.current = target.id;
-                const row = runtime.resultTable.current?.querySelectorAll<HTMLButtonElement>("button.result-row")[targetIndex];
-                row?.focus({ preventScroll: true });
-                row?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+                const row = findRow(targetIndex);
+                if (row) {
+                  row.focus({ preventScroll: true });
+                  row.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+                } else if (windowed) {
+                  pendingFocus.current = targetIndex;
+                  virtualizer.scrollToIndex(targetIndex, { align: "auto" });
+                }
                 props.onSelect(target);
               }}
               onPointerDown={(event) => { rowGesture.current = { startX: event.clientX, startY: event.clientY, moved: event.button !== 0 }; }}
@@ -120,10 +185,12 @@ export default memo(function ResultPane(props: Props) {
               <span title={item.sampleRate ? `${item.sampleRate} Hz` : "未知采样率"}>{item.sampleRate ? `${Number((item.sampleRate / 1000).toFixed(2))}k` : "—"}</span>
               <span title={item.channels ? `${item.channels} 声道` : "未知声道"}>{item.channels === 1 ? "单声道" : item.channels === 2 ? "立体声" : item.channels ? `${item.channels} ch` : "—"}</span>
             </button>
-          </div>)}
+          </div>;
+          })}
+          {windowed && pastRendered < results.length ? <div aria-hidden="true" style={{ height: (results.length - pastRendered) * RESULT_ROW_HEIGHT }} /> : null}
           <div className="pagination">
-            {pageOffset > 0 ? <button type="button" className="quiet-button" disabled={view.isSearching} onClick={() => props.onPage(Math.max(0, pageOffset - 200))}>上一页</button> : null}
-            {searchInfo?.hasMore ? <button type="button" className="quiet-button" disabled={view.isSearching} onClick={() => props.onPage(pageOffset + 200)}>下一页</button> : null}
+            {pageOffset > 0 ? <button type="button" className="quiet-button" disabled={view.isSearching} onClick={() => props.onPage(Math.max(0, pageOffset - RESULT_BATCH_SIZE))}>上一页</button> : null}
+            {searchInfo?.hasMore ? <button type="button" className="quiet-button" disabled={view.isSearching} onClick={() => props.onPage(pageOffset + Math.max(RESULT_BATCH_SIZE, results.length))}>下一页</button> : null}
           </div>
         </div>}
     </> : null}

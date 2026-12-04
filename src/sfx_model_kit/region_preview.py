@@ -8,7 +8,7 @@ import uuid
 import numpy as np
 import soundfile as sf
 
-from .audio_clips import BLOCK_FRAMES, MAX_SELECTION_SECONDS, _bounds, _seconds
+from .audio_clips import MAX_SELECTION_SECONDS, _bounds, _seconds, iter_range_blocks
 from .preview_staging import is_network_source
 from .request_context import RequestCancelled, checkpoint, commit
 from . import waveform_preview
@@ -76,7 +76,7 @@ def _validate_hit(destination, receipt, result, revision):
         _validate_audio(audio, result["endFrame"] - result["startFrame"])
 
 
-def region_preview(service, file_id, start, end, source_identity):
+def region_preview(service, file_id, start, end, source_identity, reverse=False):
     """Audition the loaded local proxy snapshot, not the current original source.
 
     Seconds round to nearest 48 kHz frame (ties to even), end exclusive.
@@ -89,6 +89,8 @@ def region_preview(service, file_id, start, end, source_identity):
         raise ValueError("file_id must be a positive integer")
     if not isinstance(source_identity, str) or re.fullmatch("[0-9a-f]{64}", source_identity) is None:
         raise ValueError("Region preview requires the loaded source identity")
+    if type(reverse) is not bool:
+        raise ValueError("Reverse must be a boolean")
     start, end = _seconds(start, "start"), _seconds(end, "end")
     if end <= start or end - start > MAX_SELECTION_SECONDS:
         raise ValueError("Invalid region range or selection exceeds the duration limit")
@@ -102,11 +104,15 @@ def region_preview(service, file_id, start, end, source_identity):
     namespace = os.path.normcase(os.path.abspath(directory))
     cache_identity = hashlib.sha256(f"{namespace}\0{source_identity}".encode("utf8")).hexdigest()
     key = f"region-v{CACHE_VERSION}-{cache_identity}-{start_frame}-{end_frame}"
+    if reverse:
+        key += "-reverse"
     destination = _owned_path(root, directory / (key + ".wav"))
     receipt = _owned_path(root, destination.with_suffix(".json"))
     result = {"previewPath": str(destination), "duration": (end_frame - start_frame) / SAMPLE_RATE,
               "sourceIdentity": source_identity, "fileId": file_id, "startFrame": start_frame,
               "endFrame": end_frame, "sampleRate": SAMPLE_RATE, "channels": CHANNELS}
+    if reverse:
+        result["reversed"] = True
     temporary = directory / (key + "." + uuid.uuid4().hex + ".partial.wav")
     temporary_receipt = temporary.with_suffix(".json")
     owned = []
@@ -129,23 +135,16 @@ def region_preview(service, file_id, start, end, source_identity):
                 commit()
                 return result
             checkpoint()
-            audio.seek(start_frame)
             frames = end_frame - start_frame
-            remaining = frames
+            offset = 0
             with temporary.open("xb") as output_stream:
                 owned.append(temporary)
                 with sf.SoundFile(output_stream, mode="w", samplerate=SAMPLE_RATE, channels=CHANNELS,
                                   format="WAV", subtype="PCM_16") as output:
-                    while remaining:
-                        checkpoint()
-                        count = min(BLOCK_FRAMES, remaining)
-                        block = audio.read(count, dtype="int16", always_2d=True)
-                        checkpoint()
-                        if len(block) != count:
-                            raise ValueError("Preview ended before the selected region")
-                        _declick(block, frames - remaining, frames)
+                    for block in iter_range_blocks(audio, start_frame, end_frame, reverse=reverse, dtype="int16"):
+                        _declick(block, offset, frames)
                         output.write(block)
-                        remaining -= count
+                        offset += len(block)
         checkpoint()
         with sf.SoundFile(temporary) as audio:
             _validate_audio(audio, end_frame - start_frame)

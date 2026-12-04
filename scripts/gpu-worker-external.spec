@@ -6,8 +6,9 @@ from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, co
 
 
 root = Path(SPECPATH).resolve().parent
-runtime = root / '.venv-gpu/Lib/site-packages/nvidia'
-binaries = [(str(root / '.cache/native-math/sfx_exact_math.dll'), 'exact-math')]
+runtime = Path(os.environ.get('SFX_GPU_RUNTIME', root / '.venv-gpu/Lib/site-packages/nvidia'))
+exact_math = Path(os.environ.get('SFX_EXACT_MATH', root / '.cache/native-math/sfx_exact_math.dll'))
+binaries = [(str(exact_math), 'exact-math')]
 names = set()
 for path in runtime.rglob('*.dll'):
     if path.name in names:

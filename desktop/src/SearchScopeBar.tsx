@@ -2,10 +2,12 @@ import type { SearchOptions } from "./organization-model";
 
 const labels: Record<string, string> = { libraryId: "音效库", libraryIds: "工作区范围", pathPrefix: "路径", ucs: "分类", ucsCategory: "结果分类", favorite: "仅收藏", tag: "标签", playlistId: "列表", extension: "格式", channels: "声道", minDuration: "最短秒数", maxDuration: "最长秒数" };
 
-export default function SearchScopeBar({ options, pending, withinResults, libraryNames, categoryNames, onRemove, onReset }: {
+export default function SearchScopeBar({ options, pending, withinResults, scopeTotal, resultTotal, libraryNames, categoryNames, onRemove, onReset }: {
   options: SearchOptions | null;
   pending: boolean;
   withinResults: boolean;
+  scopeTotal?: number | null;
+  resultTotal?: number;
   libraryNames: ReadonlyMap<string, string>;
   categoryNames: ReadonlyMap<string, string>;
   onRemove: (key: string) => void;
@@ -14,7 +16,8 @@ export default function SearchScopeBar({ options, pending, withinResults, librar
   const entries = Object.entries(options?.filters ?? {}).filter(([, value]) => value !== "" && value !== null && value !== false);
   return <section className="search-scope" aria-label="当前生效条件" aria-busy={pending}>
     <span className="search-scope__label">{pending ? "当前仍显示" : "当前范围"}</span>
-    <span>{withinResults ? "父结果内" : Array.isArray(options?.filters.libraryIds) ? "已选音效库" : "全部素材库"}</span>
+    <span className={withinResults ? "search-scope__within" : undefined}>{withinResults ? "父结果内" : Array.isArray(options?.filters.libraryIds) ? "已选音效库" : "全部素材库"}</span>
+    {withinResults && scopeTotal != null && resultTotal != null ? <span className="search-scope__counts" title="父结果总数 → 本次匹配数">{scopeTotal.toLocaleString()} → {resultTotal.toLocaleString()} 条</span> : null}
     {options?.query ? <span className="search-scope__query" title={options.query}>{options.query}</span> : null}
     {entries.map(([key, value]) => {
       const label = labels[key] || key;

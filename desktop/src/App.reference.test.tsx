@@ -88,8 +88,9 @@ it.each(["[Space]", "[Space>3/]"])("Space on the focused result row pauses and r
   const row = await screen.findByRole("button", { name: "选择 sound.wav" });
   row.focus(); fireEvent.click(row);
   const source = await screen.findByLabelText("音频预览") as HTMLAudioElement;
+  await waitFor(() => expect(source).toHaveAttribute("src", "E:\\source-preview.wav"));
   await act(async () => { fireEvent.canPlay(source); });
-  expect(screen.getByRole("button", { name: "暂停" })).toBeEnabled();
+  expect(await screen.findByRole("button", { name: "暂停" })).toBeEnabled();
   source.currentTime = .375; fireEvent.timeUpdate(source);
   const click = vi.fn(); row.addEventListener("click", click);
   const play = vi.mocked(HTMLMediaElement.prototype.play); const pause = vi.mocked(HTMLMediaElement.prototype.pause);

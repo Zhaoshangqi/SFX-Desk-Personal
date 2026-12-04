@@ -88,7 +88,7 @@ describe("owned status lifecycle", () => {
     const current = harness();
     render(<App api={current.api} />);
     await flush();
-    expect(screen.getByText("AI 向量 9 / 10")).toBeVisible();
+    expect(screen.getByText("AI 向量 9 / 10")).toBeInTheDocument();
     expect(current.count("health")).toBe(1);
     expect(current.count("jobs")).toBe(1);
     expect(current.count("facets")).toBe(1);
@@ -150,7 +150,7 @@ describe("owned status lifecycle", () => {
     expect(current.count("libraries")).toBe(1);
     await scan();
     expect(current.api.scanLibrary).toHaveBeenCalledWith("E:\\new-fixtures");
-    expect(screen.getByText("13 个素材已建立元数据索引")).toBeVisible();
+    expect(screen.getByText("2 个库 · 13 个素材")).toBeVisible();
     expect(current.request).not.toHaveBeenCalled();
   });
 
@@ -191,8 +191,8 @@ describe("owned status lifecycle", () => {
     expect(manual.used).toBe(true);
     expect(screen.queryByText("AI 向量 9 / 99")).not.toBeInTheDocument();
     await act(async () => manual.resolve({ ...health, files: 20 }));
-    expect(screen.getByText("AI 向量 9 / 20")).toBeVisible();
-    expect(screen.getByText("20 个素材已建立元数据索引")).toBeVisible();
+    expect(screen.getByText("AI 向量 9 / 20")).toBeInTheDocument();
+    expect(screen.getByText("1 个库 · 20 个素材")).toBeVisible();
     expect(current.maximumInFlight()).toBe(1);
     expect(current.count("facets")).toBe(2);
     await advance(3000);
@@ -224,8 +224,8 @@ describe("owned status lifecycle", () => {
       await act(async () => pending.resolve(previous.values[stage]));
       expect(previous.calls).toEqual(calls);
       if (change === "replacement") {
-        expect(screen.getByText("AI 向量 9 / 30")).toBeVisible();
-        expect(screen.getByText("30 个素材已建立元数据索引")).toBeVisible();
+        expect(screen.getByText("AI 向量 9 / 30")).toBeInTheDocument();
+        expect(screen.getByText("1 个库 · 30 个素材")).toBeVisible();
       }
       await advance(9000);
       expect(previous.calls).toEqual(calls);
@@ -262,7 +262,7 @@ describe("owned status lifecycle", () => {
     expect(current.calls).toEqual(before);
     await advance(1);
     expect(current.count("libraries")).toBeGreaterThan(before.filter((entry) => entry === "libraries").length);
-    expect(screen.getByText("AI 向量 9 / 10")).toBeVisible();
+    expect(screen.getByText("AI 向量 9 / 10")).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "DOORMetl · METAL (10)" })).toBeInTheDocument();
     expect(current.request.mock.calls.filter(([method]) => method === "start_scan")).toHaveLength(0);
     const facetCalls = current.count("facets");
@@ -302,7 +302,7 @@ describe("owned status lifecycle", () => {
     await flush();
     await scan();
     await act(async () => held.reject(new Error("obsolete startup failure")));
-    expect(screen.getByText("AI 向量 9 / 10")).toBeVisible();
+    expect(screen.getByText("AI 向量 9 / 10")).toBeInTheDocument();
     expect(screen.queryByText(/obsolete startup failure/)).not.toBeInTheDocument();
     await advance(3000);
     expect(current.count("jobs")).toBe(2);

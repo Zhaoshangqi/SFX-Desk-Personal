@@ -98,6 +98,21 @@ def test_clip_preserves_original_samples_and_publishes_durable_manifest(audio_so
     assert clips.source_identity(source) == identity
 
 
+def test_reverse_clip_preserves_channels_and_uses_exact_frames_across_blocks(audio_source):
+    clips = clips_module()
+    source = audio_source.source
+    before = source.read_bytes()
+    start, end = 1357, 88192
+    result = clips.AudioClips(audio_source.service).prepare(
+        7, start / audio_source.rate, end / audio_source.rate, clips.source_identity(source), reverse=True,
+    )
+    actual, rate = sf.read(result["path"], dtype="float32", always_2d=True)
+    assert rate == audio_source.rate and result["reversed"] is True
+    assert Path(result["path"]).name.endswith("__reverse.wav")
+    np.testing.assert_array_equal(actual, audio_source.samples[start:end][::-1])
+    assert source.read_bytes() == before
+
+
 def test_fractional_bounds_round_to_nearest_end_exclusive_sample(audio_source):
     clips = clips_module()
     result = clips.AudioClips(audio_source.service).prepare(
@@ -228,13 +243,16 @@ def force_fallback(monkeypatch, source):
     monkeypatch.setattr(sf, "SoundFile", open_audio)
 
 
-def test_ffmpeg_fallback_preserves_original_surround_samples(audio_source, monkeypatch):
+@pytest.mark.parametrize("reverse", [False, True])
+def test_ffmpeg_fallback_preserves_original_surround_samples(audio_source, monkeypatch, reverse):
     clips = clips_module()
     assert resolve_ffmpeg() is not None
     force_fallback(monkeypatch, audio_source.source)
-    result = clips.AudioClips(audio_source.service).prepare(7, 1235 / 96000, 72346 / 96000, clips.source_identity(audio_source.source))
+    result = clips.AudioClips(audio_source.service).prepare(7, 1235 / 96000, 72346 / 96000, clips.source_identity(audio_source.source), reverse=reverse)
     assert result["sampleRate"] == 96000 and result["channels"] == 6
-    np.testing.assert_array_equal(sf.read(result["path"], dtype="float32", always_2d=True)[0], audio_source.samples[1235:72346])
+    expected = audio_source.samples[1235:72346]
+    np.testing.assert_array_equal(sf.read(result["path"], dtype="float32", always_2d=True)[0], expected[::-1] if reverse else expected)
+    assert bool(result.get("reversed")) is reverse
 
 
 def test_real_unsupported_alac_format_uses_lossless_original_decode(audio_source):

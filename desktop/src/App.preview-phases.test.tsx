@@ -58,6 +58,17 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("two-phase preview ownership", () => {
+  it("keeps a waveform frame mounted through empty, loading, and ready states", async () => {
+    const backend = harness();
+    render(<App api={backend.api} />);
+    const frame = screen.getByLabelText("声道波形滚动区域");
+    await selectFile();
+    expect(screen.getByLabelText("声道波形滚动区域")).toBe(frame);
+    await act(async () => backend.wave.resolve(waveform()));
+    expect(screen.getByLabelText("声道波形滚动区域")).toBe(frame);
+    await act(async () => backend.audio.resolve(complete()));
+    expect(screen.getByLabelText("声道波形滚动区域")).toBe(frame);
+  });
   it.each([0, .37])("preserves preview volume %s through selecting a different material and both loading phases", async (volume) => {
     const backend = harness(); render(<App api={backend.api} />);
     await selectFile(2); await screen.findByLabelText("音量");
@@ -135,6 +146,7 @@ describe("two-phase preview ownership", () => {
     render(<App api={backend.api} />);
     await selectFile(2);
     const old = await screen.findByLabelText("音频预览");
+    await waitFor(() => expect(old).toHaveAttribute("src", "asset://localhost/E:/preview-2.wav"));
     fireEvent.canPlay(old);
     await act(async () => {});
     expect(vi.mocked(HTMLMediaElement.prototype.play).mock.instances).toEqual([old]);

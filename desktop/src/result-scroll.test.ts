@@ -43,7 +43,7 @@ it("does not starve the last position under continuous events", () => {
   }
   expect(test.notified).toHaveBeenCalledTimes(4);
   expect(test.persist).toHaveBeenCalledTimes(4);
-  expect(test.persist).toHaveBeenLastCalledWith("root", 20);
+  expect(test.persist).toHaveBeenLastCalledWith("root", { offset: 0, scroll_top: 20, selected_id: null });
   expect(test.columns.focused().view.scrollTop).toBe(20);
   expect(vi.getTimerCount()).toBe(0);
 });
@@ -65,7 +65,7 @@ it("keeps the pending position across unrelated view updates", () => {
   test.columns.setView(test.handle, (view) => ({ ...view, query: "draft", results: [...view.results] }));
   vi.advanceTimersByTime(150);
   expect(test.columns.focused().view).toMatchObject({ query: "draft", scrollTop: 97 });
-  expect(test.persist).toHaveBeenCalledExactlyOnceWith("root", 97);
+  expect(test.persist).toHaveBeenCalledExactlyOnceWith("root", { offset: 0, scroll_top: 97, selected_id: null });
 });
 
 it("flushes and clears all timers before invalidation without replaying callbacks", () => {
@@ -76,6 +76,6 @@ it("flushes and clears all timers before invalidation without replaying callback
   const before = test.notified.mock.calls.length;
   vi.advanceTimersByTime(1000);
   expect(test.notified).toHaveBeenCalledTimes(before);
-  expect(test.persist).toHaveBeenCalledExactlyOnceWith("root", 97);
+  expect(test.persist).toHaveBeenCalledExactlyOnceWith("root", { offset: 0, scroll_top: 97, selected_id: null });
   expect(vi.getTimerCount()).toBe(0);
 });

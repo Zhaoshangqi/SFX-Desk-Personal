@@ -19,7 +19,7 @@ export default function RetrievalStatus({ retrieval, pending, hasSnapshot }: { r
       {pending ? <span>正在检索，新的筛选统计尚未返回。{hasSnapshot ? "以下仍为上次快照。" : ""}</span> : null}
       {retrieval ? <>
         <span>本次请求：{{ all: "全部候选", auto: "智能筛选（自研）", manual: "指定相似度", focused: "智能精选", fast: "快速搜索（近似候选）" }[retrieval.requestedMode]} · {retrieval.applied ? "已筛选" : "未筛选"} · 候选 {retrieval.candidateCount.toLocaleString()} · 保留 {retrieval.acceptedCount.toLocaleString()} · 排除 {retrieval.excludedCount.toLocaleString()} · <span title={retrieval.threshold !== null ? `CLAP 精确下限：${retrieval.threshold}` : undefined}>{retrieval.threshold !== null ? `CLAP ≥ ${retrieval.threshold.toFixed(4)}` : "无适用阈值"}</span></span>
-        {retrieval.resultLimit ? <span>筛选通过 {retrieval.matchedBeforeLimit?.toLocaleString()} 条；返回前 {retrieval.resultLimit.toLocaleString()} 条。需要完整结果可选“全部候选”。</span> : null}
+        {retrieval.resultLimit && (retrieval.matchedBeforeLimit ?? 0) > retrieval.acceptedCount ? <span>筛选通过 {retrieval.matchedBeforeLimit?.toLocaleString()} 条；仅返回前 {retrieval.acceptedCount.toLocaleString()} 条。</span> : null}
         {fallback ? <span>{reasons[retrieval.reason]}</span> : null}
         {retrieval.acceptedCount === 0 ? <span>{retrieval.applied ? "本次筛选保留 0 条；不补齐" : "本次范围内返回 0 条"}</span> : null}
         <small>CLAP 不是概率；计数不是人工相关性。</small>

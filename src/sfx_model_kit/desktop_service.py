@@ -897,16 +897,16 @@ class DesktopService:
         from .waveform_thumbnail import waveform_thumbnail
         return waveform_thumbnail(self, file_id)
 
-    def preview(self, file_id, phase="complete", source_identity=None, start=None, end=None):
+    def preview(self, file_id, phase="complete", source_identity=None, start=None, end=None, reverse=False):
         if phase == "region":
             from .region_preview import region_preview
-            return region_preview(self, file_id, start, end, source_identity)
+            return region_preview(self, file_id, start, end, source_identity, reverse=reverse)
         from .request_context import checkpoint
         from .audio_clips import source_identity as identify_source
         from .waveform_preview import waveform_preview
         if phase not in ("complete", "waveform"):
             raise ValueError("Invalid preview phase")
-        if start is not None or end is not None:
+        if start is not None or end is not None or reverse is not False:
             raise ValueError("Preview ranges require the region phase")
         if source_identity is not None and (not isinstance(source_identity, str) or not re.fullmatch("[0-9a-f]{64}", source_identity)):
             raise ValueError("Invalid preview source identity")
@@ -1157,6 +1157,10 @@ class DesktopService:
                 self.reference_uploads.close()
 
     def dispatch(self, method: str, params: dict):
+        if method == "package_cover":
+            from .package_cover import package_cover
+
+            return package_cover(self.database, **params)
         if method in ("library_health", "preview_library_mapping"):
             from .library_health import library_health, preview_library_mapping
 

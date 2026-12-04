@@ -202,7 +202,7 @@ describe("SFX Desk standalone shell", () => {
 
     await waitFor(() => expect(api.scanLibrary).toHaveBeenCalledWith("E:\\Personal SFX"));
     expect(await screen.findByText("Heavy Metal Door Slam.wav")).toBeVisible();
-    expect(screen.getByText("2 个素材已建立元数据索引")).toBeVisible();
+    expect(screen.getByText("1 个库 · 2 个素材")).toBeVisible();
 
     await user.clear(screen.getByRole("searchbox", { name: "搜索音效" }));
     await user.type(screen.getByRole("searchbox", { name: "搜索音效" }), "metal door{enter}");

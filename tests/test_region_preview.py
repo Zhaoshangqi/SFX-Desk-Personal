@@ -92,6 +92,19 @@ def test_region_fades_nonzero_hard_cut_endpoints_to_zero(region_case):
     assert (proxy.read_bytes(), metadata.read_bytes()) == before
 
 
+def test_reverse_audition_reverses_selected_frames_and_has_a_distinct_cache_key(region_case):
+    service, proxy, metadata, samples = region_case
+    before = proxy.read_bytes(), metadata.read_bytes()
+    forward, reverse = audition(service), audition(service, reverse=True)
+    assert reverse["reversed"] is True
+    assert reverse["previewPath"] != forward["previewPath"]
+    actual, rate = sf.read(reverse["previewPath"], dtype="int16", always_2d=True)
+    assert rate == 48000
+    np.testing.assert_array_equal(actual, expected_audition_samples(samples[6000:132000][::-1]))
+    assert audition(service, reverse=True) == reverse
+    assert (proxy.read_bytes(), metadata.read_bytes()) == before
+
+
 def test_interior_block_skips_fade_array_allocation(monkeypatch):
     from sfx_model_kit import region_preview
 

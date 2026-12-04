@@ -16,6 +16,10 @@ from .request_context import checkpoint
 ROW_TYPE = np.dtype([("id", "<i8"), ("score", "<f8"), ("keyword", "<f8"), ("semantic", "<f8")])
 
 
+class SearchSnapshotUnavailable(ValueError):
+    pass
+
+
 @dataclass(frozen=True)
 class SearchSnapshot:
     token: str
@@ -48,7 +52,7 @@ class SearchSessions:
         with self.lock:
             self.prune()
             if not isinstance(token, str) or token not in self.snapshots:
-                raise ValueError("搜索结果快照已过期或服务已重启，请取消结果内搜索后重新搜索；未扩大搜索范围")
+                raise SearchSnapshotUnavailable("搜索结果快照已过期或服务已重启，请取消结果内搜索后重新搜索；未扩大搜索范围")
             self.snapshots.move_to_end(token)
             return self.snapshots[token]
 

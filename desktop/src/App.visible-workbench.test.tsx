@@ -16,6 +16,7 @@ function harness() {
     if (method === "facets") return { categories: [{ catid: "AIR", category: "Air", subcategory: "Air", categoryZh: "气体", subcategoryZh: "空气", count: 3 }], history: [] };
     if (method === "search") return { sessionId: `session-${++serial}`, results: [{ id: 1, libraryId: "air", path: "E:\\fixture\\air.wav", parentPath: "E:\\fixture", fileName: "air.wav", extension: "wav", sizeBytes: 100, ucsCatid: "AIR", description: "A gentle wind" }], total: 3, totalIsExact: true, elapsedMs: 1, hasMore: false, withinResults: Boolean(params.within_session) };
     if (method === "detail") return {};
+    if (method === "package_cover") return { packageName: "Air Foley Pack", src: "data:image/webp;base64,c2FtcGxl" };
     return null;
   });
   const api = { request, listLibraries: async () => [{ id: "air", name: "Air", rootPath: "E:\\fixture", fileCount: 3, status: "ready" }], inspectSoundSeekerIndex: async () => ({ detected: false, libraries: [] }) } as unknown as DesktopApi;
@@ -24,6 +25,17 @@ function harness() {
 
 beforeEach(() => localStorage.clear());
 
+it("shows the selected sound pack's original cover above the file details", async () => {
+  localStorage.setItem("sfx-desk-library-cover:air", "data:image/webp;base64,b2xk");
+  render(<App api={harness().api} />);
+  fireEvent.click(await screen.findByRole("button", { name: "选择 air.wav" }));
+  const details = screen.getByRole("complementary", { name: "音效详情" });
+  const cover = await within(details).findByRole("img", { name: "Air Foley Pack 封面" });
+  expect(cover).toHaveAttribute("src", "data:image/webp;base64,c2FtcGxl");
+  expect(cover.compareDocumentPosition(within(details).getByText("文件信息")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(within(details).queryByRole("button", { name: /设置音效库封面|更换音效库封面/ })).not.toBeInTheDocument();
+});
+
 it("clears an executed library scope without accidentally submitting unrelated filter drafts", async () => {
   const backend = harness();
   render(<App api={backend.api} />);
@@ -31,6 +43,7 @@ it("clears an executed library scope without accidentally submitting unrelated f
   fireEvent.click(screen.getByRole("tab", { name: "路径" }));
   fireEvent.click(screen.getByRole("button", { name: "选择目录 Air" }));
   await waitFor(() => expect(backend.searches()).toHaveLength(2));
+  fireEvent.click(screen.getByRole("button", { name: "更多筛选" }));
   fireEvent.change(screen.getByLabelText("格式筛选"), { target: { value: "mp3" } });
   expect(within(screen.getByRole("region", { name: "当前生效条件" })).queryByRole("button", { name: "清除格式筛选" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "清除音效库筛选" }));
@@ -39,17 +52,26 @@ it("clears an executed library scope without accidentally submitting unrelated f
   expect(backend.searches()[2]).not.toHaveProperty("within_session");
 });
 
-it("keeps common controls and file location visible without a floating disclosure", async () => {
-  const { container } = render(<App api={harness().api} />);
+it("keeps common controls and scope visible while secondary options are collapsed", async () => {
+  render(<App api={harness().api} />);
   await screen.findByRole("button", { name: "选择 air.wav" });
-  expect(screen.getByLabelText("结果排序").closest("details")).toBeNull();
-  expect(screen.getByLabelText("格式筛选").closest("details")).toBeNull();
+  expect(screen.getByLabelText("结果排序")).toBeVisible();
+  const more = screen.getByRole("button", { name: "更多筛选" });
+  expect(more).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("combobox", { name: "格式筛选" })).not.toBeInTheDocument();
   expect(screen.getByRole("searchbox", { name: "结果内搜索" })).toBeVisible();
   expect(screen.getByRole("region", { name: "当前生效条件" })).toBeVisible();
-  expect(container.querySelector(".workbench-advanced")).toBeNull();
+  fireEvent.click(more);
+  expect(more).toHaveAttribute("aria-expanded", "true");
+  fireEvent.change(screen.getByRole("combobox", { name: "格式筛选" }), { target: { value: "mp3" } });
+  fireEvent.click(more);
+  expect(screen.queryByRole("combobox", { name: "格式筛选" })).not.toBeInTheDocument();
+  fireEvent.click(more);
+  expect(screen.getByRole("combobox", { name: "格式筛选" })).toHaveValue("mp3");
   fireEvent.click(screen.getByRole("button", { name: "选择 air.wav" }));
   const details = screen.getByRole("complementary", { name: "音效详情" });
-  expect(within(details).getByText("E:\\fixture\\air.wav").closest("details")).toBeNull();
+  const location = within(details).getByText("E:\\fixture\\air.wav").closest("details");
+  expect(location).not.toHaveAttribute("open");
 });
 
 it("opens batch and index workspaces without overlaying the results", async () => {

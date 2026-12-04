@@ -11,6 +11,7 @@ impl PublicError {
         Self {
             code: match code {
                 "RequestCancelled" => "request_cancelled",
+                "SearchSnapshotUnavailable" => "search_snapshot_unavailable",
                 "HistoryQueueFull" => "history_queue_full",
                 "HistoryUnavailable" => "history_unavailable",
                 "HistoryClosed" => "history_closed",

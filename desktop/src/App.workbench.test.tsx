@@ -6,7 +6,8 @@ import type { DesktopApi } from "./lib/backend";
 import { emptyOrganization } from "./organization-model";
 
 const playerRenders = vi.hoisted(() => [] as { fileId: number; path: string; signal: number }[]);
-vi.mock("./WaveformPlayer", () => ({ default: ({ file, preview, autoPlaySignal = 0 }: { file: AudioFileRecord; preview: { path: string }; autoPlaySignal?: number }) => {
+vi.mock("./WaveformPlayer", () => ({ default: ({ file, preview, autoPlaySignal = 0, placeholder }: { file: AudioFileRecord; preview: { path: string }; autoPlaySignal?: number; placeholder?: boolean }) => {
+  if (placeholder) return null;
   playerRenders.push({ fileId: file.id, path: preview.path, signal: autoPlaySignal });
   return <div aria-label="测试播放器" data-file={file.id} data-path={preview.path} data-signal={autoPlaySignal} />;
 } }));

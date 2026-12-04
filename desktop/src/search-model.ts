@@ -119,6 +119,13 @@ export function nodePageRequest(node: SearchNode, offset = node.offset) {
   return node.sessionId ? snapshotRequest(node.sessionId, offset) : nodeSnapshotRequest(node, offset);
 }
 
+export function isExpiredSearchSnapshot(reason: unknown): boolean {
+  if (typeof reason !== "object" || reason === null) return false;
+  if ("code" in reason && reason.code === "search_snapshot_unavailable") return true;
+  // Accept the exact legacy worker message during a paired-app upgrade.
+  return "message" in reason && reason.message === "搜索结果快照已过期或服务已重启，请取消结果内搜索后重新搜索；未扩大搜索范围";
+}
+
 export function nodeParentRequest(node: Pick<SearchNode, "id" | "sessionId" | "durable">) {
   if (node.durable) return { within_tree_node_id: node.id };
   if (!node.sessionId) throw new Error("父搜索快照不可用，不能扩大搜索范围");
