@@ -1,5 +1,7 @@
-from pathlib import Path
+import ctypes
 import gc
+import os
+from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
@@ -8,9 +10,28 @@ import pytest
 from sfx_model_kit.native_cpu_session import NativeCpuSession
 
 
-@pytest.fixture
-def model():
-    return Path(__file__).resolve().parents[1] / 'portable-candidates/prepared-cold-20260923-v25/SFX Desk Personal/resources/models/onnx/quantized/clap_text_encoder_f16.prepared.ort'
+pytestmark = pytest.mark.skipif(
+    not hasattr(ctypes, 'WinDLL') or ort.__version__ != '1.23.2',
+    reason='Native CPU bridge requires Windows ONNX Runtime 1.23.2',
+)
+
+
+@pytest.fixture(scope='module')
+def model(tmp_path_factory):
+    packaged = Path(__file__).resolve().parents[1] / 'models/onnx/quantized/clap_text_encoder_f16.onnx'
+    source = Path(os.environ.get('SFX_NATIVE_CPU_TEST_MODEL', packaged))
+    if not source.is_file():
+        pytest.fail('Load the CLAP text model with Git LFS or set SFX_NATIVE_CPU_TEST_MODEL')
+    with source.open('rb') as stream:
+        if stream.read(50).startswith(b'version https://git-lfs.github.com/spec/v1'):
+            pytest.fail('Load the CLAP text model with Git LFS or set SFX_NATIVE_CPU_TEST_MODEL')
+    target = tmp_path_factory.mktemp('native_cpu_model') / 'text.ort'
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 4
+    options.optimized_model_filepath = str(target)
+    options.add_session_config_entry('session.save_model_format', 'ORT')
+    ort.InferenceSession(str(source), options, providers=['CPUExecutionProvider'])
+    return target
 
 
 @pytest.mark.parametrize('mapped', [False, True])
@@ -55,8 +76,8 @@ def test_bad_model_is_reported_without_native_crash(tmp_path):
         NativeCpuSession(path, ort.SessionOptions())
 
 
-def test_parallel_execution_is_not_silently_ignored(model):
+def test_parallel_execution_is_not_silently_ignored(tmp_path):
     options = ort.SessionOptions()
     options.execution_mode = ort.ExecutionMode.ORT_PARALLEL
     with pytest.raises(ValueError, match='sequential'):
-        NativeCpuSession(model, options)
+        NativeCpuSession(tmp_path / 'unused.ort', options)

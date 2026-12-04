@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
+import { open, type OpenDialogOptions } from "@tauri-apps/plugin-dialog";
 import { NativeTransfers } from "./native-transfer";
 import type { DiagnosticExport, NativeDiagnostics } from "../native-diagnostics";
 import type { StartupCatalogPreview } from "../startup-preview";
@@ -50,6 +50,11 @@ const transferOperation = (method: "transfer_files" | "transfer_clip", params: R
   }), { cancelBeforeStart: operation.cancelBeforeStart });
 };
 
+async function chooseSinglePath(options: Omit<OpenDialogOptions, "multiple">): Promise<string | null> {
+  const selected = await open({ ...options, multiple: false });
+  return typeof selected === "string" ? selected : null;
+}
+
 export const desktopApi: DesktopApi = {
   openQuickSearch() {
     return invoke<void>("open_quick_search").catch((error: unknown) => { throw requestError(error); });
@@ -57,9 +62,8 @@ export const desktopApi: DesktopApi = {
   diagnostics() {
     return invoke<NativeDiagnostics>("worker_diagnostics").catch((error: unknown) => { throw requestError(error); });
   },
-  async chooseDiagnosticDirectory() {
-    const selected = await open({ directory: true, multiple: false, title: "选择诊断导出目录（非 C 盘）" });
-    return typeof selected === "string" ? selected : null;
+  chooseDiagnosticDirectory() {
+    return chooseSinglePath({ directory: true, title: "选择诊断导出目录（非 C 盘）" });
   },
   exportDiagnostics(directory) {
     return invoke<DiagnosticExport>("export_diagnostics", { directory }).catch((error: unknown) => { throw requestError(error); });
@@ -78,17 +82,14 @@ export const desktopApi: DesktopApi = {
   scheduledRequest<Result>(method: string, params: Record<string, unknown>, scope: RequestScope, owner?: string) {
     return scheduleRequest<Result>(invoke, method, params, scope, owner);
   },
-  async chooseExport() {
-    const selected = await open({ directory: true, multiple: false, title: "选择导出目录" });
-    return typeof selected === "string" ? selected : null;
+  chooseExport() {
+    return chooseSinglePath({ directory: true, title: "选择导出目录" });
   },
-  async chooseBackup() {
-    const selected = await open({ multiple: false, title: "选择个人记录备份", filters: [{ name: "SFX Desk 个人备份", extensions: ["sfxbackup"] }] });
-    return typeof selected === "string" ? selected : null;
+  chooseBackup() {
+    return chooseSinglePath({ title: "选择个人记录备份", filters: [{ name: "SFX Desk 个人备份", extensions: ["sfxbackup"] }] });
   },
-  async chooseReference() {
-    const selected = await open({ multiple: false, title: "选择用于相似检索的外部音频", filters: [{ name: "参考音频（最多30MiB）", extensions: ["wav", "mp3", "flac", "aif", "aiff", "ogg"] }] });
-    return typeof selected === "string" ? selected : null;
+  chooseReference() {
+    return chooseSinglePath({ title: "选择用于相似检索的外部音频", filters: [{ name: "参考音频（最多30MiB）", extensions: ["wav", "mp3", "flac", "aif", "aiff", "ogg"] }] });
   },
   revealFile(fileId) {
     return invoke<void>("reveal_file", { fileId }).catch((error: unknown) => { throw requestError(error); });
@@ -99,13 +100,8 @@ export const desktopApi: DesktopApi = {
   transferClip(token, clipboard) {
     return transferOperation("transfer_clip", { token, clipboard });
   },
-  async chooseLibrary() {
-    const selected = await open({
-      directory: true,
-      multiple: false,
-      title: "选择本地音效素材库",
-    });
-    return typeof selected === "string" ? selected : null;
+  chooseLibrary() {
+    return chooseSinglePath({ directory: true, title: "选择本地音效素材库" });
   },
   inspectSoundSeekerIndex() {
     return invoke<SoundSeekerIndexStatus>("inspect_soundseeker_index");

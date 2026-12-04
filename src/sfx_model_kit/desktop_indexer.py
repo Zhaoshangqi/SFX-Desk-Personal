@@ -15,7 +15,6 @@ from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 import numpy as np
-import soundfile as sf
 
 from .desktop_store import SPACE, connect, now, put_details, validate_matrix
 from .runtime import ClapRuntime

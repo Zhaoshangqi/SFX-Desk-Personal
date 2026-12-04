@@ -275,16 +275,9 @@ pub fn search_audio_files(
          LIMIT ?2",
     )?;
     let rows = statement.query_map(params![fts_query, bounded_limit], |row| {
-        Ok(AudioFileRecord {
-            id: row.get(0)?,
-            library_id: row.get(1)?,
-            path: row.get(2)?,
-            file_name: row.get(3)?,
-            extension: row.get(4)?,
-            parent_path: row.get(5)?,
-            size_bytes: row.get::<_, i64>(6)?.max(0) as u64,
-            score: Some(-row.get::<_, f64>(7)?),
-        })
+        let mut record = map_audio_row_without_score(row)?;
+        record.score = Some(-row.get::<_, f64>(7)?);
+        Ok(record)
     })?;
     rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
 }

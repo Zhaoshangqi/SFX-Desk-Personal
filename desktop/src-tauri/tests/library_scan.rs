@@ -35,6 +35,14 @@ fn scans_supported_files_and_searches_filename_without_touching_sources() {
 
     let browse_results = search_audio_files(&connection, "", 20).expect("browse");
     assert_eq!(browse_results.len(), 2);
+    let browsed_door = browse_results
+        .iter()
+        .find(|record| record.id == results[0].id)
+        .expect("door appears in the unscored browse");
+    assert_eq!(browsed_door.path, results[0].path);
+    assert_eq!(browsed_door.size_bytes, results[0].size_bytes);
+    assert_eq!(browsed_door.score, None);
+    assert!(results[0].score.is_some_and(|score| score > 0.0));
     assert_eq!(fs::read(&door).expect("door after scan"), door_before);
 }
 

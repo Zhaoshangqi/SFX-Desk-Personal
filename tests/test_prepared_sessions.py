@@ -8,7 +8,7 @@ from sfx_model_kit import prepared_sessions as prepared
 
 
 def test_native_pair_loads_concurrently_in_input_order(monkeypatch):
-    monkeypatch.setenv('SFX_NATIVE_CPU_SESSION', '1')
+    monkeypatch.setattr(prepared, 'native_enabled', lambda: True)
     barrier = threading.Barrier(2)
     def load(path, options, providers):
         barrier.wait(timeout=5)
@@ -29,7 +29,7 @@ def test_default_pair_retains_serial_loading(monkeypatch):
 
 
 def test_failed_pair_joins_and_closes_successful_session(monkeypatch):
-    monkeypatch.setenv('SFX_NATIVE_CPU_SESSION', '1')
+    monkeypatch.setattr(prepared, 'native_enabled', lambda: True)
     barrier = threading.Barrier(2)
     closed = []
     class Session:

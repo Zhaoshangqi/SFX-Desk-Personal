@@ -1,4 +1,3 @@
-import hashlib
 import json
 import logging
 import os
@@ -9,15 +8,11 @@ from threading import Lock
 import numpy as np
 import onnxruntime as ort
 
+from .paths import file_sha256 as digest
 from .request_context import checkpoint, RequestCancelled
 
 
 RECIPE = 'cubic-align-corners-f32-signedzero-reflect-gather-v1'
-
-
-def digest(path):
-    with path.open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
 def identity(path):

@@ -14,6 +14,8 @@ from pathlib import Path, PureWindowsPath
 
 import numpy as np
 
+from .paths import file_sha256 as digest
+
 SPACE = "clap-lora-v3"
 ENCODER = "clap-audio-v2-b1fix"
 DIMENSION = 512
@@ -21,11 +23,6 @@ DIMENSION = 512
 
 def now() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def digest(path: Path) -> str:
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 @contextmanager

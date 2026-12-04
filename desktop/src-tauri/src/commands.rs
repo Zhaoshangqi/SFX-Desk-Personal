@@ -50,16 +50,7 @@ pub async fn export_diagnostics(
 pub async fn inspect_soundseeker_index() -> Result<SoundSeekerIndexStatus, PublicError> {
     #[cfg(feature = "portable-distribution")]
     {
-        Ok(SoundSeekerIndexStatus {
-            detected: false,
-            index_root: None,
-            library_count: 0,
-            discovered_count: 0,
-            browsable_count: 0,
-            searchable_count: 0,
-            ready_for_import: false,
-            libraries: Vec::new(),
-        })
+        Ok(SoundSeekerIndexStatus::not_detected())
     }
     #[cfg(not(feature = "portable-distribution"))]
     {

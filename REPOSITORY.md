@@ -1,6 +1,6 @@
-# SFX Desk Personal 项目备份
+# SFX Desk Personal 仓库归档说明（2026-11-16）
 
-本仓库保存 2026-11-16 的完整项目源码、前端、Rust 原生代码、测试、脚本、文档、模型和当前使用的 Windows 程序。
+本页说明 2026-11-16 的归档范围：源码、前端、Rust 原生代码、测试、脚本、文档、模型，以及当时使用的 Windows 程序。现行安装和开发入口见 [README](README.md)。
 
 ## 拉取和运行
 
@@ -24,7 +24,7 @@ git lfs fsck
 - `src/`、`desktop/`、`native/`：后端、前端和原生实现。
 - `tests/`、`scripts/`、`docs/`、`reports/`：测试、构建/维护脚本、文档和已有验证报告。
 - `models/`：项目模型、分词器、翻译模型、工具和许可说明。
-- `distribution/windows-x64/`：从 `F:\SFX-Desk-Personal\app-library-controls-v31` 复制的当前程序、当前 worker 和随包模型。没有重新编译，也不代表已在新电脑验收。
+- `distribution/windows-x64/`：从 `F:\SFX-Desk-Personal\app-library-controls-v31` 归档的当时程序、worker 和随包模型。没有重新编译，也不代表已在新电脑验收。
 - `distribution/manifest.json`：随包每个文件的大小和 SHA-256，记录复制来源及排除的本机数据库绑定。
 - 原有 `Start-SFX-Desk*.cmd` 保留历史机器的 F 盘入口；新电脑使用 `Run-SFX-Desk.cmd`。
 

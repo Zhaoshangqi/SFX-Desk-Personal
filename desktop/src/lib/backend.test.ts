@@ -63,6 +63,24 @@ it("selects a single supported external audio path without uploading bytes", asy
   expect(await desktopApi.chooseReference!()).toBeNull();
 });
 
+it.each([
+  [desktopApi.chooseDiagnosticDirectory!, { directory: true, multiple: false, title: "选择诊断导出目录（非 C 盘）" }],
+  [desktopApi.chooseExport!, { directory: true, multiple: false, title: "选择导出目录" }],
+  [desktopApi.chooseLibrary, { directory: true, multiple: false, title: "选择本地音效素材库" }],
+  [desktopApi.chooseBackup!, { multiple: false, title: "选择个人记录备份", filters: [{ name: "SFX Desk 个人备份", extensions: ["sfxbackup"] }] }],
+] as const)("preserves the options and outcome of each single-path dialog", async (choose, options) => {
+  vi.mocked(open).mockResolvedValueOnce("E:\\picked");
+  await expect(choose()).resolves.toBe("E:\\picked");
+  expect(open).toHaveBeenLastCalledWith(options);
+
+  vi.mocked(open).mockResolvedValueOnce(null);
+  await expect(choose()).resolves.toBeNull();
+
+  const failure = new Error("Dialog unavailable");
+  vi.mocked(open).mockRejectedValueOnce(failure);
+  await expect(choose()).rejects.toBe(failure);
+});
+
 it("routes file and clip drags through the same cancellable native intent adapter", async () => {
   let finish!: (value: unknown) => void;
   vi.mocked(invoke).mockImplementation((method) => method === "create_transfer_intent" ? Promise.resolve({ id: crypto.randomUUID() }) : method === "transfer_files" ? new Promise((resolve) => { finish = resolve; }) : Promise.resolve(undefined));

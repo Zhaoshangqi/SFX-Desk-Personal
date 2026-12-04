@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from .audio import resolve_ffmpeg
-from .desktop_store import DIMENSION, SPACE, connect, digest, import_soundseeker, initialize, now, rebase_managed_generations, verify_models
+from .desktop_store import DIMENSION, SPACE, connect, digest, import_soundseeker, initialize, rebase_managed_generations, verify_models
 from .runtime import ClapRuntime
 from .ucs import UCSModels
 from .translation import LocalTranslator, contains_chinese, translate_search_text

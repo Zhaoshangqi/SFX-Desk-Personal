@@ -52,7 +52,7 @@ pub struct SoundSeekerIndexStatus {
 }
 
 impl SoundSeekerIndexStatus {
-    fn not_detected() -> Self {
+    pub(crate) fn not_detected() -> Self {
         Self {
             detected: false,
             index_root: None,
