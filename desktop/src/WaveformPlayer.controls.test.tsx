@@ -175,6 +175,60 @@ describe("selection-authoritative transport", () => {
 });
 
 describe("Space owns transport rather than focused controls", () => {
+  it.each([false, true])("resumes whole-file playback and seeks without stopping (reverse=%s)", async (reversed) => {
+    const { props, main, region } = setup();
+    if (reversed) {
+      vi.mocked(props.api.request!).mockResolvedValue({ ...clip, previewPath: "E:/reverse-proxy.wav", reversed: true });
+      fireEvent.click(screen.getByRole("button", { name: "反向" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    }
+    const audio = reversed ? region : main;
+    await space();
+    audio.currentTime = .25;
+    fireEvent.timeUpdate(audio);
+    await space();
+    expect(audio.paused).toBe(true);
+    await space();
+    expect(audio.paused).toBe(false);
+    expect(audio.currentTime).toBe(.25);
+
+    const waveform = surface();
+    fireEvent.pointerDown(waveform, { button: 0, buttons: 1, clientX: 60 });
+    if (reversed) expect(region).toHaveAttribute("src", "E:/reverse-proxy.wav");
+    fireEvent.pointerUp(waveform, { button: 0, clientX: 60 });
+    expect(audio.currentTime).toBe(.6);
+    expect(audio.paused).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "停止" }));
+    await flush();
+    expect(audio.paused).toBe(true);
+    expect(audio.currentTime).toBe(0);
+  });
+
+  it.each(["selection", "whole"])("plays and pauses the reversed %s with Space while Reverse keeps focus", async (scope) => {
+    const { props, main, region } = setup();
+    vi.mocked(props.api.request!).mockResolvedValue({ ...clip, token: "reverse-token", previewPath: "E:/reverse-proxy.wav", reversed: true });
+    if (scope === "selection") bounds();
+    const reverse = screen.getByRole("button", { name: "反向" });
+    reverse.focus(); fireEvent.click(reverse);
+    expect(reverse).toHaveFocus();
+    expect(reverse).toHaveAttribute("aria-pressed", "true");
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(region).toHaveAttribute("src", "E:/reverse-proxy.wav");
+
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    await user.keyboard("[Space>3/]");
+    expect(reverse).toHaveAttribute("aria-pressed", "true");
+    expect(vi.mocked(HTMLMediaElement.prototype.play).mock.instances).toEqual([region]);
+    expect(region.paused).toBe(false);
+    expect(main.paused).toBe(true);
+    await user.keyboard("[Space]");
+    expect(reverse).toHaveAttribute("aria-pressed", "true");
+    expect(region.paused).toBe(true);
+    await user.keyboard("[Enter]");
+    expect(reverse).toHaveAttribute("aria-pressed", "false");
+  });
+
   it.each(["button", "role-button", "checkbox"])("intercepts Space on a nested history-tree %s without activating its action", async (kind) => {
     const user = userEvent.setup({ delay: null });
     const { main, region } = setup(); await prepare(); vi.useRealTimers();

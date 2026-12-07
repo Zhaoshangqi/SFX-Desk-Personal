@@ -92,6 +92,7 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
     preparedClips.current = { source: sourceKey, api, entries: new Map() };
   }
   const reverse = reverseSource === sourceKey;
+  const wholeFileReverse = reverse && !selection;
   const playRange = selection ?? (reverse ? { start: 0, end: preview.duration } : null);
   const sourceMatches = preview.fileId === undefined || preview.fileId === file.id;
   const sourceAvailable = active && sourceMatches && file.available !== false;
@@ -112,9 +113,11 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
   const percent = (time: number) => (time - view.start) / span * 100;
   const validRange = (range: Range) => Number.isFinite(range.start) && Number.isFinite(range.end) && range.start >= 0 && range.end <= preview.duration + .000001 && range.end > range.start;
   const invalidBoundary = draftStart === "" || draftEnd === "" || !validRange({ start: Number(draftStart), end: Number(draftEnd) });
-  const ready = Boolean(sourceMatches && preview.sourceIdentity && playRange && validRange(playRange) && selectionKey && clip?.key === selectionKey && clip.value.token && !gesturing && !invalidBoundary);
+  const clipReady = Boolean(sourceMatches && preview.sourceIdentity && playRange && validRange(playRange) && selectionKey && clip?.key === selectionKey && clip.value.token && !invalidBoundary);
+  const ready = clipReady && !gesturing;
   const prepareError = preparation?.key === selectionKey ? preparation.error : "";
-  const auditionAllowed = sourceAvailable && Boolean(playRange && validRange(playRange)) && !gesturing && !invalidBoundary;
+  const auditionAvailable = sourceAvailable && Boolean(playRange && validRange(playRange)) && !invalidBoundary;
+  const auditionAllowed = auditionAvailable && !gesturing;
   const regionRoute = useRef({ key: selectionKey, api, fast: false });
   if (regionRoute.current.key !== selectionKey || regionRoute.current.api !== api) {
     regionRoute.current = { key: selectionKey, api, fast: Boolean(api.scheduledRequest && preview.path && preview.sourceIdentity) };
@@ -124,8 +127,9 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
     regionRoute.current.fast = true;
   }
   const fastRegion = regionRoute.current.fast;
-  const regionPreview = useRegionPreview(api, selectionKey, fastRegion && auditionAllowed, file.id, preview.sourceIdentity, playRange, reverse);
-  const regionPath = fastRegion ? regionPreview.value?.previewPath : ready ? clip?.value.previewPath : undefined;
+  // A click starts a pointer gesture before it seeks. Keep the whole-file proxy loaded until the range actually changes.
+  const regionPreview = useRegionPreview(api, selectionKey, fastRegion && auditionAvailable && (wholeFileReverse || !gesturing), file.id, preview.sourceIdentity, playRange, reverse);
+  const regionPath = fastRegion ? regionPreview.value?.previewPath : clipReady && (wholeFileReverse || !gesturing) ? clip?.value.previewPath : undefined;
   const regionPlayable = auditionAllowed && Boolean(regionPath);
   const canQueueRegion = fastRegion && auditionAllowed && !regionPreview.error;
   const canStartPlayback = !invalidBoundary && !gesturing && (playRange ? regionPlayable : playable);
@@ -245,6 +249,12 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
   }, [selectionKey, gesturing, invalidBoundary, api, sourceKey, sourceAvailable, prepareAttempt]);
 
   const seek = (time: number) => {
+    const value = Math.max(0, Math.min(preview.duration, time));
+    if (wholeFileReverse && playbackTarget.current === "region" && regionRef.current) {
+      regionRef.current.currentTime = value;
+      setPosition(value);
+      return;
+    }
     pendingRegion.current = ""; setWaitingForRegion(false);
     playbackSequence.current++;
     audition.current.pending = false;
@@ -253,7 +263,6 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
     if (playbackTarget.current === "region") setPlaying(false);
     playbackTarget.current = "main";
     regionRef.current?.pause(); setPlayingRegion(false);
-    const value = Math.max(0, Math.min(preview.duration, time));
     if (audioRef.current) audioRef.current.currentTime = value;
     setPosition(value);
   };
@@ -334,6 +343,7 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
   };
   const startPlayback = async (element: HTMLAudioElement, target: "main" | "region", restart: boolean) => {
     if (!mounted.current || !canStartPlayback || target === "main" && playRange || target === "region" && !regionPlayable) return;
+    const initialSeek = target === "region" && wholeFileReverse && playbackTarget.current !== "region" ? position.current : null;
     pendingRegion.current = ""; setWaitingForRegion(false);
     audition.current.pending = false;
     const epoch = ++playbackSequence.current;
@@ -350,6 +360,7 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
       try {
         const resumed = audioEnvelope.prepare(element);
         if (restart || element.ended) element.currentTime = 0;
+        else if (initialSeek !== null) element.currentTime = initialSeek;
         setPosition((target === "region" ? playRange?.start ?? 0 : 0) + element.currentTime);
         await Promise.all([resumed, element.play()]);
         if (!mounted.current || epoch !== playbackSequence.current) {
@@ -372,7 +383,7 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
       if (canQueueRegion) { pendingRegion.current = selectionKey; setWaitingForRegion(true); }
       return;
     }
-    return startPlayback(region, "region", true);
+    return startPlayback(region, "region", !wholeFileReverse);
   };
   useEffect(() => {
     if (pendingRegion.current !== selectionKey) return;
@@ -509,13 +520,13 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
       <label>入点 <input aria-label="选区起点（秒）" type="number" min="0" max={preview.duration} step="0.001" value={draftStart} onChange={(event) => editBoundary("start", event.target.value)} /></label>
       <label>出点 <input aria-label="选区终点（秒）" type="number" min="0" max={preview.duration} step="0.001" value={draftEnd} onChange={(event) => editBoundary("end", event.target.value)} /></label>
       {selection ? <span>{`选区 ${(selection.end - selection.start).toFixed(3)} s`}</span> : null}
-      <button type="button" disabled={!regionPlayable && !canQueueRegion} title={regionBlock || "每次从选区起点播放；仅勾选循环后重复"} onClick={() => { void playRegion(); }}>播放选区</button>
+      <button type="button" disabled={!selection || !regionPlayable && !canQueueRegion} title={!selection ? "请先选择选区" : regionBlock || "每次从选区起点播放；仅勾选循环后重复"} onClick={() => { void playRegion(); }}>播放选区</button>
       <button type="button" title="停止试听并回到选区起点；无选区时回到文件开头" onClick={() => { pausePlayback(() => { if (regionRef.current) regionRef.current.currentTime = 0; seek(selection?.start ?? 0); }); }}>停止</button>
       <label title="单击或 Enter 切换循环；Space 只播放 / 暂停"><input type="checkbox" checked={loop} onChange={(event) => setLoop(event.target.checked)} onKeyDown={(event) => {
         if (event.key === "Enter" && !event.repeat && !event.nativeEvent.isComposing && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) { event.preventDefault(); setLoop((value) => !value); }
       }} />循环选区</label>
       <button type="button" disabled={span < .01} title={span < .01 ? "已达到最小缩放范围" : selection ? "将选区适配到完整波形视图" : "围绕播放位置放大两倍"} onClick={zoom}>放大选区</button>
-      <button type="button" data-audition-controls="" aria-pressed={reverse} disabled={!sourceAvailable || !preview.sourceIdentity || !api.request || invalidBoundary || gesturing || transferring} title={selection ? "反向处理当前选区" : "反向处理整条音效"} onClick={toggleReverse}>反向</button>
+      <button type="button" aria-pressed={reverse} disabled={!sourceAvailable || !preview.sourceIdentity || !api.request || invalidBoundary || gesturing || transferring} title={selection ? "反向处理当前选区" : "反向处理整条音效"} onClick={toggleReverse}>反向</button>
       <button type="button" title="恢复全文件波形视图，不清除选区" onClick={() => setView({ start: 0, end: preview.duration })}>显示全波形</button>
       <button type="button" title="清除选区并停止试听；Space 不清除选区" onClick={() => { select(null); setDraftStart("0"); setDraftEnd(String(preview.duration)); }}>清除选区</button>
       <button type="button" disabled={!canTransferClip} draggable={canTransferClip} onDragStart={beginTransfer} title={clipTransferBlock || "按住拖动，不是点击；DAW 引用期间请保留导出的片段文件"}>{reverse ? "拖动反向片段到 DAW" : "拖动选区到 DAW"}</button>
@@ -530,7 +541,7 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
       if (!canStartPlayback || playRange || playIntent.current?.element !== event.currentTarget || playIntent.current.epoch !== playbackSequence.current) { event.currentTarget.pause(); return; }
       regionRef.current?.pause(); setPlayingRegion(false); setPlaying(true);
     }} onPause={(event) => { if (playbackTarget.current === "main" && event.currentTarget.paused) setPlaying(false); }} onEnded={(event) => { if (playbackTarget.current === "main" && (event.currentTarget.paused || event.currentTarget.currentTime >= preview.duration)) { setPlaying(false); playIntent.current = null; } }} onTimeUpdate={updatePlayback} />
-    <audio key={`region:${sourceKey}`} ref={regionRef} aria-label="选区音频预览" crossOrigin="anonymous" preload="auto" src={regionPath ? api.toAssetUrl(regionPath) : undefined} loop={loop} onPlaying={(event) => {
+    <audio key={`region:${sourceKey}`} ref={regionRef} aria-label="选区音频预览" crossOrigin="anonymous" preload="auto" src={regionPath ? api.toAssetUrl(regionPath) : undefined} loop={Boolean(selection) && loop} onPlaying={(event) => {
       if (playIntent.current?.element === event.currentTarget && playIntent.current.epoch === playbackSequence.current) audioEnvelope.fadeIn(event.currentTarget);
     }} onPlay={(event) => {
       if (!regionPlayable || playIntent.current?.element !== event.currentTarget || playIntent.current.epoch !== playbackSequence.current) event.currentTarget.pause();

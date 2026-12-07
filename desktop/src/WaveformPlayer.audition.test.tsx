@@ -31,10 +31,10 @@ function select(start = "2", end = "4") {
   fireEvent.change(screen.getByLabelText("选区终点（秒）"), { target: { value: end } });
 }
 async function flush() { await act(async () => {}); }
-async function space() { fireEvent.keyDown(document.body, { key: " ", code: "Space" }); fireEvent.keyUp(document.body, { key: " ", code: "Space" }); await flush(); }
+async function space(target: Element = document.body) { fireEvent.keyDown(target, { key: " ", code: "Space" }); fireEvent.keyUp(target, { key: " ", code: "Space" }); await flush(); }
 async function finish(request: ReturnType<typeof setup>["requests"][number]) {
   await act(async () => request.resolve({ previewPath: "E:/fast-region.wav", duration: Number(request.params.end) - Number(request.params.start),
-    sourceIdentity: request.params.source_identity, fileId: request.params.file_id, sampleRate: 48000, channels: 2 }));
+    sourceIdentity: request.params.source_identity, fileId: request.params.file_id, sampleRate: 48000, channels: 2, reversed: request.params.reverse === true }));
 }
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -60,6 +60,28 @@ it("starts audition preparation immediately and plays without waiting for origin
   expect(region.paused).toBe(false);
   region.currentTime = .8; await space(); expect(region.paused).toBe(true);
   await space(); expect(region.currentTime).toBe(0); expect(region.paused).toBe(false);
+});
+
+it("queues Space on the focused Reverse button before the reversed preview is ready", async () => {
+  const fixture = setup();
+  const reverse = screen.getByRole("button", { name: "反向" });
+  reverse.focus(); fireEvent.click(reverse);
+  expect(fixture.scheduledRequest).toHaveBeenLastCalledWith("preview", expect.objectContaining({ start: 0, end: 10, reverse: true }), "preview", "waveform-selection");
+  await space(reverse);
+  expect(reverse).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("status")).toHaveTextContent("正在读取选区试听");
+  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+  await finish(fixture.requests.at(-1)!);
+  const region = screen.getByLabelText("选区音频预览");
+  expect(vi.mocked(HTMLMediaElement.prototype.play).mock.instances).toEqual([region]);
+  expect(fixture.props.api.request).not.toHaveBeenCalled();
+  const waveform = screen.getByLabelText("音频波形");
+  waveform.setPointerCapture = vi.fn();
+  waveform.hasPointerCapture = vi.fn().mockReturnValue(false);
+  fireEvent.pointerDown(waveform, { button: 0, buttons: 1, clientX: 0 });
+  expect(region).toHaveAttribute("src", "E:/fast-region.wav");
+  expect(fixture.requests).toHaveLength(1);
+  expect(fixture.requests[0].cancel).not.toHaveBeenCalled();
 });
 
 it.each(["Space", "clear", "new selection", "stop signal", "inactive", "unmount"])("cancels queued audition on %s and ignores late preparation", async (action) => {
