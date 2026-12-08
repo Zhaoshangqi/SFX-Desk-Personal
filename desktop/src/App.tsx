@@ -259,6 +259,7 @@ export default function App({ api = desktopApi }: AppProps) {
   const [studioOpen, setStudioOpen] = useState(false);
   const [studioMounted, setStudioMounted] = useState(false);
   const studioBeforeRestart = useRef<(() => Promise<void>) | null>(null);
+  const [updateNoticeHost, setUpdateNoticeHost] = useState<HTMLDivElement | null>(null);
   const [studioAddition, setStudioAddition] = useState<{ sequence: number; files: AudioFileRecord[] }>({ sequence: 0, files: [] });
   const [organizerOpen, setOrganizerOpen] = useState(false);
   useEffect(() => {
@@ -1567,7 +1568,7 @@ export default function App({ api = desktopApi }: AppProps) {
           <button type="button" className="quiet-button" aria-label={layout.leftHidden ? "显示资源栏" : "隐藏资源栏"} onClick={() => setLayout((value) => ({ ...value, leftHidden: !value.leftHidden }))}>◧</button>
           <button type="button" className="quiet-button" aria-label={layout.rightHidden ? "显示详情" : "隐藏详情"} onClick={() => setLayout((value) => ({ ...value, rightHidden: !value.rightHidden }))}>◨</button>
           <ThemeReveal theme={appearance.theme} onThemeChange={appearance.chooseTheme} />
-          {api.updates ? <UpdateSettings client={api.updates} canRestart={!busy && !isScanning && !isSearching && !batchRunning &&
+          {api.updates ? <UpdateSettings client={api.updates} noticeHost={updateNoticeHost} canRestart={!busy && !isScanning && !isSearching && !batchRunning &&
             !indexPanelProps.jobs.some((job) => ["queued", "running", "paused", "stopping", "cancelling"].includes(job.state))}
             beforeRestart={async () => {
               await studioBeforeRestart.current?.();
@@ -1863,6 +1864,7 @@ export default function App({ api = desktopApi }: AppProps) {
         ) : null}
       </section>
       {api.request && hasIndexSummary(indexPanelProps) ? <footer className="index-status-footer" aria-label="索引状态栏"><IndexProgressPanel {...indexPanelProps} presentation="summary" compact onOpen={showIndexes} /></footer> : null}
+      {api.updates ? <div className="update-notice-anchor" ref={setUpdateNoticeHost} /> : null}
     </div>
   );
 }
