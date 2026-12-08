@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -521,7 +522,75 @@ def test_snapshot_end_accepts_quarter_frame_shorter_proxy(region_case):
     assert audition(service, 3.5, snapshot_duration) == result
 
 
-@pytest.mark.parametrize("snapshot_offset,end_offset", [(-0.25, 0), (0.25, 0.35), (0.75, 0.75)])
+@pytest.mark.parametrize("start, expected_ranges", [(0.0, 2), (3.5, 1)])
+def test_activity_at_snapshot_end_accepts_one_frame_shorter_proxy(region_case, start, expected_ranges):
+    service, proxy, metadata, samples = region_case
+    samples[:] = 0
+    samples[24000:43200] = 16384
+    samples[180000:189600] = 16384
+    sf.write(proxy, samples, 48000, subtype="PCM_16")
+    refresh_proxy_stamp(proxy, metadata)
+    snapshot_duration = (len(samples) + 0.75) / 48000
+    payload = json.loads(metadata.read_text(encoding="utf8"))
+    payload["result"]["duration"] = snapshot_duration
+    metadata.write_text(json.dumps(payload), encoding="utf8")
+    original = proxy.read_bytes(), metadata.read_bytes()
+
+    result = audition(service, start, snapshot_duration, active_threshold_dbfs=-50)
+    aligned = audition(service, start, len(samples) / 48000, active_threshold_dbfs=-50)
+
+    assert result == aligned
+    assert result["endFrame"] == len(samples)
+    assert result["duration"] == len(samples) / 48000 - start
+    assert len(result["activeRanges"]) == expected_ranges
+    assert all(0 < begin < end <= result["duration"] for begin, end in result["activeRanges"])
+    assert (proxy.read_bytes(), metadata.read_bytes()) == original
+
+
+def test_activity_at_snapshot_end_accepts_transport_roundoff(region_case):
+    service, proxy, metadata, _ = region_case
+    frames = 1229497
+    duration = frames / 48000
+    sf.write(proxy, np.zeros((frames, 2), dtype=np.int16), 48000, subtype="PCM_16")
+    refresh_proxy_stamp(proxy, metadata)
+    payload = json.loads(metadata.read_text(encoding="utf8"))
+    payload["result"]["duration"] = duration
+    metadata.write_text(json.dumps(payload), encoding="utf8")
+
+    result = audition(service, 0, math.nextafter(duration, math.inf), active_threshold_dbfs=-50)
+
+    assert (result["endFrame"], result["duration"], result["activeRanges"]) == (frames, duration, [])
+
+
+def test_activity_full_playback_uses_real_96khz_preview_after_transport_roundoff(tmp_path):
+    service = desktop_service.DesktopService.__new__(desktop_service.DesktopService)
+    service.data_root = tmp_path / "profile"
+    service.preview_lock = threading.Lock()
+    source = tmp_path / "transport-eof.wav"
+    frames, rate = 2458994, 96000
+    samples = np.zeros((frames, 2), dtype=np.int16)
+    for start in (2, 12, 23):
+        samples[start * rate:(start + 1) * rate] = 16384
+    sf.write(source, samples, rate, subtype="PCM_16")
+    source_stamp = source.stat().st_mtime_ns
+    service.file_path = lambda file_id: source
+
+    preview = service.preview(1)
+    displayed_end = math.nextafter(preview["duration"], math.inf)
+    region = service.preview(1, phase="region", start=0, end=displayed_end,
+                             source_identity=preview["sourceIdentity"], active_threshold_dbfs=-50)
+
+    assert preview["duration"] == frames / rate
+    assert region["endFrame"] == sf.info(preview["path"]).frames == frames // 2
+    assert len(region["activeRanges"]) == 3
+    for pulse, (begin, end) in zip((2, 12, 23), region["activeRanges"]):
+        assert pulse - .05 <= begin <= pulse
+        assert pulse + 1 <= end <= pulse + 1.05
+    assert source.stat().st_mtime_ns == source_stamp
+    assert not (service.data_root / "exports").exists()
+
+
+@pytest.mark.parametrize("snapshot_offset,end_offset", [(-0.25, 0), (0.25, 0.35), (0.75, 0.65), (0.75, 0.85)])
 def test_snapshot_end_rejects_beyond_snapshot_or_rounded_proxy_frames(region_case, snapshot_offset, end_offset):
     service, proxy, metadata, samples = region_case
     payload = json.loads(metadata.read_text(encoding="utf8"))
@@ -530,6 +599,17 @@ def test_snapshot_end_rejects_beyond_snapshot_or_rounded_proxy_frames(region_cas
     with pytest.raises(ValueError, match="range exceeds"):
         audition(service, 3.5, len(samples) / 48000 + end_offset / 48000)
     assert not list(service.data_root.rglob("*region*"))
+
+
+def test_snapshot_end_rejects_selection_containing_only_the_missing_frame(region_case):
+    service, proxy, metadata, samples = region_case
+    snapshot_duration = (len(samples) + 0.75) / 48000
+    payload = json.loads(metadata.read_text(encoding="utf8"))
+    payload["result"]["duration"] = snapshot_duration
+    metadata.write_text(json.dumps(payload), encoding="utf8")
+    with pytest.raises(ValueError, match="range exceeds"):
+        audition(service, len(samples) / 48000, snapshot_duration, active_threshold_dbfs=-50)
+    assert not list(proxy.parent.glob("region-*.wav"))
 
 
 def _original_channels(metadata, channels):

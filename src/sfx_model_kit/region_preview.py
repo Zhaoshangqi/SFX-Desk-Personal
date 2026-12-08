@@ -136,6 +136,7 @@ def region_preview(service, file_id, start, end, source_identity, reverse=False,
     """Audition the loaded local proxy snapshot, not the current original source.
 
     Seconds round to nearest 48 kHz frame (ties to even), end exclusive.
+    The displayed source end may snap back to the end of a validated proxy.
     Only audition endpoints receive a symmetric, duration-adapted 5 ms fade.
     The selected frame count is unchanged; untransformed interior PCM16 samples
     are copied exactly. Opt-in activity uses local seconds in final WAV order.
@@ -176,16 +177,13 @@ def region_preview(service, file_id, start, end, source_identity, reverse=False,
         transform = {"pitchSemitones": pitch_semitones, "channel": channel, "reverse": reverse}
         key_material += "\0" + json.dumps(transform, sort_keys=True, separators=(",", ":"))
     cache_identity = hashlib.sha256(key_material.encode("utf8")).hexdigest()
-    key = f"region-v{version}-{cache_identity}-{start_frame}-{end_frame}"
-    if reverse:
-        key += "-reverse"
-    destination = _owned_path(root, directory / (key + ".wav"))
-    receipt = _owned_path(root, destination.with_suffix(".json"))
-    result = {"previewPath": str(destination), "duration": (end_frame - start_frame) / SAMPLE_RATE,
-              "sourceIdentity": source_identity, "fileId": file_id, "startFrame": start_frame,
-              "endFrame": end_frame, "sampleRate": SAMPLE_RATE, "channels": CHANNELS}
-    if reverse:
-        result["reversed"] = True
+    def cache_paths(last_frame):
+        suffix = "-reverse" if reverse else ""
+        key = f"region-v{version}-{cache_identity}-{start_frame}-{last_frame}{suffix}"
+        wav = _owned_path(root, directory / (key + ".wav"))
+        return wav, _owned_path(root, wav.with_suffix(".json"))
+
+    destination, receipt = cache_paths(end_frame)
     temporary = directory / (".region-" + uuid.uuid4().hex + ".partial.wav")
     temporary_receipt = temporary.with_suffix(".json")
     owned = []
@@ -199,10 +197,21 @@ def region_preview(service, file_id, start, end, source_identity, reverse=False,
             if _stamp(os.fstat(stream.fileno())) != {key: revision[key] for key in ("bytes", "modifiedNs")}:
                 raise ValueError("Preview snapshot changed before audition")
             _validate_audio(audio)
-            if abs(audio.frames / SAMPLE_RATE - snapshot["duration"]) > 1 / SAMPLE_RATE + 1e-9:
+            snapshot_end = snapshot["duration"]
+            if abs(audio.frames / SAMPLE_RATE - snapshot_end) > 1 / SAMPLE_RATE + 1e-9:
                 raise ValueError("Complete preview duration does not match its snapshot")
-            if end > snapshot["duration"] or end_frame > audio.frames:
+            # JSON round trips can shift the exact source endpoint by a few ULPs.
+            at_source_end = abs(end - snapshot_end) <= 4 * math.ulp(snapshot_end)
+            if at_source_end and end_frame > audio.frames > start_frame:
+                end_frame = audio.frames
+                destination, receipt = cache_paths(end_frame)
+            if (end > snapshot_end and not at_source_end) or end_frame > audio.frames:
                 raise ValueError("Region range exceeds the loaded preview duration")
+            result = {"previewPath": str(destination), "duration": (end_frame - start_frame) / SAMPLE_RATE,
+                      "sourceIdentity": source_identity, "fileId": file_id, "startFrame": start_frame,
+                      "endFrame": end_frame, "sampleRate": SAMPLE_RATE, "channels": CHANNELS}
+            if reverse:
+                result["reversed"] = True
             if destination.exists() or receipt.exists():
                 stamp = _validate_hit(destination, receipt, result, revision, version, transform)
                 # Analysis errors do not invalidate an otherwise playable cache hit.
