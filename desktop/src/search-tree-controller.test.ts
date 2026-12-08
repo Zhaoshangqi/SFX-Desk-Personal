@@ -30,6 +30,15 @@ function setup(override?: (method: string, params: Record<string, unknown>) => u
 }
 
 describe("search tree persistence controller", () => {
+  it.each(["similarity-desc", "similarity-asc"])("accepts and restores library similarity acknowledgments: %s", async (sort) => {
+    const descriptor = { ...saved("root"), options: { ...options, mode: "audio", sort, referenceId: 129097, filters: { libraryId: "fixture" } } };
+    const test = setup((method) => method === "save_search_node" ? descriptor : undefined);
+    await test.controller.load(); test.controller.add(node("root")); await flush();
+    expect(test.state().nodes[0]).toMatchObject({ persistence: "saved", durable: true, options: descriptor.options });
+    const reopened = setup((method) => method === "list_search_nodes" ? { version: 1, nodes: [descriptor], activeId: "root", limits } : undefined);
+    await reopened.controller.load();
+    expect(reopened.state()).toMatchObject({ status: "supported", loadedActiveId: "root", nodes: [{ options: descriptor.options }] });
+  });
   it.each([{ libraryIds: [] }, { libraryIds: ["air", "boom"] }])("accepts and restores authoritative workspace ID arrays: %j", async ({ libraryIds }) => {
     const descriptor = { ...saved("root"), options: { ...options, filters: { libraryIds } } };
     const test = setup((method) => method === "save_search_node" ? descriptor : undefined);

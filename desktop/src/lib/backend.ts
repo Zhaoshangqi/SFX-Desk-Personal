@@ -1,8 +1,9 @@
-import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { Channel, convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { open, type OpenDialogOptions } from "@tauri-apps/plugin-dialog";
 import { NativeTransfers } from "./native-transfer";
 import type { DiagnosticExport, NativeDiagnostics } from "../native-diagnostics";
 import type { StartupCatalogPreview } from "../startup-preview";
+import type { UpdateCheck, UpdateClient, UpdateProgress } from "../UpdateSettings";
 import { requestError, scheduleRequest, type RequestScope, type ScheduledRequest } from "./request-scheduling";
 import type {
   AudioFileRecord,
@@ -19,6 +20,7 @@ export interface NativeTransferResult {
 export type NativeTransferOperation = Promise<NativeTransferResult | void> & { cancelBeforeStart?: () => void };
 
 export interface DesktopApi {
+  updates?: UpdateClient;
   openQuickSearch?(): Promise<void>;
   diagnostics?(): Promise<NativeDiagnostics>;
   chooseDiagnosticDirectory?(): Promise<string | null>;
@@ -56,6 +58,16 @@ async function chooseSinglePath(options: Omit<OpenDialogOptions, "multiple">): P
 }
 
 export const desktopApi: DesktopApi = {
+  updates: {
+    version: () => invoke<string>("desktop_update_version"),
+    check: () => invoke<UpdateCheck>("check_desktop_update"),
+    download(onProgress) {
+      const progress = new Channel<UpdateProgress>();
+      progress.onmessage = onProgress;
+      return invoke<void>("download_desktop_update", { progress });
+    },
+    restart: () => invoke<void>("install_desktop_update"),
+  },
   openQuickSearch() {
     return invoke<void>("open_quick_search").catch((error: unknown) => { throw requestError(error); });
   },

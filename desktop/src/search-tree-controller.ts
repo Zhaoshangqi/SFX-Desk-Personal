@@ -1,6 +1,6 @@
 import type { SavedSearchNode, SearchNodeUpdate, SearchTreeDeletion, SearchTreeResponse } from "./contracts";
 import type { DesktopApi } from "./lib/backend";
-import { canonicalSearchOptions, searchKey, type SearchNode } from "./search-model";
+import { canonicalSearchOptions, isScopedSimilaritySort, searchKey, type SearchNode } from "./search-model";
 
 export interface SearchTreeState {
   nodes: SearchNode[];
@@ -24,7 +24,8 @@ function savedDescriptor(value: unknown): SavedSearchNode {
     || !Number.isInteger(node.offset) || node.offset < 0 || !Number.isInteger(node.total) || node.total < 0
     || (node.selectedId !== null && (!Number.isSafeInteger(node.selectedId) || node.selectedId < 0)) || !Number.isFinite(node.scrollTop) || node.scrollTop < 0
     || typeof node.createdAt !== "string" || typeof node.updatedAt !== "string" || !node.options || typeof node.options.query !== "string"
-    || !["hybrid", "keyword", "semantic", "audio"].includes(node.options.mode) || !["relevance", "name", "duration", "random"].includes(node.options.sort)
+    || !["hybrid", "keyword", "semantic", "audio"].includes(node.options.mode)
+    || (!["relevance", "name", "duration", "random"].includes(node.options.sort) && !isScopedSimilaritySort(node.options.sort))
     || !node.options.filters || typeof node.options.filters !== "object" || Array.isArray(node.options.filters)
     || Object.entries(node.options.filters).some(([key, value]) => key === "libraryIds"
       ? !Array.isArray(value) || value.length > 500 || new Set(value).size !== value.length || value.some((id) => typeof id !== "string" || !id.trim() || id !== id.trim() || id.length > 200 || id.includes("\0"))

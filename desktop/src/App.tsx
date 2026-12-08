@@ -14,6 +14,7 @@ import type {
 } from "./contracts";
 import { desktopApi, type DesktopApi } from "./lib/backend";
 import { useAppearance } from "./appearance";
+import { UpdateSettings } from "./UpdateSettings";
 import { ThemeReveal } from "./components/effects/ThemeReveal";
 import { JellyToggle } from "./components/effects/JellyToggle";
 import { LiquidGlassButton } from "./components/effects/LiquidGlassButton";
@@ -257,6 +258,7 @@ export default function App({ api = desktopApi }: AppProps) {
   const statusController = useRef<ReturnType<typeof createStatusController> | null>(null);
   const [studioOpen, setStudioOpen] = useState(false);
   const [studioMounted, setStudioMounted] = useState(false);
+  const studioBeforeRestart = useRef<(() => Promise<void>) | null>(null);
   const [studioAddition, setStudioAddition] = useState<{ sequence: number; files: AudioFileRecord[] }>({ sequence: 0, files: [] });
   const [organizerOpen, setOrganizerOpen] = useState(false);
   useEffect(() => {
@@ -1548,6 +1550,15 @@ export default function App({ api = desktopApi }: AppProps) {
           <button type="button" className="quiet-button" aria-label={layout.leftHidden ? "显示资源栏" : "隐藏资源栏"} onClick={() => setLayout((value) => ({ ...value, leftHidden: !value.leftHidden }))}>◧</button>
           <button type="button" className="quiet-button" aria-label={layout.rightHidden ? "显示详情" : "隐藏详情"} onClick={() => setLayout((value) => ({ ...value, rightHidden: !value.rightHidden }))}>◨</button>
           <ThemeReveal theme={appearance.theme} onThemeChange={appearance.chooseTheme} />
+          {api.updates ? <UpdateSettings client={api.updates} canRestart={!busy && !isScanning && !isSearching && !batchRunning &&
+            !indexPanelProps.jobs.some((job) => ["queued", "running", "paused", "stopping", "cancelling"].includes(job.state))}
+            beforeRestart={async () => {
+              await studioBeforeRestart.current?.();
+              audioRef.current?.pause();
+              setSourceStopSignal((value) => value + 1);
+              setStudioStopSignal((value) => value + 1);
+              setReferenceStopSignal((value) => value + 1);
+            }} /> : null}
         </div>
       </header>
       <main className="workspace" hidden={studioOpen || organizerOpen || libraryManagementOpen || batchOpen}>
@@ -1780,7 +1791,7 @@ export default function App({ api = desktopApi }: AppProps) {
         {libraryManagementOpen ? <section className="diagnostic-page" aria-label="本地诊断与检索说明"><h2>本地诊断与检索说明</h2><WorkerDiagnostics api={api} />{health ? <p>模型：{health.modelRoot} · 剩余空间：{formatBytes(health.freeBytes)}</p> : null}<RetrievalStatus retrieval={searchInfo?.retrieval} pending={isSearching} hasSnapshot={Boolean(searchInfo)} /></section> : null}
       </section>
       {api.request ? <section className="management-page batch-search" aria-label="批量搜索工作区" hidden={!batchOpen}>{batchOpen && searchError ? <p className="error-banner" role="alert">{searchError}</p> : null}{batchOpen && error ? <p className="error-banner" role="alert">{error}</p> : null}{batchOpen && notice ? <p className="success-banner" role="status">{notice}</p> : null}<header className="management-page__heading"><h2>批量搜索</h2><button type="button" className="quiet-button" onClick={showWorkbench}>返回搜索</button></header><p>每行输入一个描述，沿用当前搜索模式与筛选。任务运行时可以返回搜索工作台。</p><textarea aria-label="批量查询内容" placeholder="每行一个描述，最多 100 条" value={batchText} onChange={(event) => setBatchText(event.target.value)} disabled={batchRunning} /><button type="button" className="quiet-button" disabled={batchRunning || isSearching} onClick={() => { void startBatch(); }}>执行批量</button><button type="button" className="quiet-button" disabled={!batchRunning} onClick={() => { batchControl.current.stopped = true; cancelOwnedRequest(batchOperation.current); }}>停止后续查询</button><p>使用开始时的模式、筛选与范围。结果加入节点，不切换当前视图；{api.scheduledRequest ? "停止会请求取消当前任务，不保留其结果，也不提交后续查询；已发布的后端记录无法撤销。" : "当前接口不支持后端取消；停止会丢弃当前结果，不提交后续查询。"}{treeState.status === "unsupported" ? "旧接口仅保留本次最近32条条件，临时快照最多8个、15分钟。" : "完整搜索树为自研可靠性增强：最多保存32节点、合计200万行、128 MiB。保存失败可单独重试；未保存节点最多暂存100条，达到上限须先处理，不静默丢弃祖先。"}</p><ul>{batchItems.map((item, index) => <li key={index}>{item.query} · {{ pending: "等待", running: "执行中", completed: "完成", failed: "失败", cancelled: "已停止（结果不保留）" }[item.status]}{item.error ? `：${item.error}` : ""}</li>)}</ul></section> : null}
-      {studioMounted && api.request ? <Studio api={api} visible={studioOpen} addition={studioAddition} stopSignal={studioStopSignal} onPreviewPlay={() => { setSourceStopSignal((value) => value + 1); setReferenceStopSignal((value) => value + 1); }} /> : null}
+      {studioMounted && api.request ? <Studio api={api} visible={studioOpen} addition={studioAddition} stopSignal={studioStopSignal} beforeRestartRef={studioBeforeRestart} onPreviewPlay={() => { setSourceStopSignal((value) => value + 1); setReferenceStopSignal((value) => value + 1); }} /> : null}
       {api.request ? <section className="saved-search-page" hidden={!organizerOpen} aria-label="保存当前搜索">{organizerOpen && error ? <p className="error-banner" role="alert">{error}</p> : null}{organizerOpen && notice ? <p className="success-banner" role="status">{notice}</p> : null}<div className="saved-search-controls"><input aria-label="保存搜索名称" placeholder="为这次搜索命名" maxLength={120} value={savedSearchName} onChange={(event) => setSavedSearchName(event.target.value)} /><button type="button" className="quiet-button" disabled={busy || isSearching || !lastSearch || Boolean(searchInfo?.withinResults) || !savedSearchName.trim()} onClick={() => { setBusy(true); void api.request!("save_search", { name: savedSearchName, options: lastSearch }).then(async () => { await loadOrganization(); setNotice("已保存本次搜索条件，可在素材管理中恢复"); }).catch((reason) => setError(String(reason))).finally(() => setBusy(false)); }}>保存本次搜索</button></div></section> : null}
       {organizerMounted && api.request ? <Organizer api={api} visible={organizerOpen} data={organization} libraries={libraries} selected={selected} refreshVersion={organizationVersion} onChanged={refreshAnnotations} onSelect={setSelected} onSearch={restoreSearch} onStudio={addToStudio} /> : null}
       <section className="player-bar" aria-label="试听播放器">

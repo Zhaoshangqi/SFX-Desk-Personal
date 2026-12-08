@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+from .audio_discovery import is_reserved_indexed_audio
 
 _ROUTES = Path(__file__).with_name("source_path_routes.sql").read_text(encoding="utf-8")
 
@@ -28,6 +29,8 @@ def resolve_source(rows) -> Path:
     if not rows:
         raise ValueError("Audio file no longer exists in the index")
     indexed = rows[0][0]
+    if is_reserved_indexed_audio(indexed):
+        raise ValueError("这是 macOS 附属文件，不是音频。请选择不在 __MACOSX 文件夹中的原音效。")
     source = Path(indexed)
     candidates = []
     if _safe_absolute(source):

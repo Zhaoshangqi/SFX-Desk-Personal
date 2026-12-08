@@ -1,6 +1,8 @@
 import json
 from pathlib import PureWindowsPath
 
+from .audio_discovery import is_reserved_indexed_audio
+
 
 FIELDS = ("source_id", "duration_ms", "sample_rate", "channels", "description", "keywords", "vendor", "collection",
           "ucs_catid", "ucs_category", "ucs_subcategory", "ucs_confidence", "metadata_json")
@@ -15,9 +17,11 @@ def import_metadata(connection, snapshot, library_id):
     connection.execute("CREATE TEMP TABLE import_seen_files(id INTEGER PRIMARY KEY)")
     while records := cursor.fetchmany(500):
         paths = [PureWindowsPath(row["file_path"]) for row in records]
-        connection.executemany("INSERT INTO audio_files(library_id,path,file_name,stem,extension,parent_path,size_bytes,modified_ns,created_at) "
-                               "VALUES(?,?,?,?,?,?,?,0,?) ON CONFLICT(path) DO UPDATE SET file_name=excluded.file_name,size_bytes=excluded.size_bytes,available=1",
-                               [(library_id, str(path), row["file_name"], path.stem, path.suffix.lstrip('.').lower(), str(path.parent), row["file_size"] or 0, now())
+        # Keep imported vector IDs aligned with their source rows, even for hidden sidecars.
+        connection.executemany("INSERT INTO audio_files(library_id,path,file_name,stem,extension,parent_path,size_bytes,modified_ns,created_at,available) "
+                               "VALUES(?,?,?,?,?,?,?,0,?,?) ON CONFLICT(path) DO UPDATE SET file_name=excluded.file_name,size_bytes=excluded.size_bytes,available=excluded.available",
+                               [(library_id, str(path), row["file_name"], path.stem, path.suffix.lstrip('.').lower(), str(path.parent), row["file_size"] or 0, now(),
+                                 int(not is_reserved_indexed_audio(str(path), row["file_name"])))
                                 for row, path in zip(records, paths)])
         files = {row["path"]: row for row in connection.execute("SELECT id,library_id,path,file_name FROM audio_files WHERE path IN ("
                                                               + ",".join("?" for _ in paths) + ")", [str(path) for path in paths])}

@@ -57,6 +57,18 @@ def test_import_keeps_unsearchable_metadata_and_exact_vector_order(fixture_store
     assert before == {path.name: digest(path) for path in source.iterdir()}
 
 
+def test_import_keeps_vector_order_but_quarantines_macos_sidecar(fixture_store):
+    database, source = fixture_store
+    with sqlite3.connect(source / "soundseeker.db") as connection:
+        connection.execute("UPDATE audio_files SET file_path=?,file_name=? WHERE id='source-1'",
+                           ("Z:/SFX/__MACOSX/._wind.wav", "._wind.wav"))
+    import_soundseeker(database, database.parent, source, {"test": "fixture"})
+    with connect(database) as connection:
+        rows = connection.execute("SELECT a.file_name,a.available FROM vector_rows v "
+                                  "JOIN audio_files a ON a.id=v.file_id ORDER BY v.row_index").fetchall()
+        assert [tuple(row) for row in rows] == [("._wind.wav", 0), ("metal.wav", 1)]
+
+
 @pytest.mark.parametrize("damage", ["duplicate_ids", "short_vector", "nan", "wrong_ids", "writing", "space"])
 def test_rejects_damaged_or_live_snapshot_without_activation(fixture_store, damage):
     database, source = fixture_store

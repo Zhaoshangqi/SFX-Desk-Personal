@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { AudioFileRecord } from "./contracts";
 import type { DesktopApi } from "./lib/backend";
@@ -6,13 +6,13 @@ import { installStudioCloseGuard } from "./studio-close-guard";
 import { createEffect, createLayer, createProject, effectDefinitions, type Effect, type Layer, type LayerProject, type ProjectSummary, type RenderJob, type SavedProject } from "./studio-model";
 import "./styles/studio.css";
 
-interface StudioProps { api: DesktopApi; visible: boolean; addition: { sequence: number; files: AudioFileRecord[] }; stopSignal?: number; onPreviewPlay?: () => void }
+interface StudioProps { api: DesktopApi; visible: boolean; addition: { sequence: number; files: AudioFileRecord[] }; stopSignal?: number; onPreviewPlay?: () => void; beforeRestartRef?: RefObject<(() => Promise<void>) | null> }
 
 function Numeric({ label, value, onChange, min, max, step = .1 }: { label: string; value: number; onChange(value: number): void; min: number; max: number; step?: number }) {
   return <label className="studio-field"><span>{label}</span><input type="number" aria-label={label} value={value} min={min} max={max} step={step} onChange={(event) => { const next = Number(event.target.value); if (Number.isFinite(next)) onChange(next); }} /></label>;
 }
 
-export default function Studio({ api, visible, addition, stopSignal = 0, onPreviewPlay }: StudioProps) {
+export default function Studio({ api, visible, addition, stopSignal = 0, onPreviewPlay, beforeRestartRef }: StudioProps) {
   const [project, setProject] = useState<LayerProject>(createProject);
   const [selectedId, setSelectedId] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -88,6 +88,14 @@ export default function Studio({ api, visible, addition, stopSignal = 0, onPrevi
     await pending.current.catch(() => undefined);
     if (loaded && signature.current !== JSON.stringify(current.current)) await save();
   };
+  useEffect(() => {
+    if (!beforeRestartRef) return;
+    beforeRestartRef.current = async () => {
+      if (rendering || closing || switching) throw new Error("先等分层工作台的任务完成再重启");
+      await flush.current();
+    };
+    return () => { beforeRestartRef.current = null; };
+  }, [beforeRestartRef, rendering, closing, switching]);
   useEffect(() => {
     const guard = installStudioCloseGuard({ save: () => flush.current(), onBusy: (busy) => { closingNow.current = busy; setClosing(busy); }, onError: setCloseError, onReady: () => { setCloseReady(true); setCloseError(""); } });
     closeGuard.current = guard;

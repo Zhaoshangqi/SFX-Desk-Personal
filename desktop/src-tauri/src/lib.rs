@@ -1,8 +1,11 @@
 pub mod commands;
 pub mod db;
+#[cfg(windows)]
+mod desktop_update;
 pub mod diagnostics;
 pub mod error;
 pub mod file_transfer;
+pub mod distribution;
 pub mod library;
 pub mod ownership;
 pub mod portable;
@@ -87,6 +90,8 @@ pub fn run() {
                 .collect();
             let source_scope = app.asset_protocol_scope();
             app.manage(state);
+            #[cfg(windows)]
+            app.manage(desktop_update::DesktopUpdate::default());
             let main = tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
                 .disable_drag_drop_handler()
                 .title("SFX Desk Personal")
@@ -109,6 +114,14 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_product_info,
+            #[cfg(windows)]
+            desktop_update::check_desktop_update,
+            #[cfg(windows)]
+            desktop_update::desktop_update_version,
+            #[cfg(windows)]
+            desktop_update::download_desktop_update,
+            #[cfg(windows)]
+            desktop_update::install_desktop_update,
             quick_search::open_quick_search,
             quick_search::quick_search_shortcut_status,
             quick_search::hide_quick_search,

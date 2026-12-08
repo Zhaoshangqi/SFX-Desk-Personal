@@ -4,6 +4,7 @@ import json
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 
 from .desktop_store import connect
+from .audio_discovery import VISIBLE_INDEXED_AUDIO
 
 
 def indexed_path(value: str) -> PurePath:
@@ -41,7 +42,7 @@ def browse_paths(database: Path, library_id: str, parent_path: str | None = None
         count = 0
         has_children = False
         for row in connection.execute(
-            "SELECT parent_path,count(*) AS count FROM audio_files WHERE library_id=? "
+            "SELECT parent_path,count(*) AS count FROM audio_files a WHERE library_id=? AND " + VISIBLE_INDEXED_AUDIO + " "
             "GROUP BY parent_path ORDER BY parent_path COLLATE NOCASE,parent_path", (library_id,),
         ):
             try:

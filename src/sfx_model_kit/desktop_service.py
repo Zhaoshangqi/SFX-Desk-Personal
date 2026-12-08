@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from .audio import resolve_ffmpeg
+from .audio_discovery import VISIBLE_INDEXED_AUDIO
 from .desktop_store import DIMENSION, SPACE, connect, digest, import_soundseeker, initialize, rebase_managed_generations, verify_models
 from .runtime import ClapRuntime
 from .ucs import UCSModels
@@ -297,7 +298,7 @@ class DesktopService:
 
     def _filters(self, filters: dict, inline_conditions=()):
         filters = validate_filters(filters)
-        conditions = ["a.available=1"]
+        conditions = ["a.available=1", VISIBLE_INDEXED_AUDIO]
         params = []
         for name, expression in (("libraryId", "a.library_id=?"), ("ucs", "d.ucs_catid=?"),
                                  ("extension", "a.extension=?"), ("channels", "d.channels=?"),

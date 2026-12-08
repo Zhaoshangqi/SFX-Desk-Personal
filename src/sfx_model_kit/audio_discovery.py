@@ -20,6 +20,17 @@ def is_reserved_audio_filename(name: str) -> bool:
     return name.startswith('._')
 
 
+def is_reserved_indexed_audio(path: str, file_name: str = "") -> bool:
+    parts = path.replace("\\", "/").split("/")
+    return (is_reserved_audio_filename(file_name) or is_reserved_audio_filename(parts[-1])
+            or any(is_reserved_audio_directory(part) for part in parts[:-1]))
+
+
+# Searches and folder counts use catalog names without probing filesystem paths.
+VISIBLE_INDEXED_AUDIO = ("a.file_name NOT GLOB '._*' AND "
+                         "instr(lower('/' || replace(a.parent_path, char(92), '/') || '/'), '/__macosx/')=0")
+
+
 def has_appledouble_magic(header: bytes) -> bool:
     """Check existing leading bytes for big-endian AppleDouble magic.
 

@@ -76,6 +76,26 @@ def test_semantic_search_uses_ordered_ids_and_filters_before_ranking(service):
     assert metal_id not in [item["id"] for item in similar["results"]]
 
 
+def test_legacy_macos_sidecar_is_hidden_and_never_reaches_preview(service, tmp_path):
+    folder = tmp_path / "Lib" / "nested" / "__MaCoSx"
+    folder.mkdir(parents=True)
+    fake = folder / "._ambient.wav"
+    fake.write_bytes(b"\x00\x05\x16\x07" + b"\0" * 208)
+    with connect(service.database) as connection:
+        file_id, library_id = connection.execute("SELECT id,library_id FROM audio_files WHERE file_name='bad.wav'").fetchone()
+        connection.execute("UPDATE libraries SET root_path=? WHERE id=?", (str(folder.parent.parent), library_id))
+        connection.execute("UPDATE audio_files SET path=?,parent_path=?,file_name=?,size_bytes=212 WHERE id=?",
+                           (str(fake), str(folder), fake.name, file_id))
+
+    assert file_id not in [row["id"] for row in service.search()["results"]]
+    assert service.search(filters={"libraryId": library_id, "pathPrefix": str(folder)})["total"] == 0
+    with pytest.raises(ValueError, match="macOS.*不是音频"):
+        service.preview(file_id)
+    assert fake.read_bytes().startswith(b"\x00\x05\x16\x07")
+    with connect(service.database) as connection:
+        assert connection.execute("SELECT available FROM audio_files WHERE id=?", (file_id,)).fetchone()[0] == 1
+
+
 def test_scoped_audio_similarity_sorts_the_snapshot_and_excludes_the_reference(service, monkeypatch):
     rows = service.search()["results"]
     by_name = {row["fileName"]: row for row in rows}

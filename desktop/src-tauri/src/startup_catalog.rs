@@ -9,7 +9,7 @@ use serde_json::{Map, Value, json};
 
 use crate::{db::open_existing_database, error::PublicError};
 
-const CACHE_KEY: &str = "startup_catalog_v1";
+const CACHE_KEY: &str = "startup_catalog_v2";
 const WORKSPACE_KEY: &str = "library_workspaces_v1";
 const CACHE_BYTES: usize = 2 * 1024 * 1024;
 const WORKSPACE_BYTES: usize = 1_048_576;
@@ -460,7 +460,7 @@ mod tests {
         }
 
         fn publish(&self, cache: &Value) {
-            self.setting("startup_catalog_v1", &cache.to_string());
+            self.setting(CACHE_KEY, &cache.to_string());
         }
     }
 
@@ -616,7 +616,7 @@ mod tests {
             format!("{{\"version\":1,{}", &original.to_string()[1..]),
             " ".repeat(2 * 1024 * 1024 + 1),
         ] {
-            fixture.setting("startup_catalog_v1", &raw);
+            fixture.setting(CACHE_KEY, &raw);
             assert_eq!(read_startup_catalog(&fixture.database()), None);
         }
     }

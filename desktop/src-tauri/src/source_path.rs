@@ -61,6 +61,14 @@ fn resolve_source(rows: &[Route]) -> Result<PathBuf, PublicError> {
     let Some((indexed, _, _)) = rows.first() else {
         return Err(PublicError::operation("素材已不在索引中"));
     };
+    let mut parts = indexed.rsplit(['/', '\\']);
+    if parts.next().is_some_and(|name| name.starts_with("._"))
+        || parts.any(|name| name.eq_ignore_ascii_case("__MACOSX"))
+    {
+        return Err(PublicError::operation(
+            "这是 macOS 附属文件，不是音频。请选原始音频。",
+        ));
+    }
     let source = Path::new(indexed);
     let mut candidates = Vec::new();
     if safe_absolute(source) {

@@ -1,0 +1,29 @@
+.workbench-topbar__actions .update-about {
+  inline-size: 30px;
+  min-inline-size: 30px;
+  font-size: 16px;
+}
+
+.update-dialog {
+  box-sizing: border-box;
+  inline-size: min(420px, calc(100% - 32px));
+  max-block-size: min(560px, calc(100% - 32px));
+  overflow: auto;
+  padding: 18px;
+  color: var(--text);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.update-dialog::backdrop { background: rgb(0 0 0 / 38%); }
+.update-dialog__header, .update-dialog__footer { display: flex; align-items: flex-start; gap: 12px; }
+.update-dialog__header { justify-content: space-between; }
+.update-dialog__footer { justify-content: flex-end; margin-block-start: 16px; }
+.update-dialog__header h2 { margin: 0; font-size: 17px; }
+.update-dialog p { overflow-wrap: anywhere; margin-block: 8px; }
+.update-dialog__header p { color: var(--text-muted); }
+.update-dialog__version { font-weight: 600; }
+.update-dialog__notes { max-block-size: 180px; overflow: auto; white-space: pre-wrap; }
+.update-dialog progress { inline-size: 100%; accent-color: var(--accent); }
+.update-dialog [role="alert"] { color: var(--danger); }

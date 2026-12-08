@@ -16,7 +16,7 @@ from test_desktop_store import fixture_store
 from test_search_sessions import add_catalog
 
 
-KEY = "startup_catalog_v1"
+KEY = "startup_catalog_v2"
 
 
 def producer():

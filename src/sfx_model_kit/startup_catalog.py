@@ -16,7 +16,7 @@ from .organization import require_library_ids
 from .request_context import RequestCancelled, checkpoint
 
 
-KEY = "startup_catalog_v1"
+KEY = "startup_catalog_v2"
 MAX_BYTES = 2 * 1024 * 1024
 PAGE_SIZE = 200
 SCHEMA_SQL = "SELECT type,name,tbl_name,sql FROM main.sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY name"
@@ -43,7 +43,7 @@ def _canonical_schema():
         connection.executescript("""
             CREATE TABLE layer_projects(id TEXT PRIMARY KEY,name TEXT NOT NULL,project_json TEXT NOT NULL,revision INTEGER NOT NULL,updated_at TEXT NOT NULL);
             CREATE TABLE render_jobs(id TEXT PRIMARY KEY,project_id TEXT NOT NULL,state TEXT NOT NULL,request_json TEXT NOT NULL,result_json TEXT,error TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
-            CREATE TABLE effect_presets(name TEXT PRIMARY KEY,effects_json TEXT NOT NULL,updated_at TEXT NOT NULL);
+            CREATE TABLE effect_presets(name TEXT PRIMARY KEY,effects_json TEXT NOT NULL,updated_at TEXT NOT NULL, revision TEXT NOT NULL DEFAULT '');
             CREATE TABLE personal_restore_events(token TEXT PRIMARY KEY,result_json TEXT NOT NULL,created_at TEXT NOT NULL);
             CREATE TABLE personal_revision_highwater(table_name TEXT NOT NULL,id TEXT NOT NULL,revision INTEGER NOT NULL,PRIMARY KEY(table_name,id));
         """)
