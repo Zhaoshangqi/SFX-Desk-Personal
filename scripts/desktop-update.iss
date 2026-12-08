@@ -169,10 +169,9 @@ begin
 #endif
 end;
 
-procedure WaitForDesktop;
-var Pid: Integer; Handle: THandle; Size: Cardinal; Image: String;
+procedure WaitForDesktop(Pid: Integer);
+var Handle: THandle; Size: Cardinal; Image: String;
 begin
-  Pid := StrToIntDef(ExpandConstant('{param:SFXWAITPID|0}'), 0);
   if Pid <= 0 then Exit;
   Handle := OpenProcess($101000, False, Pid);
   if Handle = 0 then Exit;
@@ -218,22 +217,31 @@ begin
     end;
 end;
 
-procedure CheckWritable(Name: String);
-var Probe: THandle;
+procedure CheckWritable(Name: String; var Retries: Integer);
+var Probe: THandle; ErrorCode: Integer; Logged: Boolean;
 begin
   Ordinary(Name);
   if not FileExists(Name) then Exit;
-  Probe := CreateFileW(Name, $C0000000, 0, 0, 3, 0, 0);
-  if Probe = THandle(-1) then
-    RaiseException('请完全退出 SFX Desk，并确认文件可写：' + Name);
+  Logged := False;
+  repeat
+    Probe := CreateFileW(Name, $C0000000, 0, 0, 3, 0, 0);
+    if Probe <> THandle(-1) then Break;
+    ErrorCode := DLLGetLastError;
+    if (Retries = 0) or ((ErrorCode <> 32) and (ErrorCode <> 33)) then
+      RaiseException('请完全退出 SFX Desk，并确认文件可写：' + Name);
+    if not Logged then Log('Waiting for the old process to release an update file: ' + Name);
+    Logged := True;
+    Retries := Retries - 1;
+    Sleep(200);
+  until False;
   CloseHandle(Probe);
 end;
 
-procedure CheckNotRunning;
+procedure CheckNotRunning(Retries: Integer);
 var Index: Integer;
 begin
   for Index := 0 to GetArrayLength(Changes) - 1 do
-    CheckWritable(AddBackslash(ProgramRoot) + Changes[Index].Name);
+    CheckWritable(AddBackslash(ProgramRoot) + Changes[Index].Name, Retries);
 end;
 
 procedure CopyChecked(Source, Target, Expected: String);
@@ -265,7 +273,7 @@ begin
       if Changes[Index].Name = Name then Changed := True;
     if not Changed then CheckHash(AddBackslash(ProgramRoot) + Name, Checks[CheckIndex].OldHash);
   end;
-  CheckNotRunning;
+  CheckNotRunning(0);
   for Index := 0 to GetArrayLength(Changes) - 1 do begin
     Name := Changes[Index].Name;
     if Name <> MainExe then
@@ -276,15 +284,20 @@ begin
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
+var Pid, Retries: Integer;
 begin
   Result := '';
   try
     CheckDirectory;
-    WaitForDesktop;
+    Pid := StrToIntDef(ExpandConstant('{param:SFXWAITPID|0}'), 0);
+    WaitForDesktop(Pid);
     RecoverInterrupted;
     AlreadyUpdated := IsAlreadyUpdated;
     CheckInstalled(AlreadyUpdated);
-    if not AlreadyUpdated then CheckNotRunning;
+    // The worker can hold a file briefly after the desktop itself exits.
+    Retries := 0;
+    if Pid > 0 then Retries := 50;
+    if not AlreadyUpdated then CheckNotRunning(Retries);
   except
     Result := GetExceptionMessage;
   end;
@@ -310,7 +323,7 @@ var Index, Count, MainIndex: Integer; Name, Main, Gate, Ready, Reason: String;
 begin
   CheckDirectory;
   CheckInstalled(False);
-  CheckNotRunning;
+  CheckNotRunning(0);
   Main := AddBackslash(ProgramRoot) + MainExe;
   Gate := BackupRoot + '\previous-main.exe';
   Ready := BackupRoot + '\next-main.exe';
