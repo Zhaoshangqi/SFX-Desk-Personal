@@ -24,7 +24,9 @@ and asks before restarting.
    version and install layout. The previous and next directories are
    verified snapshots of program files only, not user installs. Use
    `registered` for the official installer, `bound` for a program with
-   a separate data-location file. Include the output EXE and preserve each
+   a separate data-location file. The bound build uses system WebView2;
+   only the registered patch verifies the bundled WebView2 executable.
+   Include the output EXE and preserve each
    `update-entry.json` for the catalog. Routine patches keep the existing
    model/runtime payload. If that payload changes, the routine patch must
    not claim compatibility.

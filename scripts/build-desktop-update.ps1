@@ -62,7 +62,9 @@ foreach ($path in $paths) {
     if ((Hash $destination) -ne $new) { throw 'Could not stage verified file' }
     $change.Add("  AddChange('$path', '$old', '$new');")
 }
-foreach ($path in @('resources\models\manifest.json','resources\webview2\msedgewebview2.exe')) {
+$runtimeAnchors = @('resources\models\manifest.json')
+if ($Layout -eq 'registered') { $runtimeAnchors += 'resources\webview2\msedgewebview2.exe' }
+foreach ($path in $runtimeAnchors) {
     $old = Hash (Join-Path $Previous $path)
     if ((Hash (Join-Path $Next $path)) -ne $old) { throw "A runtime change requires an installer rather than this patch: $path" }
     $check.Add("  AddCheck('$path', '$old', '$old');")
