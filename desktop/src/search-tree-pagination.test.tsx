@@ -19,6 +19,7 @@ function setup(intercept?: (params: Record<string, unknown>) => unknown, execute
     if (method === "jobs") return [];
     if (method === "health") return { files: 0, vectors: 0, freeBytes: 0 };
     if (method === "facets") return { categories: [], history: [] };
+    if (method === "save_search_node") throw new Error("搜索树容量已满");
     if (method === "update_search_node") {
       Object.assign(child, { ...(params.offset !== undefined ? { offset: params.offset } : {}), ...(params.selected_id !== undefined ? { selectedId: params.selected_id } : {}), ...(params.scroll_top !== undefined ? { scrollTop: params.scroll_top } : {}) });
       return { ...child };
@@ -80,6 +81,59 @@ describe("durable tree pagination fast path", () => {
     expect(screen.getByRole("button", { name: "选择 synthetic.wav" })).toBeVisible();
     expect(test.searches().every((params) => params.tree_node_id || params.session_id)).toBe(true);
   });
+  it("retries the requested page from the saved node and leaves the open page visible if it fails again", async () => {
+    const test = setup((params) => params.session_id
+      ? Promise.reject({ code: "search_snapshot_unavailable", message: "快照不可用" })
+      : params.offset === 200 ? Promise.reject(new Error("原素材已变化")) : undefined);
+    await restored(); await nextPage();
+    fireEvent.click(screen.getByRole("button", { name: "恢复原搜索范围" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled());
+    expect(test.searches().at(-1)).toEqual({ tree_node_id: "child", offset: 200, limit: 200 });
+    expect(screen.getByRole("alert")).toHaveTextContent("原素材已变化");
+    expect(screen.getByRole("button", { name: "选择 synthetic.wav" })).toBeVisible();
+  });
+  it("keeps an unsaved page visible and only reruns the executed conditions on explicit recovery", async () => {
+    const first = response("temporary");
+    const test = setup((params) => {
+      if (params.session_id === "temporary") return Promise.reject({ code: "search_snapshot_unavailable", message: "快照不可用" });
+      if (params.query === "drum type:wav") return { ...first, results: [{ ...first.results[0], id: 10, fileName: "drum.wav" }] };
+    });
+    await restored();
+    fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: "drum type:wav" } });
+    fireEvent.click(screen.getByRole("button", { name: "搜索" }));
+    const row = await screen.findByRole("button", { name: "选择 drum.wav" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled());
+    fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: "unsubmitted edit" } });
+    await nextPage();
+    expect(test.searches().at(-1)).toEqual({ session_id: "temporary", offset: 200, limit: 200 });
+    expect(row).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "按原条件重搜" }));
+    await waitFor(() => expect(test.searches().at(-1)).toMatchObject({ query: "drum type:wav", offset: 0 }));
+    expect(test.searches().filter(({ query }) => query === "drum type:wav")).toHaveLength(2);
+  });
+  it("keeps a refined page when retrying the original query cannot recover its parent scope", async () => {
+    const refined = response("refined-session");
+    let refinements = 0;
+    const test = setup((params) => {
+      if (params.session_id === "refined-session") return Promise.reject({ code: "search_snapshot_unavailable", message: "快照不可用" });
+      if (params.query === "rusty") {
+        if (++refinements > 1) return Promise.reject(new Error("父搜索快照不可用，不能扩大搜索范围"));
+        return { ...refined, withinResults: true, results: [{ ...refined.results[0], id: 11, fileName: "rusty.wav" }] };
+      }
+    });
+    await restored();
+    fireEvent.change(screen.getByRole("searchbox", { name: "结果内搜索" }), { target: { value: "rusty" } });
+    fireEvent.click(screen.getByRole("button", { name: "搜索当前结果" }));
+    const row = await screen.findByRole("button", { name: "选择 rusty.wav" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled());
+    await nextPage();
+    expect(refinements).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "按原条件重搜" }));
+    expect(await screen.findByText("父搜索快照不可用，不能扩大搜索范围")).toHaveAttribute("role", "alert");
+    expect(row).toBeVisible();
+    expect(test.searches().filter(({ query }) => query === "rusty")).toHaveLength(2);
+    expect(test.searches().filter(({ query }) => query === "rusty").every((params) => params.within_tree_node_id === "child")).toBe(true);
+  });
   it.each(["catalog metadata read failed"])("does not automatically rerun or widen after a page error: %s", async (message) => {
     const test = setup((params) => params.session_id ? Promise.reject(new Error(message)) : undefined);
     await restored(); await nextPage();
@@ -87,7 +141,7 @@ describe("durable tree pagination fast path", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(message);
     fireEvent.click(screen.getByRole("button", { name: "恢复原搜索范围" }));
     await restored();
-    expect(test.searches().at(-1)).toEqual({ tree_node_id: "child", offset: 0, limit: 200 });
+    expect(test.searches().at(-1)).toEqual({ tree_node_id: "child", offset: 200, limit: 200 });
     expect(test.searches().every((params) => params.tree_node_id || params.session_id)).toBe(true);
   });
   it("does not fall back to saved restoration or a new query when a live page is cancelled", async () => {

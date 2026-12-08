@@ -108,7 +108,7 @@ export default memo(function ResultPane(props: Props) {
       }}><summary>结果说明</summary><div>
         {searchInfo.translatedQuery ? <p>本地译文：{searchInfo.translatedQuery}</p> : null}
         <p>检索耗时：{searchInfo.elapsedMs.toLocaleString()} ms</p>
-        <p>连续加载和手动翻页保持本次结果与顺序。{props.durable ? "已保存结果可恢复；重查请显式点击 ↻。" : "未保存快照最多保留 15 分钟；保存失败请及时重试。"}</p>
+        <p>连续加载和手动翻页保持本次结果与顺序。{props.durable ? "已保存结果可恢复；重查请显式点击 ↻。" : "未保存结果可能在缓存淘汰或后台重启后失效。"}</p>
         <p>单击试听 · ↑↓ 切换音效 · 空格播放 / 暂停 · 直接拖动到 DAW</p>
       </div></details> : null}</div> : null}
       <button type="button" className="quiet-button" aria-label={`固定结果栏 ${name}`} aria-pressed={props.pinned} onClick={() => props.onConfigure({ pinned: !props.pinned })}>{props.pinned ? "已固定" : "固定"}</button>

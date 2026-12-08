@@ -190,7 +190,7 @@ export default function App({ api = desktopApi }: AppProps) {
   const [isSearching, setIsSearching] = columnField(columns, columnHandle, "isSearching");
   const [error, setError] = useState<string | null>(null);
   const [searchError, setSearchError] = columnField(columns, columnHandle, "error");
-  const [pageRecoveryId, setPageRecoveryId] = columnField(columns, columnHandle, "pageRecoveryId");
+  const [pageRecovery, setPageRecovery] = columnField(columns, columnHandle, "pageRecovery");
   const [soundSeekerStatus, setSoundSeekerStatus] = useState<SoundSeekerIndexStatus | null>(null);
   const [soundSeekerError, setSoundSeekerError] = useState<string | null>(null);
   const [isRefreshingSoundSeeker, setIsRefreshingSoundSeeker] = useState(false);
@@ -322,7 +322,7 @@ export default function App({ api = desktopApi }: AppProps) {
     historyReconciliation.current = { requested: 0, completed: 0 };
     setHistoryReconcileVersion(0);
     setIsSearching(false); setBatchRunning(false); setBusy(false); setIsScanning(false);
-    setPageRecoveryId(null);
+    setPageRecovery(null);
     setBatchItems((items) => items.map((item) => item.status === "running" || item.status === "pending" ? { ...item, status: "cancelled" } : item));
     return () => {
       scrollPersistence.flush();
@@ -336,7 +336,7 @@ export default function App({ api = desktopApi }: AppProps) {
     scrollPersistence.flush(columnHandle);
     const sequence = ++searchSequence.current;
     runtime.loadingMore.current = false;
-    setPageRecoveryId(null);
+    setPageRecovery(null);
     restoringNode.current = null;
     cancelOwnedRequest(searchOperation.current); searchOperation.current = null;
     return sequence;
@@ -538,12 +538,22 @@ export default function App({ api = desktopApi }: AppProps) {
       requestAnimationFrame(() => { if (sequence === searchSequence.current && resultTable.current) resultTable.current.scrollTop = target.scrollTop; });
     } catch (reason) {
       if (sequence === searchSequence.current && !isRequestCancelled(reason)) {
+        const missingSnapshot = isExpiredSearchSnapshot(reason);
         for (const column of columns.getSnapshot().columns) {
           if (column.runtime.activeNode.current !== target.id && column.runtime.restoringNode.current !== target.id) continue;
           cancelColumnRequests(column.runtime);
           column.runtime.restoringNode.current = null;
           column.runtime.provisionalBrowse.current = null;
-          columns.setView(column, (view) => ({ ...view, results: [], selected: null, checked: new Set(), searchInfo: null, lastSearch: null, scrollTop: 0, error: String(reason), pageRecoveryId: target.durable ? target.id : null, isSearching: false, batchRunning: false, batchItems: view.batchItems.map((item) => item.status === "running" || item.status === "pending" ? { ...item, status: "cancelled" } : item) }));
+          const keepPage = missingSnapshot && column.runtime.activeNode.current === target.id && Boolean(column.view.searchInfo);
+          columns.setView(column, (view) => ({
+            ...view,
+            ...(!keepPage ? { results: [], selected: null, checked: new Set(), searchInfo: null, lastSearch: null, scrollTop: 0 } : {}),
+            error: String(reason),
+            pageRecovery: target.durable || missingSnapshot ? { kind: "restore", nodeId: target.id } : null,
+            isSearching: false,
+            batchRunning: false,
+            batchItems: view.batchItems.map((item) => item.status === "running" || item.status === "pending" ? { ...item, status: "cancelled" } : item),
+          }));
         }
       }
     }
@@ -581,7 +591,7 @@ export default function App({ api = desktopApi }: AppProps) {
     if (!paging && !refine && columnState.enabled && configuration.mode !== "audio" && (focusedColumn.kind === "audio" || focusedColumn.kind === "similar")) {
       rememberNodeView();
       const { libraryId, ucs, favorite, ...extra } = configuration.filters;
-      const view = { ...focusedColumn.view, results: [], selected: null, checked: new Set<number>(), searchInfo: null, lastSearch: null, nodeId: null, pageOffset: 0, scrollTop: 0, error: null, pageRecoveryId: null, withinResults: false, query: configuration.query, mode: configuration.mode, sort: configuration.sort, searchReferenceId: configuration.referenceId, externalReference: configuration.externalReference, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra };
+      const view = { ...focusedColumn.view, results: [], selected: null, checked: new Set<number>(), searchInfo: null, lastSearch: null, nodeId: null, pageOffset: 0, scrollTop: 0, error: null, pageRecovery: null, withinResults: false, query: configuration.query, mode: configuration.mode, sort: configuration.sort, searchReferenceId: configuration.referenceId, externalReference: configuration.externalReference, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra };
       const opened = columns.open({ name: configuration.query || "全部素材", kind: "search", view });
       queueColumnAction(opened, { type: "search", options: configuration, progressive: allowProgress });
       return;
@@ -602,7 +612,10 @@ export default function App({ api = desktopApi }: AppProps) {
     try {
       if (paging && !pageNode?.durable && !searchInfo?.sessionId) throw new Error("搜索快照不可用，请重新搜索后翻页");
       const parentParams = refine ? nodeParentRequest(parent) : {};
-      const pageRequest = paging ? pageNode ? nodePageRequest(pageNode, offset) : { session_id: searchInfo!.sessionId, limit: 200, offset } : undefined;
+      const useSavedPage = pageNode?.durable && pageRecovery?.kind === "page" && pageRecovery.nodeId === pageNode.id;
+      const pageRequest = paging ? pageNode
+        ? (useSavedPage ? nodeSnapshotRequest(pageNode, offset) : nodePageRequest(pageNode, offset))
+        : { session_id: searchInfo!.sessionId, limit: 200, offset } : undefined;
       const operation = api.request
         ? ownedRequest<SearchResponse>(api, "search", pageRequest ?? { query: configuration.query, mode: configuration.mode,
                 limit: 200, offset, filters: configuration.filters, reference_id: configuration.referenceId, sort: configuration.sort,
@@ -652,8 +665,11 @@ export default function App({ api = desktopApi }: AppProps) {
       if (resultTable.current) resultTable.current.scrollTop = 0;
     } catch (reason) {
       if (sequence === searchSequence.current && !isRequestCancelled(reason)) {
-        setSearchError(reason instanceof Error ? reason.message : String(reason));
-        if (paging && pageNode?.durable) setPageRecoveryId(pageNode.id);
+        const missingPage = paging && isExpiredSearchSnapshot(reason);
+        setSearchError(missingPage ? "原搜索快照已不可用，已保留当前结果。" : reason instanceof Error ? reason.message : String(reason));
+        if (paging && (pageNode?.durable || missingPage)) {
+          setPageRecovery({ kind: "page", nodeId: pageNode?.id ?? null, offset, append });
+        }
       }
     } finally {
       stopProgress?.();
@@ -808,7 +824,7 @@ export default function App({ api = desktopApi }: AppProps) {
       column.runtime.activeNode.current = null;
       column.runtime.provisionalBrowse.current = null;
       column.runtime.restoringNode.current = null;
-      columns.setView(column, (view) => ({ ...view, results: [], selected: null, checked: new Set(), searchInfo: null, lastSearch: null, pageOffset: 0, nodeId: null, scrollTop: 0, error: null, pageRecoveryId: null, isSearching: false, batchRunning: false, batchItems: view.batchItems.map((item) => item.status === "running" || item.status === "pending" ? { ...item, status: "cancelled" } : item) }));
+      columns.setView(column, (view) => ({ ...view, results: [], selected: null, checked: new Set(), searchInfo: null, lastSearch: null, pageOffset: 0, nodeId: null, scrollTop: 0, error: null, pageRecovery: null, isSearching: false, batchRunning: false, batchItems: view.batchItems.map((item) => item.status === "running" || item.status === "pending" ? { ...item, status: "cancelled" } : item) }));
     }
     setResults([]); setSelected(null); setChecked(new Set()); setSearchInfo(null); setLastSearch(null); setPageOffset(0);
     void controller.load().then(async (tree) => {
@@ -921,7 +937,7 @@ export default function App({ api = desktopApi }: AppProps) {
     setTabPresentation("tabs");
     const originSeed = indexedFolderKey(folder);
     const existing = columns.getSnapshot().columns.find((column) => column.kind === kind && column.originSeed === originSeed &&
-      (column.view.isSearching || column.view.lastSearch && searchKey(column.view.lastSearch, null) === searchKey(options, null) && !column.view.pageRecoveryId));
+      (column.view.isSearching || column.view.lastSearch && searchKey(column.view.lastSearch, null) === searchKey(options, null) && !column.view.pageRecovery));
     if (existing) { focusSearchTab(existing.id); return; }
     rememberNodeView();
     progressive.clear();
@@ -954,7 +970,7 @@ export default function App({ api = desktopApi }: AppProps) {
     const cached = columns.getSnapshot().columns.find((column) => {
       const executed = column.view.lastSearch;
       return column.kind === "similar" && column.originSeed === originSeed && executed && isScopedSimilaritySort(executed.sort)
-        && !column.view.pageRecoveryId && searchKey({ ...executed, sort: options.sort }, null) === requestedKey;
+        && !column.view.pageRecovery && searchKey({ ...executed, sort: options.sort }, null) === requestedKey;
     });
     if (cached) { focusSearchTab(cached.id); return; }
     rememberNodeView();
@@ -986,7 +1002,7 @@ export default function App({ api = desktopApi }: AppProps) {
   const openNodeColumn = (node: SearchNode, seeded = false, validateSnapshot = false) => {
     if (node.deleting) return;
     rememberNodeView();
-    const cached = validateSnapshot ? undefined : columns.getSnapshot().columns.find((column) => column.runtime.activeNode.current === node.id && column.view.searchInfo && !column.view.isSearching && !column.view.pageRecoveryId);
+    const cached = validateSnapshot ? undefined : columns.getSnapshot().columns.find((column) => column.runtime.activeNode.current === node.id && column.view.searchInfo && !column.view.isSearching && !column.view.pageRecovery);
     const view = cached ? { ...cached.view, nodeId: node.id } : createResultView();
     const { libraryId, ucs, favorite, ...extra } = node.options.filters;
     Object.assign(view, { query: node.options.query, mode: node.options.mode, sort: node.options.sort, searchReferenceId: node.options.referenceId, externalReference: node.options.externalReference, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra, retrievalDraft: retrievalDraftFromPolicy(node.options.retrievalPolicy), personalizationMode: node.options.personalizationMode ?? "neutral", withinResults: Boolean(node.parentId) });
@@ -1005,7 +1021,7 @@ export default function App({ api = desktopApi }: AppProps) {
     if (node.deleting || !apiLifetime.token) return;
     if (node.options.mode === "audio") { openNodeColumn(node, true); return; }
     scrollPersistence.flush();
-    const cached = node.durable ? [columns.focused(), ...columns.getSnapshot().columns].find((column) => column.runtime.activeNode.current === node.id && column.view.searchInfo && !column.view.isSearching && !column.view.pageRecoveryId) : undefined;
+    const cached = node.durable ? [columns.focused(), ...columns.getSnapshot().columns].find((column) => column.runtime.activeNode.current === node.id && column.view.searchInfo && !column.view.isSearching && !column.view.pageRecovery) : undefined;
     if (!cached) { void restoreNode(node); return; }
     rememberNodeView();
     const sequence = beginSearch();
@@ -1038,7 +1054,7 @@ export default function App({ api = desktopApi }: AppProps) {
     if (withinResults && !parent) { setSearchError("结果内搜索需要有效快照，不能扩大搜索范围"); return; }
     rememberNodeView();
     const { libraryId, ucs, favorite, ...extra } = options.filters;
-    const view = { ...focusedColumn.view, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra, results: [], selected: null, checked: new Set<number>(), searchInfo: null, lastSearch: null, query: "", mode: "audio", searchReferenceId: item.id, externalReference: undefined, pageOffset: 0, scrollTop: 0, nodeId: null, error: null, pageRecoveryId: null };
+    const view = { ...focusedColumn.view, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra, results: [], selected: null, checked: new Set<number>(), searchInfo: null, lastSearch: null, query: "", mode: "audio", searchReferenceId: item.id, externalReference: undefined, pageOffset: 0, scrollTop: 0, nodeId: null, error: null, pageRecovery: null };
     const opened = columns.open({ name: `相似 · ${item.fileName}`, kind: "similar", originSeed: String(item.id), view });
     opened.runtime.activeNode.current = null;
     queueColumnAction(opened, { type: "search", options, parent });
@@ -1059,7 +1075,7 @@ export default function App({ api = desktopApi }: AppProps) {
     if (withinResults && !parent) { setSearchError("结果内搜索需要有效快照，不能扩大搜索范围"); return; }
     rememberNodeView();
     const { libraryId, ucs, favorite, ...extra } = options.filters;
-    const view = { ...focusedColumn.view, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra, results: [], selected: null, checked: new Set<number>(), searchInfo: null, lastSearch: null, query: "", mode: "audio", sort: options.sort, searchReferenceId: undefined, similarityReference: undefined, externalReference: reference, pageOffset: 0, scrollTop: 0, nodeId: null, error: null, pageRecoveryId: null };
+    const view = { ...focusedColumn.view, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra, results: [], selected: null, checked: new Set<number>(), searchInfo: null, lastSearch: null, query: "", mode: "audio", sort: options.sort, searchReferenceId: undefined, similarityReference: undefined, externalReference: reference, pageOffset: 0, scrollTop: 0, nodeId: null, error: null, pageRecovery: null };
     const opened = columns.open({ name: `参考 · ${reference.fileName}`, kind: "audio", originSeed: reference.fileName, view, separate: tabPresentation !== "legacy" });
     if (tabPresentation !== "legacy") switchTabPlayer(opened);
     opened.runtime.activeNode.current = null;
@@ -1079,7 +1095,7 @@ export default function App({ api = desktopApi }: AppProps) {
       progressive.clear();
       const originSeed = searchKey(options, null);
       const cached = columns.getSnapshot().columns.find((column) => column.kind === "browse" && column.originSeed === originSeed &&
-        column.view.lastSearch && !column.view.pageRecoveryId && searchKey(column.view.lastSearch, null) === originSeed);
+        column.view.lastSearch && !column.view.pageRecovery && searchKey(column.view.lastSearch, null) === originSeed);
       if (cached) { focusSearchTab(cached.id); return; }
       const opened = columns.open({ name: "全部素材", kind: "browse", originSeed, separate: true,
         view: { ...createResultView(), mode: options.mode, sort: options.sort, extraFilters: options.filters } });
@@ -1461,7 +1477,8 @@ export default function App({ api = desktopApi }: AppProps) {
     onRefresh: refreshOwnedStatus,
   };
 
-  const pageRecoveryNode = treeState.nodes.find((node) => node.id === pageRecoveryId && node.durable && !node.deleting);
+  const pageRecoveryNode = treeState.nodes.find((node) => node.id === pageRecovery?.nodeId && !node.deleting);
+  const recoveryRootOptions = pageRecovery?.kind === "page" && pageRecovery.nodeId === null && searchInfo?.withinResults === false ? lastSearch : null;
   const expandResultLimit = (handle: ResultColumnHandle) => {
     const column = columns.get(handle);
     const options = column?.view.lastSearch;
@@ -1607,7 +1624,16 @@ export default function App({ api = desktopApi }: AppProps) {
           {!libraryManagementOpen && !batchOpen && !organizerOpen && notice ? <p className="success-banner" role="status">{notice}</p> : null}
           {!libraryManagementOpen && !batchOpen && !organizerOpen && error ? <p className="error-banner" role="alert">{error}</p> : null}
           {!batchOpen && searchError ? <p className="error-banner" role="alert">{searchError}</p> : null}
-          {pageRecoveryNode ? <p className="warning-banner">原搜索暂不可翻页。<button type="button" className="quiet-button" onClick={() => { void restoreNode(pageRecoveryNode); }}>恢复原搜索范围</button></p> : null}
+          {pageRecovery && (pageRecoveryNode || recoveryRootOptions) ? <p className="warning-banner">原搜索暂不可翻页。
+            {pageRecoveryNode?.durable ? <button type="button" className="quiet-button" onClick={() => {
+              if (pageRecovery.kind === "page") void runSearch(pageRecovery.offset, undefined, undefined, true, false, false, undefined, false, pageRecovery.append);
+              else void restoreNode(pageRecoveryNode);
+            }}>恢复原搜索范围</button> : null}
+            <button type="button" className="quiet-button" onClick={() => {
+              if (pageRecoveryNode) rerunNode(pageRecoveryNode);
+              else if (recoveryRootOptions) void runSearch(0, recoveryRootOptions.referenceId, recoveryRootOptions, false, false, true);
+            }}>按原条件重搜</button>
+          </p> : null}
         </form>
         <div className="search-tabs" ref={setTabHost} />
 

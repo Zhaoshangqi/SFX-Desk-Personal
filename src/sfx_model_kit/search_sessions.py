@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import copy
 import threading
-import time
 import uuid
 from collections import OrderedDict
 from dataclasses import dataclass, replace
@@ -25,7 +24,6 @@ class SearchSnapshot:
     token: str
     rows: np.ndarray
     metadata: dict
-    expires_at: float
     executed_options: dict | None = None
     member_signatures: bytes | None = None
     parent_binding: tuple[str, str | None] | None = None
@@ -34,25 +32,16 @@ class SearchSnapshot:
 
 
 class SearchSessions:
-    def __init__(self, max_sessions=8, max_rows=2_000_000, ttl=900):
+    def __init__(self, max_sessions=8, max_rows=2_000_000):
         self.max_sessions = max_sessions
         self.max_rows = max_rows
-        self.ttl = ttl
         self.snapshots = OrderedDict()
         self.lock = threading.RLock()
 
-    def prune(self):
-        with self.lock:
-            current = time.monotonic()
-            for token, snapshot in list(self.snapshots.items()):
-                if snapshot.expires_at <= current:
-                    del self.snapshots[token]
-
     def get(self, token):
         with self.lock:
-            self.prune()
             if not isinstance(token, str) or token not in self.snapshots:
-                raise SearchSnapshotUnavailable("搜索结果快照已过期或服务已重启，请取消结果内搜索后重新搜索；未扩大搜索范围")
+                raise SearchSnapshotUnavailable("原搜索结果快照已不在后台，可能已被淘汰或后台已重启；未扩大搜索范围")
             self.snapshots.move_to_end(token)
             return self.snapshots[token]
 
@@ -89,7 +78,7 @@ class SearchSessions:
             raise ValueError("搜索结果身份签名无效")
         rows.flags.writeable = False
         token = str(uuid.uuid4())
-        return SearchSnapshot(token, rows, copy.deepcopy(metadata), 0.0,
+        return SearchSnapshot(token, rows, copy.deepcopy(metadata),
                               copy.deepcopy(executed_options), member_signatures,
                               parent_binding, binding or token, tree_node_id)
 
@@ -98,9 +87,9 @@ class SearchSessions:
         with self.lock:
             if len(prepared.rows) > self.max_rows:
                 raise ValueError("搜索结果超过快照容量，请先缩小素材库或筛选范围")
-            self.prune()
+            # Keep idle pages available until the bounded LRU needs room.
             while self.snapshots and (len(self.snapshots) >= self.max_sessions or sum(len(value.rows) for value in self.snapshots.values()) + len(prepared.rows) > self.max_rows):
                 self.snapshots.popitem(last=False)
-            snapshot = replace(prepared, metadata=copied_metadata, expires_at=time.monotonic() + self.ttl)
+            snapshot = replace(prepared, metadata=copied_metadata)
             self.snapshots[snapshot.token] = snapshot
             return snapshot

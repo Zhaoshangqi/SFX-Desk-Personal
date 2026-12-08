@@ -4,7 +4,6 @@ import json
 import sqlite3
 import uuid
 from contextlib import closing
-from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -150,7 +149,7 @@ def test_auto_statistics_use_full_strict_parent_and_empty_children_stay_empty(se
     assert empty["total"] == empty["scopeTotal"] == empty["retrieval"]["candidateCount"] == 0
     assert "historyReceipt" not in child and "historyReceipt" not in empty
     snapshot = service.search_sessions.get(parent["sessionId"])
-    service.search_sessions.snapshots[snapshot.token] = replace(snapshot, expires_at=0)
+    del service.search_sessions.snapshots[snapshot.token]
     with pytest.raises(ValueError, match="未扩大搜索范围"):
         service.search("wind", retrieval_policy=ALL, within_session=snapshot.token)
 

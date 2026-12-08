@@ -11,7 +11,8 @@ export interface ResultView {
   query: string;
   isSearching: boolean;
   error: string | null;
-  pageRecoveryId: string | null;
+  pageRecovery: { kind: "page"; nodeId: string | null; offset: number; append: boolean }
+    | { kind: "restore"; nodeId: string } | null;
   mode: string;
   searchReferenceId: number | undefined;
   similarityReference?: AudioFileRecord;
@@ -37,7 +38,7 @@ export interface ResultView {
 
 const ref = <Value,>(current: Value) => ({ current });
 export function createResultView(): ResultView {
-  return { results: [], selected: null, query: "", isSearching: false, error: null, pageRecoveryId: null, mode: "hybrid", searchReferenceId: undefined, externalReference: undefined, libraryFilter: "", ucsFilter: "", favoritesOnly: false, searchInfo: null, checked: new Set(), pageOffset: 0, sort: "relevance", withinResults: false, extraFilters: {}, lastSearch: null, personalizationMode: "neutral", retrievalDraft: { mode: "focused", threshold: "" }, batchText: "", batchItems: [], batchRunning: false, nodeId: null, scrollTop: 0 };
+  return { results: [], selected: null, query: "", isSearching: false, error: null, pageRecovery: null, mode: "hybrid", searchReferenceId: undefined, externalReference: undefined, libraryFilter: "", ucsFilter: "", favoritesOnly: false, searchInfo: null, checked: new Set(), pageOffset: 0, sort: "relevance", withinResults: false, extraFilters: {}, lastSearch: null, personalizationMode: "neutral", retrievalDraft: { mode: "focused", threshold: "" }, batchText: "", batchItems: [], batchRunning: false, nodeId: null, scrollTop: 0 };
 }
 
 function createRuntime() {

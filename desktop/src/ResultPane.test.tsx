@@ -165,9 +165,9 @@ describe("result feedback", () => {
     expect(props.onSelect).not.toHaveBeenCalled();
     const help = screen.getByText("结果说明").closest("details");
     expect(help).not.toHaveAttribute("open");
-    expect(screen.getByText(/未保存快照最多保留 15 分钟/)).not.toBeVisible();
+    expect(screen.getByText(/未保存结果可能在缓存淘汰或后台重启后失效/)).not.toBeVisible();
     fireEvent.click(screen.getByText("结果说明"));
-    expect(screen.getByText(/未保存快照最多保留 15 分钟/)).toBeVisible();
+    expect(screen.getByText(/未保存结果可能在缓存淘汰或后台重启后失效/)).toBeVisible();
   });
 
   it("keeps the loading announcement outside the busy rows and mounts it before updates", () => {

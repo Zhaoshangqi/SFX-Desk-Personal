@@ -1,7 +1,9 @@
+from types import SimpleNamespace
+
 import pytest
 
 from sfx_model_kit.desktop_store import connect
-from sfx_model_kit.search_sessions import SearchSessions
+from sfx_model_kit.search_sessions import SearchSessions, SearchSnapshotUnavailable
 from test_desktop_service import service
 from test_desktop_store import fixture_store
 
@@ -72,12 +74,26 @@ def test_paging_does_not_repeat_model_or_history_and_rejects_conflicting_query(s
         service.search(session_id=result["sessionId"], query="different")
 
 
-def test_expired_or_missing_scope_never_falls_back_to_all_files(service, monkeypatch):
+def test_unsaved_search_can_page_after_overnight_idle_without_rerunning(service, monkeypatch):
+    add_catalog(service, 425)
+    clock = [10.0]
+    monkeypatch.setattr("sfx_model_kit.search_sessions.time", SimpleNamespace(monotonic=lambda: clock[0]), raising=False)
+    first = service.search("tone", mode="keyword", sort="name")
+    expected = service.search(session_id=first["sessionId"], offset=200)
+    clock[0] += 24 * 60 * 60
+    page = service.search(session_id=first["sessionId"], offset=200)
+    assert page["sessionId"] == first["sessionId"]
+    assert page["total"] == first["total"] == 425
+    assert [row["id"] for row in page["results"]] == [row["id"] for row in expected["results"]]
+    assert service.list_search_nodes()["nodes"] == []
+
+
+def test_missing_scope_never_falls_back_to_all_files(service):
     result = service.search()
-    monkeypatch.setattr("sfx_model_kit.search_sessions.time.monotonic", lambda: 10**15)
-    with pytest.raises(ValueError, match="过期"):
+    service.search_sessions = SearchSessions()
+    with pytest.raises(ValueError, match="未扩大搜索范围"):
         service.search(session_id=result["sessionId"])
-    with pytest.raises(ValueError, match="过期"):
+    with pytest.raises(ValueError, match="未扩大搜索范围"):
         service.search(within_session=result["sessionId"])
 
 
@@ -100,7 +116,7 @@ def test_snapshot_memory_is_bounded_and_recent_pages_survive_eviction():
     third = sessions.put([(3, None), (4, None)], {}, {}, {})
     assert sessions.get(first.token) is first
     assert sessions.get(third.token) is third
-    with pytest.raises(ValueError, match="过期"):
+    with pytest.raises(SearchSnapshotUnavailable, match="淘汰"):
         sessions.get(second.token)
     with pytest.raises(ValueError, match="容量"):
         sessions.put([(10, None)] * 4, {}, {}, {})

@@ -23,12 +23,10 @@ def test_prepare_rejects_capacity_without_invalidating_existing_snapshot():
     assert list(sessions.snapshots) == [previous.token]
 
 
-def test_snapshot_lifetime_begins_on_publication(monkeypatch):
-    clock = [10.0]
-    monkeypatch.setattr("sfx_model_kit.search_sessions.time.monotonic", lambda: clock[0])
-    sessions = SearchSessions(ttl=5)
+def test_prepared_snapshot_is_accessible_only_after_publication():
+    sessions = SearchSessions()
     prepared = sessions.prepare([(1, None)], {}, {}, {})
-    clock[0] = 30.0
+    with pytest.raises(ValueError, match="快照"):
+        sessions.get(prepared.token)
     published = sessions.publish(prepared)
-    assert published.expires_at == 35.0
     assert sessions.get(published.token) is published

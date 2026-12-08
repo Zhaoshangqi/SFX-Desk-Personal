@@ -52,7 +52,6 @@ def test_private_fields_and_metadata_are_preserved_without_aliasing():
     assert snapshot.parent_binding == ("parent", "node")
     assert snapshot.binding == "binding"
     assert snapshot.tree_node_id == "tree"
-    assert snapshot.expires_at == 0
     assert len(snapshot.token) == 36
     assert sessions.publish(snapshot).rows.tobytes() == snapshot.rows.tobytes()
 
