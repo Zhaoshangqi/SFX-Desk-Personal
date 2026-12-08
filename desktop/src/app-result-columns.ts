@@ -14,6 +14,7 @@ export interface ResultView {
   pageRecoveryId: string | null;
   mode: string;
   searchReferenceId: number | undefined;
+  similarityReference?: AudioFileRecord;
   externalReference: ExternalReference | undefined;
   libraryFilter: string;
   ucsFilter: string;

@@ -28,17 +28,23 @@ const libs = [
   { id: "design", name: "Designed Effects", rootPath: "/fixture/Designed Effects", fileCount: 1536, failedCount: 0, status: "ready" },
 ];
 const previewPackages = ["Field Recordings", "Studio Foley", "No Artwork"];
+const auditWindow = window as Window & {
+  workbenchAuditionProof?: { source: string; region: string; soundRanges: [number, number][] };
+  workbenchHoldSearch?: (query: string) => Promise<void> | undefined;
+  workbenchHoldClip?: () => Promise<void> | undefined;
+};
+const auditionProof = auditWindow.workbenchAuditionProof;
 const rows: AudioFileRecord[] = clips.map((fileName, i) => {
   const library = i < previewPackages.length ? libs[0] : libs[i % libs.length];
-  const folder = `${library.rootPath}/${previewPackages[i] ?? "Metal Impacts"}`;
+  const folder = `${library.rootPath}/${previewPackages[i] ?? (i === 6 ? previewPackages[0] : "Metal Impacts")}`;
   return {
   id: i + 1,
   libraryId: library.id,
   path: `${folder}/${fileName}`,
   parentPath: folder,
   fileName, extension: "wav", sizeBytes: (2 + i) * 48332,
-  durationMs: [1830, 1240, 860, 2580, 1210, 3020, 1760, 880, 1140, 620][i % 10],
-  sampleRate: i % 3 ? 48000 : 96000, channels: i % 3 ? 1 : 2,
+    durationMs: auditionProof && i === 0 ? 1500 : [1830, 1240, 860, 2580, 1210, 3020, 1760, 880, 1140, 620][i % 10],
+    sampleRate: i % 3 || (auditionProof && i === 0) ? 48000 : 96000, channels: i % 3 ? 1 : 2,
   ucsCatid: fileName.split("_")[0], ucsCategory: categories.find(([key]) => key === fileName.split("_")[0])?.[1],
   score: .72 - i * .012, semanticScore: .72 - i * .012, ucsConfidence: .96 - i * .012,
   description: i === 0 ? "厚钢板的近距离撞击。起音清晰，尾巴短；可作为金属UI和机械撞击的起音层。" : "合成音效预览，供工作台布局对比。",
@@ -106,6 +112,19 @@ function request(method: string, params: Record<string, unknown> = {}): unknown 
   const page = (response: SearchResponse) => ({ ...response, results: response.results.slice(offset, offset + limit), hasMore: offset + limit < response.total });
   switch (method) {
     case "package_cover": return previewCover(Number(params.file_id) - 1);
+    case "package_covers": {
+      const byFile: Record<string, string | null> = {};
+      const covers: Record<string, unknown> = {};
+      for (const id of params.file_ids as number[]) {
+        const row = longBrowse[id - 1];
+        const index = row?.libraryId === "field" ? previewPackages.indexOf(row.parentPath.split("/").at(-1) ?? "") : -1;
+        const cover = previewCover(index, params.thumbnail === true);
+        const packageId = `fixture-pack-${index}`;
+        byFile[id] = cover ? packageId : null;
+        if (cover) covers[packageId] ??= { packageId, libraryId: row.libraryId, pathPrefix: row.parentPath, ...cover };
+      }
+      return { byFile, covers };
+    }
     case "list_workspaces": return { workspaces: [], activeId: null };
     case "list_search_nodes": return pagingDemo ? { version: 1, nodes: [...saved.values()].map(({ node }) => node), activeId: null, limits: { maxNodes: 32, maxRows: 2000000, maxBytes: 134217728 } } : null;
     case "save_search_node": {
@@ -136,9 +155,16 @@ function request(method: string, params: Record<string, unknown> = {}): unknown 
     case "detail": return file;
     case "preview": {
       if (waveformDemo && file.id === 5) throw new Error("示例：无法读取该音效的波形");
+      if (params.phase === "region") {
+        const start = Number(params.start), end = Number(params.end), duration = end - start;
+        const proof = file.id === 1 && start === .1 && end === 1.4 && params.reverse === true &&
+          params.pitch_semitones === 7 && params.channel === "right" ? auditionProof : undefined;
+        return { previewPath: proof?.region ?? audioUrl(file, start, end, params.reverse === true), fileId: file.id, duration, sourceIdentity: `fixture-${file.id}`,
+          ...(params.reverse ? { reversed: true } : {}), ...(params.active_threshold_dbfs !== undefined ? { activeRanges: proof?.soundRanges ?? [[duration * .04, duration * .4], [duration * .55, duration * .87]] } : {}) };
+      }
       const waveform = peaks(file.id, 260);
       const channels = waveformDemo && file.id === 4 ? 6 : file.channels ?? 1;
-      return { fileId: file.id, path: waveformDemo && params.phase === "waveform" ? "" : audioUrl(file), duration: file.durationMs! / 1000, sourceIdentity: `fixture-${file.id}`,
+      return { fileId: file.id, path: waveformDemo && params.phase === "waveform" ? "" : (file.id === 1 ? auditionProof?.source : undefined) ?? audioUrl(file), duration: file.durationMs! / 1000, sourceIdentity: `fixture-${file.id}`,
         peaks: waveform, channels, sampleRate: file.sampleRate,
         channelPeaks: Array.from({ length: channels }, (_, index) => index === 0 ? waveform : peaks(file.id + 3 * index, 260)) };
     }
@@ -146,7 +172,8 @@ function request(method: string, params: Record<string, unknown> = {}): unknown 
       const { start, end } = params;
       const reverse = params.reverse === true;
       return { token: reverse ? "fixture-reverse-clip" : "fixture-forward-clip", duration: Number(end) - Number(start),
-        previewPath: audioUrl(file, Number(start), Number(end), reverse), ...(reverse ? { reversed: true } : {}) };
+        previewPath: audioUrl(file, Number(start), Number(end), reverse), ...(reverse ? { reversed: true } : {}),
+        ...(params.channel ? { channel: params.channel, channels: 1 } : { channels: file.channels }), ...(params.pitch_semitones ? { pitchSemitones: params.pitch_semitones } : {}) };
     }
     case "start_scan": return { jobId: "preview-only", libraryId: "field" };
     case "search_result_facets": {
@@ -181,7 +208,9 @@ function request(method: string, params: Record<string, unknown> = {}): unknown 
       const filters = (params.filters ?? {}) as Record<string, unknown>;
       const query = String(params.query ?? "").trim();
       const results = all.filter((row) =>
+        row.id !== params.reference_id &&
         (!filters.libraryId || row.libraryId === filters.libraryId) &&
+        (!filters.pathPrefix || row.parentPath === filters.pathPrefix || row.parentPath.startsWith(`${filters.pathPrefix}/`)) &&
         (!filters.ucs || row.ucsCatid === filters.ucs) &&
         (!filters.ucsCategory || categories.find(([key]) => key === row.ucsCatid)?.[1] === filters.ucsCategory) &&
         (!filters.extension || row.extension === filters.extension) &&
@@ -191,6 +220,10 @@ function request(method: string, params: Record<string, unknown> = {}): unknown 
         (!filters.maxDuration || row.durationMs! <= Number(filters.maxDuration) * 1000) &&
         (!withinResults || !query || (query === "短尾" ? row.durationMs! < 1500 : row.fileName.toLowerCase().includes(query.toLowerCase())))
       );
+      if (params.sort === "similarity-desc" || params.sort === "similarity-asc") {
+        const sign = params.sort === "similarity-asc" ? 1 : -1;
+        results.sort((a, b) => sign * ((a.semanticScore ?? 0) - (b.semanticScore ?? 0)) || a.id - b.id);
+      }
       const policy = params.retrieval_policy as SearchOptions["retrievalPolicy"];
       const focused = pagingDemo && query && policy?.mode === "focused" && results.length > 2000;
       const returned = focused ? results.slice(0, 2000) : results;
@@ -213,7 +246,29 @@ function request(method: string, params: Record<string, unknown> = {}): unknown 
 const api = {
   request: async (method: string, params?: Record<string, unknown>) => {
     if (waveformDemo && method === "preview") await new Promise((resolve) => setTimeout(resolve, params?.phase === "waveform" ? 320 : 420));
-    return request(method, params);
+    const result = request(method, params);
+    if (method === "prepare_clip") {
+      const held = auditWindow.workbenchHoldClip?.();
+      if (held) await held;
+    }
+    return result;
+  },
+  scheduledRequest: (method: string, params: Record<string, unknown>, scope: string, owner?: string) => {
+    let cancelled = false;
+    const operation = Promise.resolve().then(async () => {
+      if (cancelled) throw Object.assign(new Error("Fixture request cancelled"), { code: "request_cancelled" });
+      const response = request(method, params);
+      if (method === "search") {
+        const held = auditWindow.workbenchHoldSearch?.(String(params.query ?? ""));
+        if (held) await held;
+      }
+      return response;
+    });
+    return Object.assign(operation, { cancel: async () => {
+      cancelled = true;
+      if (method === "search") trace.push({ method: "fixture_cancel_search", params: { scope, owner, query: params.query } });
+      return { scope, owner, generation: 1, status: "requested" };
+    } });
   },
   listLibraries: async () => libs,
   inspectSoundSeekerIndex: async () => ({ detected: false, libraries: [] }),
@@ -226,13 +281,18 @@ const api = {
   },
 } as unknown as DesktopApi;
 
-function previewCover(index: number) {
+const coverCache = new Map<string, { packageName: string; src: string }>();
+function previewCover(index: number, thumbnail = false) {
   if (index !== 0 && index !== 1) return null;
+  const key = `${index}:${thumbnail}`;
+  const saved = coverCache.get(key);
+  if (saved) return saved;
   const canvas = document.createElement("canvas");
-  canvas.width = 384;
-  canvas.height = 192;
+  canvas.width = thumbnail ? 96 : 384;
+  canvas.height = thumbnail ? 48 : 192;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
+  if (thumbnail) ctx.scale(.25, .25);
   const [ink, paper] = index === 0 ? ["#f3d5a5", "#2b303b"] : ["#bbeddf", "#263d3b"];
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, 384, 192);
@@ -249,7 +309,9 @@ function previewCover(index: number) {
   ctx.fillText(previewPackages[index], 18, 151);
   ctx.font = "12px monospace";
   ctx.fillText(`SYNTHETIC PREVIEW / 0${index + 1}`, 20, 174);
-  return { packageName: previewPackages[index], src: canvas.toDataURL("image/webp", .78) };
+  const cover = { packageName: previewPackages[index], src: canvas.toDataURL("image/webp", .78) };
+  coverCache.set(key, cover);
+  return cover;
 }
 
 createRoot(document.getElementById("root")!).render(<App api={api} />);

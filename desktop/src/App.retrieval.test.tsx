@@ -1,4 +1,5 @@
-import { revealHistoryActions } from "./test/history-actions";
+import { chooseSearchMode } from "./test/search-mode";
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -70,7 +71,10 @@ describe("retrieval policy workflow", () => {
     expect(screen.queryByRole("note", { name: "结果内关键词语法" })).not.toBeInTheDocument();
     await search("door");
     fireEvent.click(screen.getByLabelText("在当前全部结果内搜索"));
-    fireEvent.click(screen.getByRole("button", { name: /^关键词$/ }));
+    chooseSearchMode("keyword");
+    const help = screen.getByText("关键词语法");
+    expect(help.closest("details")).not.toHaveAttribute("open");
+    fireEvent.click(help);
     expect(screen.getByRole("note", { name: "结果内关键词语法" })).toHaveTextContent("or");
     expect(screen.getByRole("note", { name: "结果内关键词语法" })).toHaveTextContent("-wood");
     fireEvent.click(screen.getByLabelText("在当前全部结果内搜索"));
@@ -94,7 +98,7 @@ describe("retrieval policy workflow", () => {
     const retrieval = { ...diagnostics, requestedMode: "manual", reason: "manual_threshold", threshold: .3 };
     const response: Record<string, unknown> = { retrieval, personalizationMode: "boost", personalizationPolicy: "usage-prior-v1" };
     const { searches } = setup({ response });
-    fireEvent.click(screen.getByRole("button", { name: /^CLAP 语义$/ }));
+    chooseSearchMode("semantic");
     fireEvent.change(screen.getByLabelText("个性化排序"), { target: { value: "boost" } });
     policy("manual", ".3");
     await search("metal door");
@@ -102,7 +106,7 @@ describe("retrieval policy workflow", () => {
     fireEvent.change(screen.getByLabelText("个性化排序"), { target: { value: "demote" } });
     policy("manual", ".9");
     fireEvent.click(screen.getByLabelText("在当前全部结果内搜索"));
-    fireEvent.click(screen.getByRole("button", { name: /^关键词$/ }));
+    chooseSearchMode("keyword");
     expect(screen.getByLabelText("个性化排序")).toBeDisabled();
     expect(screen.getByLabelText("个性化排序")).toHaveValue("demote");
     expect(screen.getByLabelText("个性化排序")).toHaveAttribute("title", expect.stringContaining("草稿保留"));
@@ -127,13 +131,13 @@ describe("retrieval policy workflow", () => {
     expect(status).not.toHaveTextContent("冷门浮上（demote）");
     expect(screen.getByLabelText("个性化排序")).toBeDisabled();
     expect(screen.getByLabelText("个性化排序")).toHaveValue("demote");
-    fireEvent.click(screen.getByRole("button", { name: /^混合$/ }));
+    chooseSearchMode("hybrid");
     expect(screen.getByLabelText("个性化排序")).toBeEnabled();
     expect(screen.getByLabelText("个性化排序")).toHaveValue("demote");
     delete response.refinement;
     await search("wind");
     expect(searches().at(-1)).toMatchObject({ mode: "hybrid", personalization_mode: "demote", within_session: "session-2" });
-    fireEvent.click(screen.getByRole("button", { name: /^关键词$/ }));
+    chooseSearchMode("keyword");
     expect(screen.getByLabelText("个性化排序")).toBeDisabled();
     fireEvent.click(screen.getByLabelText("在当前全部结果内搜索"));
     expect(screen.getByLabelText("个性化排序")).toBeEnabled();
@@ -145,7 +149,7 @@ describe("retrieval policy workflow", () => {
   it.each(["internal", "external"])("keeps personalization applicable to an active %s reference within results", async (referenceKind) => {
     const { searches } = setup();
     fireEvent.change(screen.getByLabelText("个性化排序"), { target: { value: "demote" } });
-    fireEvent.click(screen.getByRole("button", { name: /^关键词$/ }));
+    chooseSearchMode("keyword");
     expect(screen.getByLabelText("个性化排序")).toBeEnabled();
     await search("door");
     fireEvent.click(screen.getByLabelText("在当前全部结果内搜索"));
@@ -161,7 +165,7 @@ describe("retrieval policy workflow", () => {
     expect(searches().at(-1)).toHaveProperty(referenceKind === "internal" ? "reference_id" : "external_reference");
     expect(screen.getByLabelText("个性化排序")).toBeEnabled();
     expect(screen.getByLabelText("个性化排序")).toHaveValue("demote");
-    fireEvent.click(screen.getByRole("button", { name: /^关键词$/ }));
+    chooseSearchMode("keyword");
     expect(screen.getByLabelText("个性化排序")).toBeDisabled();
   });
   it("defaults to focused, changes only the draft, and tolerates legacy diagnostics", async () => {
@@ -204,7 +208,7 @@ describe("retrieval policy workflow", () => {
   it("allows invalid disabled drafts to bypass keyword search and saves the executed all policy", async () => {
     const { searches, request } = setup();
     policy("manual", "");
-    fireEvent.click(screen.getByRole("button", { name: "关键词" }));
+    chooseSearchMode("keyword");
     await search("words");
     expect(searches().at(-1)).toMatchObject({ mode: "keyword", query: "words" });
     expect(searches().at(-1)).not.toHaveProperty("retrieval_policy");
@@ -216,7 +220,7 @@ describe("retrieval policy workflow", () => {
     await waitFor(() => expect(request.mock.calls.some(([method]) => method === "save_search")).toBe(true));
     expect(request.mock.calls.find(([method]) => method === "save_search")?.[1]?.options).not.toHaveProperty("retrievalPolicy");
     fireEvent.click(screen.getByRole("button", { name: "搜索工作台" }));
-    fireEvent.click(screen.getByRole("button", { name: "混合" }));
+    chooseSearchMode("hybrid");
     await search("ai words");
     expect(searches()).toHaveLength(1);
     expect(screen.getByLabelText("CLAP 相似度下限")).toHaveValue(null);
@@ -245,7 +249,7 @@ describe("retrieval policy workflow", () => {
   it("freezes keyword-batch bypass without discarding the invalid draft", async () => {
     const { searches } = setup();
     policy("manual", "");
-    fireEvent.click(screen.getByRole("button", { name: "关键词" }));
+    chooseSearchMode("keyword");
     fireEvent.click(screen.getByRole("button", { name: "批量搜索" }));
     fireEvent.change(screen.getByLabelText("批量查询内容"), { target: { value: "metal\nwood" } });
     fireEvent.click(screen.getByRole("button", { name: "执行批量" }));
@@ -257,14 +261,14 @@ describe("retrieval policy workflow", () => {
   it("keeps an invalid draft when an identical keyword bypass reuses an existing snapshot", async () => {
     const { searches } = setup();
     policy("manual", "");
-    fireEvent.click(screen.getByRole("button", { name: "关键词" }));
+    chooseSearchMode("keyword");
     await search("words");
     await search("words");
     expect(searches()).toHaveLength(2);
     expect(searches().at(-1)).toEqual({ session_id: "session-1", offset: 0, limit: 200 });
     expect(screen.getByLabelText("检索策略")).toHaveValue("manual");
     expect(screen.getByLabelText("CLAP 相似度下限")).toHaveValue(null);
-    fireEvent.click(screen.getByRole("button", { name: "混合" }));
+    chooseSearchMode("hybrid");
     await search("ai words");
     expect(searches()).toHaveLength(2);
   });
@@ -335,10 +339,10 @@ describe("retrieval policy workflow", () => {
     expect(searches().at(-1)).not.toHaveProperty("retrieval_policy");
     snapshots.clear();
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 metal" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 metal" }));
+    fireEvent.click(historyAction("恢复搜索 metal"));
     await screen.findByRole("alert");
     expect(searches().filter((params) => !params.session_id)).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: "重新执行当前搜索" }));
+    fireEvent.click(historyAction("重新执行当前搜索"));
     await waitFor(() => expect(searches().at(-1)).toMatchObject({ query: "metal", within_session: "session-1" }));
   });
   it("preserves the entire latest invalid manual draft across a late snapshot restore", async () => {
@@ -351,7 +355,7 @@ describe("retrieval policy workflow", () => {
     await search("wind");
     delay = true;
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 door" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 door" }));
+    fireEvent.click(historyAction("恢复搜索 door"));
     await waitFor(() => expect(searches().at(-1)?.session_id).toBe("session-1"));
     policy("manual", "");
     await act(async () => { finish(); });
@@ -367,10 +371,10 @@ describe("retrieval policy workflow", () => {
     policy("manual", ".3");
     await search("new");
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 legacy" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 legacy" }));
+    fireEvent.click(historyAction("恢复搜索 legacy"));
     await waitFor(() => expect(screen.getByLabelText("检索策略")).toHaveValue("all"));
     policy("auto");
-    fireEvent.click(screen.getByRole("button", { name: "关键词" }));
+    chooseSearchMode("keyword");
     expect(screen.getByLabelText("检索策略")).toBeDisabled();
     await search("words");
     expect(searches().at(-1)).toMatchObject({ mode: "keyword", retrieval_policy: auto });
@@ -385,7 +389,7 @@ describe("retrieval policy workflow", () => {
     await search("wind");
     delay = true;
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 door" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 door" }));
+    fireEvent.click(historyAction("恢复搜索 door"));
     await waitFor(() => expect(searches().at(-1)?.session_id).toBe("session-1"));
     policy("all");
     policy("auto");
@@ -403,7 +407,7 @@ describe("retrieval policy workflow", () => {
     await search("wind");
     delay = true;
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 door" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 door" }));
+    fireEvent.click(historyAction("恢复搜索 door"));
     await waitFor(() => expect(searches().at(-1)?.session_id).toBe("session-1"));
     await act(async () => { policy("manual", ""); finish(); await Promise.resolve(); });
     expect(screen.getByLabelText("检索策略")).toHaveValue("manual");

@@ -1,28 +1,63 @@
 :root {
   color-scheme: dark;
-  font-family: Inter, "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --background: #101319;
-  --surface-1: #171b23;
-  --surface-2: #1c222c;
-  --surface-3: #252d3a;
-  --line: rgba(154, 165, 181, 0.14);
-  --line-strong: rgba(120, 162, 255, 0.28);
-  --text: #e4e8f0;
-  --text-muted: #9aa5b5;
-  --text-faint: #778396;
-  --accent: #78a2ff;
-  --accent-strong: #a9c3ff;
-  --accent-dim: rgba(120, 162, 255, 0.10);
-  --selected: #233149;
+  --background: #181818;
+  --surface-1: #202020;
+  --surface-2: #242424;
+  --surface-3: #2d2d2d;
+  --line: #303030;
+  --line-strong: #454545;
+  --text: #ebebeb;
+  --text-muted: #bcbcbc;
+  --text-faint: #a4a4a4;
+  --accent: #d4d4d4;
+  --accent-strong: #e3e3e3;
+  --accent-dim: #d4d4d41c;
+  --selected: #323232;
+  --hover: #2c2c2c;
+  --on-accent: #202020;
   --mint: var(--accent);
   --mint-strong: var(--accent-strong);
   --mint-dim: var(--accent-dim);
-  --danger: #ff897d;
+  --danger: #ffaaa3;
+  --danger-dim: #502e2d;
+  --warning: #edc38a;
+  --warning-dim: #433624;
+  --success: #a4d6b9;
+  --success-dim: #293c32;
+  --overlay: #111111bb;
   --radius-small: 8px;
   --radius-medium: 14px;
   --shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f2f2f2;
+  --surface-1: #fbfbfb;
+  --surface-2: #f7f7f7;
+  --surface-3: #eeeeee;
+  --line: #e5e5e5;
+  --line-strong: #d1d1d1;
+  --text: #262626;
+  --text-muted: #555555;
+  --text-faint: #636363;
+  --accent: #343434;
+  --accent-strong: #242424;
+  --accent-dim: #34343415;
+  --selected: #eaeaea;
+  --hover: #f0f0f0;
+  --on-accent: #ffffff;
+  --danger: #932d28;
+  --danger-dim: #fae4e1;
+  --warning: #744707;
+  --warning-dim: #f5ead4;
+  --success: #245c3a;
+  --success-dim: #dfefe4;
+  --overlay: #21212159;
+  --shadow: 0 16px 45px #25252521;
 }
 
 * {
@@ -50,4 +85,9 @@ input {
 
 button {
   color: inherit;
+}
+
+button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }

@@ -10,11 +10,13 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from sfx_model_kit import audio_clips, desktop_service, preview_cancellation, waveform_preview
+from sfx_model_kit import audio_clips, desktop_service, pitch_shift, preview_cancellation, region_preview, waveform_preview
+from sfx_model_kit.active_audio_ranges import detect_active_audio_ranges
 from sfx_model_kit.request_context import RequestCancelled, RequestContext, request_context
 
 
 IDENTITY = "a" * 64
+REAL_POPEN = subprocess.Popen
 
 
 @pytest.fixture
@@ -528,3 +530,238 @@ def test_snapshot_end_rejects_beyond_snapshot_or_rounded_proxy_frames(region_cas
     with pytest.raises(ValueError, match="range exceeds"):
         audition(service, 3.5, len(samples) / 48000 + end_offset / 48000)
     assert not list(service.data_root.rglob("*region*"))
+
+
+def _original_channels(metadata, channels):
+    payload = json.loads(metadata.read_text(encoding="utf8"))
+    payload["result"].update(channels=channels, channelPeaks=[[1.0]] * channels)
+    metadata.write_text(json.dumps(payload), encoding="utf8")
+
+
+def test_explicit_default_settings_reuse_legacy_cache_without_active_analysis(region_case, monkeypatch):
+    service, proxy, _, _ = region_case
+    raw = audition(service)
+    wav = Path(raw["previewPath"])
+    original = wav.read_bytes(), wav.with_suffix(".json").read_bytes()
+    monkeypatch.setattr(sf.SoundFile, "read", lambda *args, **kwargs: pytest.fail("Default cache hit read samples"))
+
+    assert audition(service, pitch_semitones=-0.0, channel="all", active_threshold_dbfs=None) == raw
+    assert "activeRanges" not in raw and wav.name == expected_region_name(proxy.parent)
+    assert (wav.read_bytes(), wav.with_suffix(".json").read_bytes()) == original
+
+
+@pytest.mark.parametrize(("channel", "index"), [("left", 0), ("right", 1)])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_stereo_source_channel_golden_samples_have_exactly_one_fade(region_case, channel, index, reverse):
+    service, proxy, metadata, samples = region_case
+    _original_channels(metadata, 2)
+    original = proxy.read_bytes(), metadata.read_bytes()
+    result = audition(service, channel=channel, reverse=reverse)
+    selected = samples[6000:132000, index:index + 1]
+    if reverse:
+        selected = selected[::-1]
+    actual, rate = sf.read(result["previewPath"], dtype="int16", always_2d=True)
+    assert rate == 48000 and actual.shape == (126000, 2)
+    np.testing.assert_array_equal(actual, expected_audition_samples(np.repeat(selected, 2, axis=1)))
+    path = Path(result["previewPath"])
+    assert path != Path(audition(service, reverse=reverse)["previewPath"])
+    receipt = json.loads(path.with_suffix(".json").read_text(encoding="utf8"))
+    assert receipt["version"] == 3
+    assert receipt["transform"] == {"pitchSemitones": 0, "channel": channel, "reverse": reverse}
+    assert audition(service, channel=channel, reverse=reverse) == result
+    assert (proxy.read_bytes(), metadata.read_bytes()) == original
+
+
+@pytest.mark.parametrize("channels", [1, 4, 6])
+def test_stereo_proxy_does_not_prove_original_channel_layout(region_case, channels):
+    service, proxy, metadata, _ = region_case
+    _original_channels(metadata, channels)
+    assert sf.info(proxy).channels == 2
+    with pytest.raises(ValueError, match="exactly two original channels"):
+        audition(service, channel="left")
+    assert not list(proxy.parent.glob("region-*"))
+
+
+def test_activity_is_opt_in_local_reversed_and_uses_played_channel(region_case):
+    service, proxy, metadata, samples = region_case
+    _original_channels(metadata, 2)
+    samples[:] = 0
+    samples[12000:14400, 0] = 12000
+    samples[45600:48000, 1] = -24000
+    sf.write(proxy, samples, 48000, subtype="PCM_16")
+    refresh_proxy_stamp(proxy, metadata)
+    raw = audition(service, .125, 1.125, channel="left", reverse=True)
+    active = audition(service, .125, 1.125, channel="left", reverse=True, active_threshold_dbfs=-35)
+    silent = audition(service, .125, 1.125, channel="left", reverse=True, active_threshold_dbfs=-5)
+
+    assert active == {**raw, "activeRanges": [[.80, .90]]}
+    assert silent == {**raw, "activeRanges": []}
+    assert "activeRanges" not in audition(service, .125, 1.125, channel="left", reverse=True)
+    entire = audition(service, .125, 1.125, reverse=True, active_threshold_dbfs=-35)
+    assert entire["activeRanges"] == [[.10, .20], [.80, .90]]
+    assert len(list(proxy.parent.glob("region-*.wav"))) == 2
+
+
+def _tone_hz(samples):
+    spectrum = np.abs(np.fft.rfft(samples * np.hanning(len(samples))))
+    return np.argmax(spectrum) * 48000 / len(samples)
+
+
+@pytest.mark.parametrize(("channel", "reverse", "semitones"), [
+    ("all", False, 12), ("left", True, -12), ("right", True, 12),
+])
+def test_real_pitch_golden_spectrum_frames_and_posttransform_activity(
+    region_case, monkeypatch, channel, reverse, semitones,
+):
+    service, proxy, metadata, samples = region_case
+    _original_channels(metadata, 2)
+    time = np.arange(len(samples)) / 48000
+    samples[:, 0] = np.rint(16000 * np.sin(2 * np.pi * 400 * time))
+    samples[:, 1] = np.rint(12000 * np.sin(2 * np.pi * 600 * time))
+    samples[time < .90, 0] = 0
+    samples[time > 1.85, 1] = 0
+    sf.write(proxy, samples, 48000, subtype="PCM_16")
+    refresh_proxy_stamp(proxy, metadata)
+    monkeypatch.setattr(subprocess, "Popen", REAL_POPEN)
+
+    start, end = 12000, 108137
+    options = dict(channel=channel, reverse=reverse, pitch_semitones=semitones, active_threshold_dbfs=-32)
+    pitched = audition(service, start / 48000, end / 48000, **options)
+    path = Path(pitched["previewPath"])
+    assert pitched["startFrame"] == start and pitched["endFrame"] == end
+    assert pitched["duration"] == (end - start) / 48000
+    with sf.SoundFile(path) as wav:
+        assert (wav.format, wav.subtype, wav.samplerate, wav.channels, wav.frames) == (
+            "WAV", "PCM_16", 48000, 2, end - start,
+        )
+        actual = wav.read(dtype="int16", always_2d=True)
+    np.testing.assert_array_equal(actual[[0, -1]], 0)
+    factor = 2 ** (semitones / 12)
+    expected = [400, 600] if channel == "all" else [400 if channel == "left" else 600] * 2
+    assert [_tone_hz(actual[30000:60000, i]) for i in (0, 1)] == pytest.approx(
+        [frequency * factor for frequency in expected], abs=4,
+    )
+    if channel != "all":
+        np.testing.assert_array_equal(actual[:, 0], actual[:, 1])
+    assert pitched["activeRanges"] == [list(pair) for pair in detect_active_audio_ranges(path, threshold_dbfs=-32)]
+    assert pitched["activeRanges"]
+    raw = audition(service, start / 48000, end / 48000, channel=channel, reverse=reverse)
+    assert raw["previewPath"] != pitched["previewPath"]
+    assert raw.get("activeRanges") is None
+    if channel == "right":
+        assert pitched["activeRanges"][0][0] > .2  # Silent source tail plays first.
+    monkeypatch.setattr(pitch_shift, "pitch_shift_wav", lambda *args: pytest.fail("Warm analysis rerendered pitch"))
+    assert audition(service, start / 48000, end / 48000, **options) == pitched
+
+
+def test_pitch_combination_on_silent_channel_returns_an_empty_range_list(region_case, monkeypatch):
+    service, proxy, metadata, samples = region_case
+    _original_channels(metadata, 2)
+    samples[:, 1] = 0
+    sf.write(proxy, samples, 48000, subtype="PCM_16")
+    refresh_proxy_stamp(proxy, metadata)
+    monkeypatch.setattr(subprocess, "Popen", REAL_POPEN)
+
+    result = audition(service, channel="right", reverse=True, pitch_semitones=3.5, active_threshold_dbfs=-60)
+    assert result["activeRanges"] == []
+    np.testing.assert_array_equal(sf.read(result["previewPath"], dtype="int16")[0], 0)
+
+
+def test_pitch_gets_unfaded_reversed_mono_crop_and_pcm_output_is_faded_once(region_case, monkeypatch):
+    service, proxy, metadata, samples = region_case
+    _original_channels(metadata, 2)
+    selected = samples[6000:132000, 1:2][::-1]
+    calls = []
+
+    def identity_render(source, target, semitones):
+        with sf.SoundFile(source) as staged:
+            assert (staged.subtype, staged.channels, staged.samplerate) == ("FLOAT", 1, 48000)
+            actual = staged.read(dtype="float32", always_2d=True)
+        np.testing.assert_array_equal(actual, selected / 32768)
+        calls.append(semitones)
+        return shutil.copyfile(source, target)
+
+    monkeypatch.setattr(pitch_shift, "pitch_shift_wav", identity_render)
+    right_up = audition(service, channel="right", reverse=True, pitch_semitones=3)
+    right_down = audition(service, channel="right", reverse=True, pitch_semitones=-3)
+    assert calls == [3, -3]
+    assert right_up["previewPath"] != right_down["previewPath"]
+    for result in (right_up, right_down):
+        actual, _ = sf.read(result["previewPath"], dtype="int16", always_2d=True)
+        np.testing.assert_array_equal(actual, expected_audition_samples(np.repeat(selected, 2, axis=1)))
+    assert not list(proxy.parent.glob(".region-dsp-*"))
+
+
+def test_transform_receipt_must_match_cached_audio_identity(region_case):
+    service, _, metadata, _ = region_case
+    _original_channels(metadata, 2)
+    raw = audition(service)
+    left = Path(audition(service, channel="left")["previewPath"])
+    receipt = left.with_suffix(".json")
+    payload = json.loads(receipt.read_text(encoding="utf8"))
+    payload["transform"]["channel"] = "right"
+    receipt.write_text(json.dumps(payload), encoding="utf8")
+
+    with pytest.raises(ValueError, match="stale region preview"):
+        audition(service, channel="left")
+    assert not left.exists() and not receipt.exists()
+    assert audition(service) == raw and Path(raw["previewPath"]).is_file()
+
+
+def test_pitch_too_short_fails_closed_without_rendering(region_case, monkeypatch):
+    service, proxy, _, _ = region_case
+    monkeypatch.setattr(pitch_shift, "pitch_shift_wav", lambda *args: pytest.fail("Rendered a short pitch request"))
+    with pytest.raises(ValueError, match="at least 100 ms"):
+        audition(service, 0, 4799 / 48000, pitch_semitones=1)
+    assert not list(proxy.parent.glob("*region*"))
+
+
+@pytest.mark.parametrize("params", [
+    {"pitch_semitones": True}, {"pitch_semitones": 12.1}, {"pitch_semitones": float("nan")},
+    {"channel": "mono"}, {"channel": None}, {"active_threshold_dbfs": 1},
+    {"active_threshold_dbfs": float("-inf")}, {"active_threshold_dbfs": False},
+])
+def test_transform_options_are_validated_without_writing_cache(region_case, params):
+    service, proxy, _, _ = region_case
+    with pytest.raises(ValueError):
+        audition(service, **params)
+    assert not list(proxy.parent.glob("region-*"))
+
+
+@pytest.mark.parametrize("params", [{"channel": "left"}, {"pitch_semitones": 2}, {"active_threshold_dbfs": -50}])
+def test_non_region_phase_rejects_transform_options_without_bounds(region_case, params):
+    with pytest.raises(ValueError, match="region phase"):
+        region_case[0].preview(1, phase="waveform", **params)
+
+
+@pytest.mark.parametrize("warm", [False, True])
+def test_cancelled_active_scan_leaves_no_new_cache_or_partial_files(region_case, monkeypatch, warm):
+    service, proxy, _, _ = region_case
+    cached = Path(audition(service)["previewPath"]) if warm else None
+    context = RequestContext()
+
+    def cancel_during_scan(path, **kwargs):
+        assert Path(path).is_file()
+        context.cancel()
+        context.checkpoint()
+
+    monkeypatch.setattr(region_preview, "detect_active_audio_ranges", cancel_during_scan)
+    with request_context(context), pytest.raises(RequestCancelled):
+        audition(service, active_threshold_dbfs=-40)
+    assert not context.committed
+    assert list(proxy.parent.glob("region-*.wav")) == ([cached] if warm else [])
+
+
+def test_failed_pitch_cleans_private_staging_without_publishing(region_case, monkeypatch):
+    service, proxy, _, _ = region_case
+    before = set(proxy.parent.rglob("*"))
+
+    def partial_failure(source, target, semitones):
+        assert sf.info(source).subtype == "FLOAT"
+        Path(target).write_bytes(b"partial")
+        raise RuntimeError("synthetic DSP failure")
+
+    monkeypatch.setattr(pitch_shift, "pitch_shift_wav", partial_failure)
+    with pytest.raises(ValueError, match="synthetic DSP failure"):
+        audition(service, pitch_semitones=5)
+    assert set(proxy.parent.rglob("*")) == before

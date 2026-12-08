@@ -76,6 +76,33 @@ def test_semantic_search_uses_ordered_ids_and_filters_before_ranking(service):
     assert metal_id not in [item["id"] for item in similar["results"]]
 
 
+def test_scoped_audio_similarity_sorts_the_snapshot_and_excludes_the_reference(service, monkeypatch):
+    rows = service.search()["results"]
+    by_name = {row["fileName"]: row for row in rows}
+    reference, close, distant = (by_name[name] for name in ("metal.wav", "wind.wav", "bad.wav"))
+    assert close["libraryId"] == reference["libraryId"] == distant["libraryId"]
+    monkeypatch.setattr(service, "_semantic", lambda *_args, **_options: [(close["id"], 0.9), (distant["id"], 0.3)])
+    options = {"mode": "audio", "reference_id": reference["id"], "filters": {"libraryId": reference["libraryId"]}, "limit": 1}
+    descending = service.search(sort="similarity-desc", **options)
+    ascending = service.search(sort="similarity-asc", **options)
+    assert descending["total"] == ascending["total"] == 2
+    assert [row["id"] for row in descending["results"]] == [close["id"]]
+    assert descending["results"][0]["semanticScore"] == pytest.approx(0.9)
+    assert [row["id"] for row in ascending["results"]] == [distant["id"]]
+    assert ascending["results"][0]["semanticScore"] == pytest.approx(0.3)
+    second = service.search(session_id=ascending["sessionId"], limit=1, offset=1)
+    assert [row["id"] for row in second["results"]] == [close["id"]]
+
+
+def test_scoped_audio_similarity_cannot_broaden_the_selected_library(service):
+    reference = service.search()["results"][0]
+    with pytest.raises(ValueError, match="参考"):
+        service.search(mode="audio", reference_id=reference["id"], sort="similarity-desc",
+                       filters={"libraryId": reference["libraryId"], "pathPrefix": "Z:\\SFX\\not-the-pack"})
+    with pytest.raises(ValueError, match="素材库"):
+        service.search(mode="audio", reference_id=reference["id"], sort="similarity-asc")
+
+
 def test_hybrid_uses_weighted_semantic_fusion_not_rank_reciprocals(service):
     result = service.search("door", mode="hybrid")
     first = result["results"][0]

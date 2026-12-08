@@ -44,7 +44,7 @@ describe("SFX Desk standalone shell", () => {
 
     expect(screen.getByRole("searchbox", { name: "搜索音效" })).toBeVisible();
     expect(screen.getByRole("button", { name: "添加素材库" })).toBeVisible();
-    expect(screen.getByText("索引状态")).toBeVisible();
+    expect(screen.getByText("0 个库 · 0 个素材")).toBeVisible();
     expect(screen.getByRole("region", { name: "搜索结果" })).toBeVisible();
     expect(screen.getByRole("complementary", { name: "音效详情" })).toBeVisible();
     expect(screen.getByRole("region", { name: "试听播放器" })).toBeVisible();

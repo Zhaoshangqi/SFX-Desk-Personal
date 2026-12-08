@@ -38,7 +38,7 @@ it("prioritizes waveform, translated category and real semantic score without sh
   expect(within(row).getByText("立体声")).toBeVisible();
   expect(row.querySelector(".result-waveform")).not.toBeNull();
   expect(screen.getByRole("button", { name: "选择 keyword.wav" }).querySelector(".result-match")).toHaveTextContent("—");
-  expect(document.querySelector(".result-table__header")).toHaveTextContent("波形名称分类时长匹配采样率声道");
+  expect(document.querySelector(".result-table__header")).toHaveTextContent("匹配封面名称时长采样率声道分类");
   fireEvent.click(row.querySelector(".result-waveform")!);
   expect(props.onSelect).toHaveBeenCalledWith(file);
 });
@@ -144,6 +144,9 @@ describe("result feedback", () => {
     setup({ results: [], isSearching: true });
     expect(screen.getByRole("heading", { name: "正在检索…" })).toBeVisible();
     expect(screen.queryByText("没有匹配的素材")).not.toBeInTheDocument();
+    expect(screen.queryByText("正在读取素材…")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "聚焦结果栏 Main" })).toHaveTextContent(/^Main$/);
+    expect(screen.getByRole("status", { name: "结果加载状态 Main" })).toHaveClass("workbench-visually-hidden");
     expect(screen.getByLabelText("结果内容 Main")).toHaveAttribute("aria-busy", "true");
   });
 
@@ -156,6 +159,8 @@ describe("result feedback", () => {
   it("identifies retained rows while waiting and keeps snapshot instructions collapsed", () => {
     const props = setup({ isSearching: true, searchInfo: { results: [], total: 3, hasMore: false, elapsedMs: 12, warning: null, totalIsExact: true } });
     expect(screen.getByText("正在检索，当前仍显示上次结果")).toBeVisible();
+    expect(screen.getByRole("button", { name: "聚焦结果栏 Main" })).toHaveTextContent(/^Main$/);
+    expect(screen.getByRole("status", { name: "结果加载状态 Main" })).not.toHaveClass("workbench-visually-hidden");
     expect(screen.getByRole("button", { name: "选择 row-1.wav" })).toBeVisible();
     expect(props.onSelect).not.toHaveBeenCalled();
     const help = screen.getByText("结果说明").closest("details");

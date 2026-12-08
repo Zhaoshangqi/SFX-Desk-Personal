@@ -1,4 +1,4 @@
-import { revealHistoryActions } from "./test/history-actions";
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import userEvent from "@testing-library/user-event";
@@ -61,10 +61,10 @@ describe("snapshot search nodes and batches", () => {
     await screen.findByRole("button", { name: "切换搜索 参考：reference.wav" });
     delay = true;
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 参考：reference.wav" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 参考：reference.wav" }));
+    fireEvent.click(historyAction("恢复搜索 参考：reference.wav"));
     await waitFor(() => expect(request.mock.calls.filter(([method]) => method === "search").at(-1)?.[1]?.session_id).toBe("session-1"));
     fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: "wind" } });
-    fireEvent.click(screen.getByRole("button", { name: "关键词" }));
+    chooseSearchMode("keyword");
     finish();
     await waitFor(() => expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled());
     expect(screen.getByRole("searchbox", { name: "搜索音效" })).toHaveValue("wind");
@@ -98,12 +98,12 @@ describe("snapshot search nodes and batches", () => {
     await search("door");
     await search("wind");
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 door" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 door" }));
+    fireEvent.click(historyAction("恢复搜索 door"));
     await waitFor(() => expect(request).toHaveBeenLastCalledWith("search", { session_id: "session-1", limit: 200, offset: 0 }));
     expect(screen.getByRole("searchbox", { name: "搜索音效" })).toHaveValue("door");
     await search("door");
     expect(request.mock.calls.filter(([method, params]) => method === "search" && !params?.session_id)).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: "重新执行当前搜索" }));
+    fireEvent.click(historyAction("重新执行当前搜索"));
     await waitFor(() => expect(request.mock.calls.filter(([method, params]) => method === "search" && !params?.session_id)).toHaveLength(3));
   });
   it("does not expand an expired child scope into a root search", async () => {
@@ -113,10 +113,10 @@ describe("snapshot search nodes and batches", () => {
     await search("metal");
     snapshots.clear();
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 metal" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 metal" }));
+    fireEvent.click(historyAction("恢复搜索 metal"));
     expect(await screen.findByRole("alert")).toHaveTextContent("快照已过期");
     expect(request.mock.calls.filter(([method, params]) => method === "search" && !params?.session_id)).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: "重新执行当前搜索" }));
+    fireEvent.click(historyAction("重新执行当前搜索"));
     await waitFor(() => expect(request.mock.calls.filter(([method]) => method === "search").at(-1)?.[1]).toMatchObject({ query: "metal", within_session: "session-1" }));
   });
   it("submits the frozen batch preference and parent scope for every line", async () => {
@@ -148,7 +148,7 @@ describe("snapshot search nodes and batches", () => {
     await waitFor(() => expect(request.mock.calls.filter(([method, params]) => method === "search" && params?.query === "metal")).toHaveLength(1));
     fireEvent.click(screen.getByRole("button", { name: "搜索工作台" }));
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 door" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 door" }));
+    fireEvent.click(historyAction("恢复搜索 door"));
     await waitFor(() => expect(screen.getByRole("searchbox", { name: "搜索音效" })).toHaveValue("door"));
     fireEvent.click(screen.getByRole("button", { name: "批量搜索" }));
     fireEvent.click(screen.getByRole("button", { name: "停止后续查询" }));
@@ -168,12 +168,12 @@ describe("snapshot search nodes and batches", () => {
     await waitFor(() => expect(request.mock.calls.filter(([method]) => method === "search").at(-1)?.[1]).toMatchObject({ reference_id: 7, mode: "audio" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled());
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 相似：#7" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 相似：#7" }));
+    fireEvent.click(historyAction("恢复搜索 相似：#7"));
     await waitFor(() => expect(request.mock.calls.filter(([method]) => method === "search").at(-1)?.[1]).toHaveProperty("session_id", "session-2"));
     fireEvent.change(screen.getByLabelText("结果排序"), { target: { value: "duration" } });
     fireEvent.click(screen.getByRole("button", { name: "应用筛选 / 结果内搜索" }));
     await waitFor(() => expect(request.mock.calls.filter(([method]) => method === "search").at(-1)?.[1]).toMatchObject({ reference_id: 7, mode: "audio", sort: "duration" }));
-    fireEvent.click(screen.getByRole("button", { name: "关键词" }));
+    chooseSearchMode("keyword");
     await search("wind");
     expect(request.mock.calls.filter(([method]) => method === "search").at(-1)?.[1]?.reference_id).toBeUndefined();
   });
@@ -186,7 +186,7 @@ describe("snapshot search nodes and batches", () => {
     fireEvent.click(screen.getByRole("button", { name: "选择 synthetic.wav" }));
     fireEvent.click(screen.getByRole("button", { name: "相似音效" }));
     await waitFor(() => expect(request.mock.calls.filter(([method]) => method === "search").at(-1)?.[1]?.reference_id).toBe(7));
-    if (edit === "mode") fireEvent.click(screen.getByRole("button", { name: "关键词" }));
+    if (edit === "mode") chooseSearchMode("keyword");
     else fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: "wind" } });
     finish();
     await waitFor(() => expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled());
@@ -383,7 +383,7 @@ describe("owned scheduled search operations", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "下一页" })); });
     expect(operations[1]).toMatchObject({ method: "search", scope: "search", params: { session_id: "door-session", offset: 200, limit: 200 } });
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 door" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 door" }));
+    fireEvent.click(historyAction("恢复搜索 door"));
     expect(operations[1].cancel).toHaveBeenCalledTimes(1);
     expect(operations[2]).toMatchObject({ scope: "search", params: { session_id: "door-session", offset: 0, limit: 200 } });
     await submit("new");
@@ -456,19 +456,24 @@ describe("owned scheduled search operations", () => {
     fireEvent.click(screen.getByRole("button", { name: "选择 sound-1.wav" }));
     await startBatch();
     await submit("old");
+    const [preview, batch, old] = operations.slice(1).filter(({ scope }) => scope !== "thumbnail");
+    const owned = operations.slice(1);
+    expect([preview.scope, batch.scope, old.scope]).toEqual(["preview", "batch", "search"]);
     const foreign = api.scheduledRequest!("search", {}, "search");
+    const foreignRequest = operations.at(-1)!;
     rerender(<App api={{ ...api }} />);
-    expect(operations.slice(1, 4).map(({ cancel }) => cancel.mock.calls.length)).toEqual([1, 1, 1]);
-    expect(operations[4].cancel).not.toHaveBeenCalled();
-    expect(operations).toHaveLength(5);
+    for (const { cancel } of owned) expect(cancel).toHaveBeenCalledTimes(1);
+    expect(foreignRequest.cancel).not.toHaveBeenCalled();
+    expect(operations.filter(({ scope }) => scope !== "thumbnail")).toHaveLength(5);
     expect(screen.queryByLabelText("音频预览")).not.toBeInTheDocument();
     await submit("new");
-    await act(async () => operations[5].result.resolve(response("new-session", [file(2)])));
+    const next = operations.find(({ method, params }) => method === "search" && params.query === "new")!;
+    await act(async () => next.result.resolve(response("new-session", [file(2)])));
     await act(async () => {
-      operations[1].result.reject({ code: "request_cancelled" });
-      operations[2].result.resolve(response("batch-session"));
-      operations[3].result.resolve(response("old-session", [file(1)]));
-      operations[4].result.resolve(response("foreign"));
+      preview.result.reject({ code: "request_cancelled" });
+      batch.result.resolve(response("batch-session"));
+      old.result.resolve(response("old-session", [file(1)]));
+      foreignRequest.result.resolve(response("foreign"));
     });
     await foreign;
     expect(screen.getByRole("button", { name: "选择 sound-2.wav" })).toBeVisible();
@@ -560,3 +565,4 @@ describe("owned scheduled search operations", () => {
     expect(screen.queryByRole("button", { name: "切换搜索 old" })).not.toBeInTheDocument();
   });
 });
+import { chooseSearchMode } from "./test/search-mode";

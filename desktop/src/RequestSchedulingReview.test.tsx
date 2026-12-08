@@ -102,14 +102,17 @@ describe("independent cancellation contract review", () => {
     await userEvent.click(screen.getByRole("button", { name: "选择 review.wav" }));
     await startBatch();
     await submit("foreground");
-    expect(current.reservations.map(({ scheduling }) => scheduling.scope)).toEqual(["search", "preview", "batch", "search"]);
+    const foreground = current.reservations.filter(({ scheduling }) => scheduling.scope !== "thumbnail");
+    const artwork = current.reservations.filter(({ scheduling }) => scheduling.scope === "thumbnail");
+    expect(foreground.map(({ scheduling }) => scheduling.scope)).toEqual(["search", "preview", "batch", "search"]);
     view.unmount();
     expect(current.cancel).not.toHaveBeenCalled();
-    for (const index of [3, 1, 2]) {
-      await act(async () => current.reservations[index].token.resolve(current.reservations[index].scheduling));
+    const pending = [foreground[3], foreground[1], foreground[2], ...artwork];
+    for (const { token, scheduling } of pending) {
+      await act(async () => token.resolve(scheduling));
     }
     expect(current.submissions).toHaveLength(1);
-    expect(current.cancel.mock.calls.map(([scheduling]) => scheduling)).toEqual([3, 1, 2].map((index) => current.reservations[index].scheduling));
+    expect(current.cancel.mock.calls.map(([scheduling]) => scheduling)).toEqual(pending.map(({ scheduling }) => scheduling));
   });
 
   it("an old API reservation arriving last cannot submit work or cancel the new API's search", async () => {

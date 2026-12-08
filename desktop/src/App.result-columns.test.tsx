@@ -1,4 +1,4 @@
-import { revealHistoryActions } from "./test/history-actions";
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import { describe, expect, it, vi } from "vitest";
@@ -42,7 +42,7 @@ async function openDuplicate() {
   const toggle = screen.getByRole("checkbox", { name: "多栏结果" });
   if (!(toggle as HTMLInputElement).checked) fireEvent.click(toggle);
   expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 root" }))).toHaveFocus();
-  fireEvent.click(screen.getByRole("button", { name: "新栏打开搜索 root" }));
+  fireEvent.click(historyAction("新栏打开搜索 root"));
   return screen.findByRole("group", { name: "结果栏 root" });
 }
 
@@ -118,7 +118,7 @@ describe("independent result columns", () => {
     fireEvent.click(screen.getByRole("button", { name: "固定结果栏 root" }));
     fireEvent.click(screen.getByRole("button", { name: "聚焦结果栏 搜索结果" }));
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 root" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" }));
+    fireEvent.click(historyAction("删除搜索分支 root"));
     await waitFor(() => expect(screen.queryByRole("button", { name: "切换搜索 root" })).toBeNull());
     expect(await within(screen.getByRole("group", { name: "结果栏 搜索结果" })).findByRole("button", { name: "选择 fixture-3.wav" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "选择 fixture-1.wav" })).toBeNull();

@@ -32,6 +32,13 @@ const normalizedRoot = (root: string) => root.replace(/\\/g, "/").replace(/\/+$/
 const hasFailures = (job: IndexJob) => job.failed > 0 || Boolean(job.error) || job.progress?.version === 1 && (job.progress.metadata.failed > 0 || job.progress.vectors.failed > 0 || job.progress.ucs.failed > 0 || job.progress.recentErrors.length > 0);
 const labelOf = (job: IndexJob) => stageOf(job) === "completed" && hasFailures(job) ? "已完成（部分失败）" : stageLabels[stageOf(job)] || stageOf(job) || "进度未知";
 
+export function hasIndexSummary({ jobs, refresh, statusError, actions }: Pick<IndexProgressPanelProps, "jobs" | "refresh" | "statusError" | "actions">) {
+  if (statusError || refresh?.state === "failed" || refresh?.error || actions?.busyKeys.size) return true;
+  const cancelled = new Set(jobs.filter((job) => job.state === "cancelled").map((job) => `job:${job.id}`));
+  return Object.keys(actions?.actionErrors ?? {}).some((key) => !cancelled.has(key))
+    || jobs.some((job) => job.state !== "cancelled" && (job.state !== "completed" || hasFailures(job) || refresh?.jobIds.includes(job.id)));
+}
+
 function refreshLabel(refresh: StatusRefresh | undefined, jobId?: string) {
   if (refresh?.state === "failed") return "刷新失败，已写入数据保留";
   if (refresh?.state === "refreshing") return "正在刷新素材库 / UCS 分类";
@@ -102,7 +109,7 @@ export default function IndexProgressPanel({ actions, presentation = "summary", 
     <div className="index-progress__status-row">
       <div className="index-progress__summary" aria-label="索引进度摘要" role={refreshFailed || actionFailure ? "alert" : "status"}>
         <span className={`index-progress__indicator${refreshFailed || actionFailure || failedJobs ? " index-progress__indicator--error" : ""}`} aria-hidden="true" />
-        <span className="index-progress__summary-label">{focusedJob ? <><span className="index-progress__job-name" title={nameOf(focusedJob)}>{nameOf(focusedJob)}</span><span> · {labelOf(focusedJob)} · {refreshLabel(refresh, focusedJob.id)}</span></> : allJobs.length ? "暂无后台索引任务" : "未开始扫描"}{jobs.length > 1 ? <span> · 共 {jobs.length} 个任务</span> : null}</span>
+        <span className="index-progress__summary-label">{focusedJob ? <><span className="index-progress__job-name" title={nameOf(focusedJob)}>{nameOf(focusedJob)}</span><span> · {labelOf(focusedJob)} · {refreshLabel(refresh, focusedJob.id)}</span></> : compact ? null : allJobs.length ? "暂无后台索引任务" : "未开始扫描"}{jobs.length > 1 ? <span> · 共 {jobs.length} 个任务</span> : null}</span>
         {focusedJob && !compact ? (["metadata", "vectors", "ucs"] as const).map((key) => {
           const counts = progress?.[key];
           const total = counts && (key === "metadata" || planReady) ? counts.total : null;

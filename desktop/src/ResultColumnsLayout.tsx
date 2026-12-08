@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { DragEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   equalizeResultColumnPair,
   reconcileResultColumnLayout,
@@ -16,9 +17,14 @@ export interface ResultColumnsLayoutProps {
   onFocus: (id: string) => void;
   onReorder: (sourceId: string, targetId: string, before: boolean) => void;
   renderColumn: (id: string) => ReactNode;
+  navigationHost?: HTMLElement | null;
+  tabsOnly?: boolean;
+  onNewTab?: () => void;
+  onCloseTab?: (id: string) => void;
+  onRenameTab?: (id: string, name: string) => void;
 }
 
-export default function ResultColumnsLayout({ columns, focusedId, onFocus, onReorder, renderColumn }: ResultColumnsLayoutProps) {
+export default function ResultColumnsLayout({ columns, focusedId, onFocus, onReorder, renderColumn, navigationHost, tabsOnly, onNewTab, onCloseTab, onRenameTab }: ResultColumnsLayoutProps) {
   const instanceId = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const paneRefs = useRef(new Map<string, HTMLDivElement>());
@@ -30,6 +36,8 @@ export default function ResultColumnsLayout({ columns, focusedId, onFocus, onReo
   const [layout, setLayout] = useState(() => reconcileResultColumnLayout({ columns, focusedId, width }));
   const [weights, setWeights] = useState<ResultColumnWeights>({});
   const [rovingId, setRovingId] = useState(focusedId);
+  const [rename, setRename] = useState<{ id: string; value: string } | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const wrapper = wrapperRef.current;
@@ -69,9 +77,19 @@ export default function ResultColumnsLayout({ columns, focusedId, onFocus, onReo
   useLayoutEffect(() => { setRovingId(focusedId); }, [focusedId]);
   useLayoutEffect(() => () => stopResizeRef.current?.(), []);
 
-  const visibleIds = new Set(layout.visibleIds);
+  const visibleIds = new Set(tabsOnly && focusedId !== null ? [focusedId] : layout.visibleIds);
   const visibleColumns = columns.filter((column) => visibleIds.has(column.id));
   const totalWeight = visibleColumns.reduce((total, column) => total + resultColumnWeight(weights, column.id), 0);
+
+  useLayoutEffect(() => {
+    if (!navigationHost || focusedId == null || !navRef.current) return;
+    const tab = tabRefs.current.get(focusedId)?.parentElement;
+    if (!tab) return;
+    const viewport = navRef.current.getBoundingClientRect();
+    const bounds = tab.getBoundingClientRect();
+    if (bounds.right > viewport.right) navRef.current.scrollLeft += bounds.right - viewport.right;
+    else if (bounds.left < viewport.left) navRef.current.scrollLeft -= viewport.left - bounds.left;
+  }, [focusedId, navigationHost]);
 
   useLayoutEffect(() => {
     const wrapperLeft = wrapperRef.current?.getBoundingClientRect().left ?? 0;
@@ -147,16 +165,24 @@ export default function ResultColumnsLayout({ columns, focusedId, onFocus, onReo
     onReorder(sourceId, targetId, event.clientX < target.left + target.width / 2);
   };
 
-  let precedingWeight = 0;
-  return <div className="result-columns-layout">
-    {columns.length > 1 ? <div className="result-columns-layout__nav" role="tablist" aria-label="结果栏导航">
-      {columns.map((column, index) => <button
-        key={column.id}
+  const tabList = <div ref={navRef} className="result-columns-layout__nav" role="tablist" aria-label="结果栏导航">
+      {columns.map((column, index) => <div className="result-columns-layout__tab-item" key={column.id}>
+      {rename?.id === column.id ? <input autoFocus className="result-columns-layout__rename" aria-label={`标签名称 ${column.name}`} maxLength={120} value={rename.value}
+        onFocus={(event) => event.currentTarget.select()} onChange={(event) => setRename({ id: column.id, value: event.target.value })}
+        onBlur={() => setRename(null)}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== "Escape") return;
+          event.preventDefault();
+          if (event.key === "Enter" && rename.value.trim()) onRenameTab?.(column.id, rename.value.trim());
+          setRename(null);
+          requestAnimationFrame(() => tabRefs.current.get(column.id)?.focus());
+        }} /> : <button
         ref={(element) => { if (element) tabRefs.current.set(column.id, element); else tabRefs.current.delete(column.id); }}
         id={tabId(column.id)}
         type="button"
         role="tab"
         aria-label={`切换到结果栏 ${column.name}`}
+        title={column.name}
         aria-selected={column.id === focusedId}
         aria-controls={paneId(column.id)}
         tabIndex={column.id === currentRovingId ? 0 : -1}
@@ -164,7 +190,20 @@ export default function ResultColumnsLayout({ columns, focusedId, onFocus, onReo
         draggable
         onFocus={() => setRovingId(column.id)}
         onClick={() => onFocus(column.id)}
+        onDoubleClick={() => { if (onRenameTab) setRename({ id: column.id, value: column.name }); }}
         onKeyDown={(event) => {
+          if (event.key === "F2" && onRenameTab) {
+            event.preventDefault();
+            setRename({ id: column.id, value: column.name });
+            return;
+          }
+          if (event.key === "Delete" && onCloseTab && !column.pinned && columns.length > 1) {
+            event.preventDefault();
+            onCloseTab(column.id);
+            const next = columns[index + 1] ?? columns[index - 1];
+            if (next) tabRefs.current.get(next.id)?.focus();
+            return;
+          }
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();
           const next = columns[(index + (event.key === "ArrowRight" ? 1 : -1) + columns.length) % columns.length];
@@ -185,8 +224,16 @@ export default function ResultColumnsLayout({ columns, focusedId, onFocus, onReo
         }}
         onDrop={(event) => drop(event, column.id)}
         onDragEnd={() => { dragSourceRef.current = null; }}
-      >{column.name}{column.pinned ? " · 已固定" : ""}{column.collapsed ? " · 已收起" : !visibleIds.has(column.id) ? " · 已隐藏" : ""}</button>)}
-    </div> : null}
+      >{column.name}{navigationHost ? column.pinned ? " ·" : "" : `${column.pinned ? " · 已固定" : ""}${column.collapsed ? " · 已收起" : !visibleIds.has(column.id) ? " · 已隐藏" : ""}`}</button>}
+      {navigationHost && onCloseTab && columns.length > 1 && !column.pinned ?
+        <button className="result-columns-layout__close" type="button" title="关闭标签" aria-label={`关闭标签 ${column.name}`} onClick={() => onCloseTab(column.id)}>×</button> : null}
+      </div>)}
+    </div>;
+
+  let precedingWeight = 0;
+  return <div className="result-columns-layout">
+    {navigationHost ? createPortal(<>{tabList}<button className="search-tabs__add" type="button" aria-label="新建搜索" title="新建搜索" onClick={onNewTab}>+</button></>, navigationHost)
+      : columns.length > 1 ? tabList : null}
     <div ref={wrapperRef} className="result-columns-layout__panes" role="group" aria-label="结果栏布局"
       style={{ gridTemplateColumns: visibleColumns.length === 1 ? "minmax(0, 1fr)"
         : visibleColumns.map((column) => `minmax(0, ${resultColumnWeight(weights, column.id)}fr)`).join(" ") }}>

@@ -1,5 +1,5 @@
 .library-health {
-  border-top: 1px solid var(--line, #38404b);
+  border-top: 1px solid var(--line);
   margin-top: 12px;
   padding: 12px 0;
   min-width: 0;
@@ -19,25 +19,25 @@
 .library-health input, .library-health select {
   min-height: 30px;
   padding: 3px 8px;
-  border: 1px solid var(--line-strong, #3e4c62);
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
-  background: var(--surface-2, #1c222c);
-  color: var(--text, #e4e8f0);
+  background: var(--surface-2);
+  color: var(--text);
   font: inherit;
 }
 .library-health button { min-height: 30px; max-width: 100%; white-space: normal; }
 .library-health__toolbar { justify-content: space-between; margin-top: 14px; }
 .library-health__roots > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 8px 0; }
-.library-health__roots span, .library-health__resolved { color: var(--text-muted, #9aa5b5); }
+.library-health__roots span, .library-health__resolved { color: var(--text-muted); }
 .library-health [data-status="reachable"], .library-health [data-status="original"],
-.library-health [data-status="remapped"] { color: #a4d5bd; }
-.library-health [data-status="offline"], .library-health [data-status="inconclusive"] { color: #e4bd83; }
-.library-health [data-status="missing"], .library-health [role="alert"] { color: var(--danger, #ff897d); }
+.library-health [data-status="remapped"] { color: var(--success); }
+.library-health [data-status="offline"], .library-health [data-status="inconclusive"] { color: var(--warning); }
+.library-health [data-status="missing"], .library-health [role="alert"] { color: var(--danger); }
 .library-health__counts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   margin: 8px 0;
-  border-block: 1px solid var(--line, #38404b);
+  border-block: 1px solid var(--line);
 }
 .library-health__counts > div { padding: 6px 8px; }
 .library-health__counts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -46,7 +46,7 @@
 .library-health__groups ol, .library-health__groups ul { padding-inline-start: 20px; }
 .library-health__results { max-height: 23rem; overflow: auto; }
 .library-health table { table-layout: fixed; width: 100%; border-collapse: collapse; }
-.library-health th, .library-health td { padding: 5px 8px; border-bottom: 1px solid var(--line, #38404b); text-align: start; vertical-align: top; }
+.library-health th, .library-health td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
 .library-health th:last-child { width: 28%; }
 .library-health__resolved { display: block; margin-top: 3px; }
 .library-health__pagination { justify-content: flex-end; }

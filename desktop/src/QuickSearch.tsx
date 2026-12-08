@@ -8,6 +8,7 @@ import {
 } from "./quick-search-model";
 import { transferOutcomeMessage } from "./transfer-model";
 import { usePreviewVolume } from "./use-preview-volume";
+import { useAppearance } from "./appearance";
 
 type Shortcut = { shortcut: string | null; reason: string | null };
 type WindowControls = {
@@ -20,6 +21,7 @@ type Preview = { fileId: number; path: string };
 const OWNER = "quick_search";
 
 export default function QuickSearch({ api, windowControls }: { api: DesktopApi; windowControls: WindowControls }) {
+  useAppearance();
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<QuickMode>("keyword");
   const [pins, setPins] = useState(() => {

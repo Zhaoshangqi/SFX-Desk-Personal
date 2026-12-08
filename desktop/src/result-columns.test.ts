@@ -31,6 +31,18 @@ function handle(column: ResultColumnHandle): ResultColumnHandle {
 }
 
 describe("result column store", () => {
+  it("lets a top tab close the original main without restarting its neighbor", () => {
+    const { store } = setup();
+    const main = store.focused();
+    const other = store.open({ name: "Second", separate: true });
+    expect(store.close(main, true)).toBe(true);
+    expect(store.focused()).toBe(other);
+    expect(other.runtime.controller.signal.aborted).toBe(false);
+    expect(main.runtime.controller.signal.aborted).toBe(true);
+    expect(store.close(other, true)).toBe(true);
+    expect(store.focused()).toMatchObject({ id: "main", view: blankView() });
+  });
+
   it("starts with one factory-owned main column and a stable enabled snapshot", () => {
     const current = setup();
     const snapshot = current.store.getSnapshot();

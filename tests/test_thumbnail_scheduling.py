@@ -5,9 +5,10 @@ from sfx_model_kit.request_scheduler import WorkerBusy
 from test_request_scheduler_owners import owner_scheduler, owner_token
 
 
-def test_search_and_preview_bypass_blocked_thumbnail(owner_scheduler):
+@pytest.mark.parametrize("method", ["waveform_thumbnail", "package_covers"])
+def test_search_and_preview_bypass_blocked_thumbnail(owner_scheduler, method):
     harness = owner_scheduler()
-    harness.submit("thumbnail", owner_token(scope="thumbnail"), "waveform_thumbnail", block=True)
+    harness.submit("thumbnail", owner_token(scope="thumbnail"), method, block=True)
     assert harness.entered.get(timeout=2) == "thumbnail"
     harness.submit("search", owner_token(scope="search"))
     harness.submit("preview", owner_token(scope="preview"), "preview")
@@ -47,7 +48,8 @@ def test_thumbnail_stale_cancellation_isolated_from_owners_and_preview(owner_sch
 
 
 @pytest.mark.parametrize("method,scope", [("preview", "thumbnail"), ("search", "thumbnail"),
-                                         ("waveform_thumbnail", "preview"), ("waveform_thumbnail", "search")])
+                                         ("waveform_thumbnail", "preview"), ("waveform_thumbnail", "search"),
+                                         ("package_covers", "preview"), ("package_covers", "search")])
 def test_thumbnail_scope_rejects_mismatched_methods(owner_scheduler, method, scope):
     harness = owner_scheduler()
     with pytest.raises(ValueError, match="scope"):

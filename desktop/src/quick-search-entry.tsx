@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { createRoot } from "react-dom/client";
 import QuickSearch from "./QuickSearch";
 import { desktopApi } from "./lib/backend";
+import "./styles/tokens.css";
 import "./styles/quick-search.css";
 
 const root = document.getElementById("root");

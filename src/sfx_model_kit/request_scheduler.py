@@ -21,6 +21,7 @@ PROTOCOL_METHODS = {"worker_capabilities", "cancel_request"}
 METHOD_LANES = {
     "waveform_thumbnail": "thumbnail",
     "package_cover": "thumbnail",
+    "package_covers": "thumbnail",
     "search_progress": "control",
     **dict.fromkeys(("search", "search_result_facets", "translate_zh_en", "classify", "import_index", "remove_library"), "query"),
     **dict.fromkeys(("save_workspace", "delete_workspace", "select_workspace"), "maintenance"),
@@ -57,7 +58,8 @@ def validate_scheduling(value, method=None):
     if "owner" in value and (not isinstance(value["owner"], str)
                              or re.fullmatch(r"[A-Za-z0-9_-]{1,64}", value["owner"]) is None):
         raise ValueError("Invalid request scheduling owner")
-    if method is not None and SCOPES[value["scope"]] != method:
+    scope = value["scope"]
+    if method is not None and SCOPES[scope] != method and (scope, method) != ("thumbnail", "package_covers"):
         raise ValueError("Scheduling scope does not support this method")
     return dict(value)
 

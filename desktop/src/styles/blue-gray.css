@@ -86,7 +86,7 @@
 .search-submit,
 .transport-button {
   background: var(--accent);
-  color: var(--background);
+  color: var(--on-accent);
 }
 
 .brand-mark {
@@ -174,7 +174,6 @@
   color: var(--text-faint);
 }
 
-.success-banner,
 .organization-history summary,
 .studio-workspace summary,
 .backup-panel > summary {
@@ -217,7 +216,7 @@
 }
 
 .waveform-selection {
-  background: rgba(120, 162, 255, 0.18);
+  background: var(--accent-dim);
 }
 
 .studio-track--active {
@@ -236,5 +235,5 @@
 }
 
 .reference-overlay {
-  background: rgba(0, 0, 0, 0.78);
+  background: var(--overlay);
 }

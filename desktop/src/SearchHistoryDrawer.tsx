@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ComponentProps } from "react";
 import SearchTree from "./SearchTree";
+import HistoryActionMenu, { HistoryMenuScope } from "./HistoryActionMenu";
 import "./styles/search-history.css";
 
 type Props = ComponentProps<typeof SearchTree> & { onDeleteMany?: (ids: string[]) => Promise<boolean | void> };
@@ -57,12 +58,15 @@ export default function SearchHistoryDrawer(props: Props) {
   const failed = props.state.nodes.filter((node) => node.persistence === "failed" || node.persistence === "retryable").length;
   const saving = props.state.nodes.filter((node) => node.persistence === "saving").length;
   const status = props.state.status === "failed" ? "加载失败，请重试" : props.state.error ? "存储异常" : props.state.status === "loading" ? "加载中" : failed ? `${failed} 条待重试` : saving ? `${saving} 条保存中` : props.state.status === "unsupported" ? "本次临时记录" : "";
-  return <section className="search-history" aria-labelledby={headingId} aria-describedby={summaryId}>
+  const showStatus = Boolean(status && status !== "本次临时记录");
+  return <HistoryMenuScope><section className="search-history" aria-labelledby={headingId} aria-describedby={summaryId}>
     <header className="search-history__heading">
       <h2 id={headingId}>搜索记录</h2>
-      <span id={summaryId} role="status" aria-label="搜索历史摘要" title={status}>{props.state.nodes.length.toLocaleString()} 条{status ? ` · ${status}` : ""}</span>
-      <button type="button" className="quiet-button" disabled={disabled || !nodes.length} onClick={() => { setSelected(selected ? null : new Set()); setPending(null); }}>{selected ? "退出多选" : "批量删除"}</button>
-      <button type="button" className="quiet-button" disabled={disabled || !nodes.length} onClick={() => requestDelete(nodes.map((node) => node.id), true)}>清空记录</button>
+      <span id={summaryId} role="status" aria-label="搜索历史摘要" title={status} className={showStatus ? "" : "search-tree-sr-only"}>{props.state.nodes.length.toLocaleString()} 条{status ? ` · ${status}` : ""}</span>
+      <HistoryActionMenu label="搜索记录管理" groupLabel="搜索记录管理操作">
+        <button type="button" className="quiet-button" disabled={disabled || !nodes.length} onClick={() => { setSelected(selected ? null : new Set()); setPending(null); }}>{selected ? "退出多选" : "批量删除"}</button>
+        <button type="button" className="quiet-button history-menu-danger" disabled={disabled || !nodes.length} onClick={() => requestDelete(nodes.map((node) => node.id), true)}>清空记录</button>
+      </HistoryActionMenu>
     </header>
     {selected ? <div className="search-history__toolbar">
       <button type="button" className="quiet-button" disabled={disabled} onClick={() => setSelected(new Set(nodes.map((node) => node.id)))}>全选</button>
@@ -78,5 +82,5 @@ export default function SearchHistoryDrawer(props: Props) {
     <div className="search-history__scroll" role="region" aria-label="搜索记录列表" tabIndex={0}>
       <SearchTree {...props} compact deleteDisabled={disabled || Boolean(pending)} onDelete={(id) => requestDelete([id])} selectedIds={selected ?? undefined} onSelect={(id) => setSelected((previous) => { const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next; })} />
     </div>
-  </section>;
+  </section></HistoryMenuScope>;
 }

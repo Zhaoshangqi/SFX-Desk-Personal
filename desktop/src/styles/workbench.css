@@ -73,8 +73,13 @@
 .detail-catid { display: block; color: var(--text-faint); margin-top: 3px; font-size: 10px; }
 .workbench-frame .metadata-editor { padding: 8px; margin-top: 5px; }
 .workbench-frame .player-bar { grid-column: 1; grid-row: 4; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 10px; min-height: 126px; max-height: 36vh; overflow-y: auto; }
-.workbench-frame .player-copy { width: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.workbench-frame .player-copy { width: auto; flex: 0 0 24px; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .workbench-frame .player-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-breadcrumb { display: flex; align-items: center; gap: 5px; min-width: 0; max-height: 100%; overflow: auto hidden; scrollbar-width: thin; white-space: nowrap; }
+.source-breadcrumb > button { flex: 0 0 auto; max-width: 178px; padding: 2px 5px; overflow: hidden; text-overflow: ellipsis; border: 0; border-radius: 3px; color: var(--text-muted); background: transparent; font: inherit; cursor: pointer; }
+.source-breadcrumb > button:hover { color: var(--text); background: var(--surface-2); }
+.source-breadcrumb > button:not(:first-child)::before, .source-breadcrumb > button + strong::before { content: "/"; margin-right: 8px; color: var(--text-faint); }
+.source-breadcrumb > strong { min-width: 100px; font-weight: 500; }
 .workbench-frame .waveform-placeholder { min-height: 74px; max-height: 80px; }
 .workbench-frame .audio-preview { height: 30px; }
 .workbench-frame .organization-workspace { grid-column: 1; grid-row: 2; padding: 10px; }

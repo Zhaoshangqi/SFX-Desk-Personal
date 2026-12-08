@@ -4,6 +4,7 @@ import type { ExternalReference, ReferenceJob } from "./contracts";
 import { selectReferenceFile, uploadReferenceFile } from "./reference-input";
 import { referenceDeadline, referenceRetirement, terminalReference } from "./reference-lifetime";
 import ReferenceAudition from "./ReferenceAudition";
+import { LiquidGlassButton } from "./components/effects/LiquidGlassButton";
 
 type ReferencePickerProps = { api: DesktopApi; onActivate: (reference: ExternalReference) => void; disabled?: boolean; stopSignal?: number; onPreviewPlay?: () => void };
 
@@ -41,7 +42,7 @@ function ReferencePickerLifetime(props: ReferencePickerProps) {
   };
   if (!props.api.request) return null;
   return <div className="reference-entry">
-    <button ref={trigger} type="button" className="quiet-button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>外部音频找相似</button>
+    <LiquidGlassButton ref={trigger} size="toolbar" glyph="reference" title="外部音频找相似" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} />
     {cleanupError ? <span role="alert">{cleanupError}</span> : null}
     <ReferenceDialog {...props} open={open} onClose={() => { setOpen(false); trigger.current?.focus(); }} onCleanupError={reportCleanup} onCleanupRecovered={() => { if (mounted.current) setCleanupError(""); }} />
   </div>;

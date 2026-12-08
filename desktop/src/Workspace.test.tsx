@@ -226,7 +226,7 @@ describe("connected personal workspace", () => {
     const user = userEvent.setup();
     render(<App api={api} />);
     await screen.findByRole("button", { name: "选择 door.wav" });
-    await user.click(screen.getByRole("button", { name: "CLAP 语义" }));
+    chooseSearchMode("semantic");
     await user.selectOptions(screen.getByLabelText("UCS 分类筛选"), "DOORMetl");
     await user.type(screen.getByRole("searchbox", { name: "搜索音效" }), "metal door");
     await user.click(screen.getByRole("button", { name: "应用筛选 / 结果内搜索" }));
@@ -249,7 +249,7 @@ describe("connected personal workspace", () => {
     await screen.findByRole("button", { name: "选择 door.wav" });
     await user.selectOptions(screen.getByLabelText("UCS 分类筛选"), "DOORMetl");
     await user.type(screen.getByLabelText("最短时长"), "2");
-    await user.click(screen.getByRole("button", { name: "CLAP 语义" }));
+    chooseSearchMode("semantic");
     await user.type(screen.getByRole("searchbox", { name: "搜索音效" }), "metal door");
     await user.click(screen.getByRole("button", { name: "应用筛选 / 结果内搜索" }));
     await waitFor(() => expect(request).toHaveBeenCalledWith("search", expect.objectContaining({ mode: "semantic", query: "metal door", filters: expect.objectContaining({ minDuration: 2 }) })));
@@ -277,3 +277,4 @@ describe("connected personal workspace", () => {
     expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled();
   });
 });
+import { chooseSearchMode } from "./test/search-mode";

@@ -13,6 +13,7 @@ import numpy as np
 import soundfile as sf
 
 from .audio import resolve_ffmpeg
+from .pitch_shift import pitch_shift_wav
 from .request_context import checkpoint
 
 
@@ -65,12 +66,25 @@ def _bounds(start, end, sample_rate, channels):
     return start_frame, end_frame
 
 
-def _safe_file_name(source, reverse=False):
+def _safe_file_name(source, reverse=False, pitch_semitones=0, channel="all"):
     stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", source.stem).strip(" .")[:80].rstrip(" .")
     stem = stem or "audio"
     if re.fullmatch(r"(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", stem):
         stem = "_" + stem
-    return stem + ("__reverse.wav" if reverse else "__clip.wav")
+    parts = [stem, "reverse" if reverse else "clip"]
+    if pitch_semitones:
+        parts.append(f"pitch{pitch_semitones:+g}st")
+    if channel != "all":
+        parts.append(channel)
+    return "__".join(parts) + ".wav"
+
+
+def _channel_index(channel, channels):
+    if channel == "all":
+        return None
+    if channels != 2:
+        raise ValueError("Left/right channel selection requires exactly two source channels")
+    return 0 if channel == "left" else 1
 
 
 def iter_range_blocks(audio, start, end, *, reverse=False, dtype="float32"):
@@ -88,6 +102,38 @@ def iter_range_blocks(audio, start, end, *, reverse=False, dtype="float32"):
             raise ValueError("Source ended before the selection was decoded")
         yield block[::-1].copy() if reverse else block
         remaining -= count
+
+
+def _write_selection(audio, path, start, end, *, reverse=False, channel_index=None, gain=None):
+    with sf.SoundFile(path, mode="w", samplerate=audio.samplerate,
+                      channels=audio.channels if channel_index is None else 1,
+                      format="WAV", subtype="FLOAT") as output:
+        for block in iter_range_blocks(audio, start, end, reverse=reverse):
+            if channel_index is not None:
+                block = block[:, channel_index:channel_index + 1]
+            if not np.isfinite(block).all():
+                raise ValueError("Selected source samples must be finite float32 values")
+            if gain is not None:
+                block *= gain
+            output.write(block)
+
+
+def _validate_clip_audio(audio, frames, sample_rate, channels):
+    if (audio.frames != frames or audio.samplerate != sample_rate or audio.channels != channels
+            or audio.subtype != "FLOAT" or audio.format not in {"WAV", "WAVEX"}):
+        raise ValueError("Decoded clip does not match the selected source frames and format")
+
+
+def _validate_and_measure(path, frames, sample_rate, channels, *, measure_peak):
+    peak = 0.0
+    with sf.SoundFile(path) as output:
+        _validate_clip_audio(output, frames, sample_rate, channels)
+        for block in iter_range_blocks(output, 0, frames):
+            if not np.isfinite(block).all():
+                raise ValueError("Decoded clip samples must be finite float32 values")
+            if measure_peak:
+                peak = max(peak, float(np.max(np.abs(block))))
+    return peak
 
 
 def _allocate_directory(data_root):
@@ -135,23 +181,32 @@ class AudioClips:
     Selected samples must remain finite when represented as float32.
     The FFmpeg fallback probes only 1 ms and decodes from the original beginning
     for sample-accurate trimming, with separate 30/180 second process deadlines.
+    Left/right extracts a single channel from stereo before pitch processing.
+    Nonzero pitch uses the standalone DSP limits. Pitch and channel transforms
+    apply uniform attenuation only if needed to keep sample peaks at or below 1.
     """
 
     def __init__(self, service):
         self.service = service
 
-    def prepare(self, file_id, start, end, source_identity, reverse=False):
+    def prepare(self, file_id, start, end, source_identity, reverse=False, pitch_semitones=0, channel="all"):
         if isinstance(file_id, bool) or not isinstance(file_id, int) or file_id <= 0:
             raise ValueError("file_id must be a positive integer")
         if not isinstance(source_identity, str) or not source_identity:
             raise ValueError("Source identity must be a nonempty string")
         if type(reverse) is not bool:
             raise ValueError("Reverse must be a boolean")
+        if (isinstance(pitch_semitones, bool) or not isinstance(pitch_semitones, (int, float))
+                or not -12 <= pitch_semitones <= 12):
+            raise ValueError("pitch_semitones must be a finite number in [-12, 12]")
+        if not isinstance(channel, str) or channel not in ("all", "left", "right"):
+            raise ValueError('channel must be "all", "left", or "right"')
         start, end = _seconds(start, "start"), _seconds(end, "end")
         if end <= start:
             raise ValueError("Selection end must be after start")
         if end - start > MAX_SELECTION_SECONDS:
             raise ValueError("Selection exceeds the duration limit")
+        checkpoint()
         source = Path(self.service.file_path(file_id)).resolve(strict=True)
         _check_source(self.service, file_id, source, source_identity)
         try:
@@ -169,6 +224,7 @@ class AudioClips:
                 if end > audio.frames / sample_rate:
                     raise ValueError("Selection exceeds source duration")
                 start_frame, end_frame = _bounds(start, end, sample_rate, channels)
+                channel_index = _channel_index(channel, channels)
             else:
                 ffmpeg = resolve_ffmpeg()
                 if ffmpeg is None:
@@ -176,7 +232,7 @@ class AudioClips:
 
             token, directory = _allocate_directory(self.service.data_root)
             temporary = directory / "audio.partial.wav"
-            destination = directory / _safe_file_name(source, reverse)
+            destination = directory / _safe_file_name(source, reverse, pitch_semitones, channel)
             manifest_temporary = directory / "artifact.partial.json"
             manifest_path = directory / "artifact.json"
             owned_files.extend([temporary, destination, manifest_temporary, manifest_path])
@@ -190,57 +246,71 @@ class AudioClips:
                         raise ValueError("Source contains no audio frames")
                 probe.unlink()
                 start_frame, end_frame = _bounds(start, end, sample_rate, channels)
+                channel_index = _channel_index(channel, channels)
                 _check_source(self.service, file_id, source, source_identity)
+                checkpoint()
                 decode_end = end_frame + int(end > end_frame / sample_rate)
                 _run_ffmpeg(
                     ffmpeg, source, temporary,
                     ["-af", f"atrim=start_sample={start_frame}:end_sample={decode_end},asetpts=PTS-STARTPTS"],
                     DECODE_TIMEOUT_SECONDS, MAX_OUTPUT_BYTES - WAV_HEADER_ALLOWANCE,
                 )
-                if decode_end != end_frame:
-                    with sf.SoundFile(temporary, mode="r+") as decoded:
-                        if decoded.frames != decode_end - start_frame:
+                if decode_end != end_frame or reverse or channel_index is not None:
+                    # Reopening FFmpeg float WAVs for writing can move the data header.
+                    selected_file = directory / "selected.partial.wav"
+                    owned_files.append(selected_file)
+                    with sf.SoundFile(temporary) as decoded:
+                        if decode_end != end_frame and decoded.frames != decode_end - start_frame:
                             raise ValueError("Selection exceeds source duration")
-                        decoded.truncate(end_frame - start_frame)
-                if reverse:
-                    reversed_file = directory / "reverse.partial.wav"
-                    owned_files.append(reversed_file)
-                    with sf.SoundFile(temporary) as decoded, sf.SoundFile(
-                        reversed_file, mode="w", samplerate=sample_rate, channels=channels, format="WAV", subtype="FLOAT"
-                    ) as output:
-                        if decoded.frames != end_frame - start_frame or decoded.samplerate != sample_rate or decoded.channels != channels:
-                            raise ValueError("Decoded clip does not match the selected source frames and format")
-                        for block in iter_range_blocks(decoded, 0, decoded.frames, reverse=True):
-                            output.write(block)
-                    reversed_file.replace(temporary)
+                        _validate_clip_audio(decoded, decode_end - start_frame, sample_rate, channels)
+                        _write_selection(decoded, selected_file, 0, end_frame - start_frame,
+                                         reverse=reverse, channel_index=channel_index)
+                    selected_file.replace(temporary)
             else:
-                with sf.SoundFile(temporary, mode="w", samplerate=sample_rate,
-                                  channels=channels, format="WAV", subtype="FLOAT") as output:
-                    for block in iter_range_blocks(audio, start_frame, end_frame, reverse=reverse):
-                        if not np.isfinite(block).all():
-                            raise ValueError("Selected source samples must be finite float32 values")
-                        output.write(block)
+                _write_selection(audio, temporary, start_frame, end_frame, reverse=reverse, channel_index=channel_index)
                 audio.close()
                 audio = None
 
-            with sf.SoundFile(temporary) as output:
-                if (output.frames != end_frame - start_frame or output.samplerate != sample_rate
-                        or output.channels != channels or output.subtype != "FLOAT" or output.format not in {"WAV", "WAVEX"}):
-                    raise ValueError("Decoded clip does not match the selected source frames and format")
-                for block in output.blocks(blocksize=BLOCK_FRAMES, dtype="float32", always_2d=True):
-                    if not np.isfinite(block).all():
-                        raise ValueError("Decoded clip samples must be finite float32 values")
+            if pitch_semitones:
+                ffmpeg = ffmpeg if ffmpeg is not None else resolve_ffmpeg()
+                if ffmpeg is None:
+                    raise FileNotFoundError("FFmpeg is required for nonzero pitch shift")
+                pitched = directory / "pitch.partial.wav"
+                owned_files.append(pitched)
+                pitch_shift_wav(temporary, pitched, pitch_semitones, ffmpeg=ffmpeg)
+                pitched.replace(temporary)
+
+            output_channels = channels if channel_index is None else 1
+            peak = _validate_and_measure(temporary, end_frame - start_frame, sample_rate, output_channels,
+                                         measure_peak=bool(pitch_semitones or channel_index is not None))
+            peak_gain = None
+            if peak > 1.0:
+                # Round toward zero so float32 gain cannot overshoot unity.
+                gain = np.nextafter(np.float32(1 / peak), np.float32(0))
+                gained = directory / "gain.partial.wav"
+                owned_files.append(gained)
+                with sf.SoundFile(temporary) as output:
+                    _write_selection(output, gained, 0, output.frames, gain=gain)
+                gained.replace(temporary)
+                peak_gain = float(gain)
             byte_count = temporary.stat().st_size
             if byte_count > MAX_OUTPUT_BYTES:
                 raise ValueError("Decoded clip exceeds the output byte limit")
             _sync_file(temporary)
             _check_source(self.service, file_id, source, source_identity)
+            checkpoint()
             temporary.rename(destination)
             result = {"token": token, "path": str(destination), "duration": (end_frame - start_frame) / sample_rate,
-                      "sampleRate": sample_rate, "channels": channels, "startFrame": start_frame,
+                      "sampleRate": sample_rate, "channels": output_channels, "startFrame": start_frame,
                       "endFrame": end_frame, "sourceIdentity": source_identity}
             if reverse:
                 result["reversed"] = True
+            if pitch_semitones:
+                result["pitchSemitones"] = pitch_semitones
+            if channel_index is not None:
+                result["channel"] = channel
+            if peak_gain is not None:
+                result["peakGain"] = peak_gain
             manifest = {**result, "fileName": destination.name, "bytes": byte_count,
                         "sourcePath": str(source), "fileId": file_id}
             with manifest_temporary.open("x", encoding="utf-8") as output:
@@ -248,6 +318,7 @@ class AudioClips:
                 output.flush()
                 os.fsync(output.fileno())
             _check_source(self.service, file_id, source, source_identity)
+            checkpoint()
             manifest_temporary.rename(manifest_path)
             published = True
             return result

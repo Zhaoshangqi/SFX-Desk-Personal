@@ -1,3 +1,4 @@
+import { historyAction } from "./test/history-actions";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import { describe, expect, it, vi } from "vitest";
@@ -31,7 +32,7 @@ function setup(intercept?: (params: Record<string, unknown>) => unknown, execute
   return { ...view, request, searches };
 }
 async function restored() {
-  await waitFor(() => expect(screen.getByRole("button", { name: "恢复搜索 child" })).toHaveAttribute("aria-current", "page"));
+  await waitFor(() => expect(historyAction("恢复搜索 child")).toHaveAttribute("aria-current", "page"));
   await waitFor(() => expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled());
 }
 async function nextPage() {
@@ -45,7 +46,7 @@ describe("durable tree pagination fast path", () => {
     await restored();
     await nextPage();
     expect(test.searches()).toEqual([{ tree_node_id: "child", offset: 0, limit: 200 }, { session_id: "restored-session", offset: 200, limit: 200 }]);
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 child" }));
+    fireEvent.click(historyAction("恢复搜索 child"));
     await restored();
     expect(test.searches().at(-1)).toEqual({ tree_node_id: "child", offset: 200, limit: 200 });
     expect(test.request.mock.calls.some(([method]) => method === "save_search_node")).toBe(false);
@@ -100,7 +101,7 @@ describe("durable tree pagination fast path", () => {
     let restores = 0;
     const test = setup((params) => params.tree_node_id && ++restores > 1 ? Promise.reject(new Error("off-page member changed")) : undefined);
     await restored();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 child" }));
+    fireEvent.click(historyAction("恢复搜索 child"));
     await restored();
     expect(screen.getByRole("alert")).toHaveTextContent("off-page member changed");
     expect(test.searches()).toEqual([{ tree_node_id: "child", offset: 0, limit: 200 }, { tree_node_id: "child", offset: 0, limit: 200 }]);
@@ -111,7 +112,7 @@ describe("durable tree pagination fast path", () => {
     await restored();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "下一页" })); });
     expect(test.searches().at(-1)).toEqual({ session_id: "restored-session", offset: 200, limit: 200 });
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 child" }));
+    fireEvent.click(historyAction("恢复搜索 child"));
     await restored();
     await act(async () => rejectPage(new Error("old page expired")));
     expect(screen.queryByRole("button", { name: "恢复原搜索范围" })).not.toBeInTheDocument();

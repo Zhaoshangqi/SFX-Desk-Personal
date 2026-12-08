@@ -1,4 +1,4 @@
-import { revealHistoryActions } from "./test/history-actions";
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -121,7 +121,7 @@ describe("independent retrieval integration ownership review", () => {
     await submit("middle auto");
     await complete(harness.searches()[1], "middle-snapshot", auto);
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 old manual" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 old manual" }));
+    fireEvent.click(historyAction("恢复搜索 old manual"));
     const restoring = harness.searches()[2];
     expect(restoring.params).toEqual({ session_id: "old-snapshot", offset: 0, limit: 200 });
     editPolicy("manual", ".8");
@@ -181,12 +181,13 @@ describe("independent retrieval integration ownership review", () => {
     expect(screen.getByRole("status", { name: "检索筛选结果" })).toHaveTextContent("0.6100");
     fireEvent.click(screen.getByRole("button", { name: "搜索工作台" }));
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 batch-one" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 batch-one" }));
+    fireEvent.click(historyAction("恢复搜索 batch-one"));
     expect(harness.searches()[4].params).toEqual({ session_id: "batch-one-snapshot", offset: 0, limit: 200 });
     await complete(harness.searches()[4], "batch-one-snapshot", manual(.3), { withinResults: true, scopeTotal: 1 });
     expect(screen.getByLabelText("CLAP 相似度下限")).toHaveValue(.3);
     expect(screen.getByLabelText("在当前全部结果内搜索")).toBeChecked();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "重新执行当前搜索" })); });
+    const rerun = historyAction("重新执行当前搜索");
+    await act(async () => { fireEvent.click(rerun); });
     expect(harness.searches()[5].params).toMatchObject({ query: "batch-one", retrieval_policy: manual(.3), within_session: "root-snapshot" });
   });
 
@@ -200,7 +201,7 @@ describe("independent retrieval integration ownership review", () => {
     const batch = old.searches()[1];
     fireEvent.click(screen.getByRole("button", { name: "搜索工作台" }));
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 old result" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 old result" }));
+    fireEvent.click(historyAction("恢复搜索 old result"));
     const restore = old.searches()[2];
     const current = makeApi();
     view.rerender(<App api={current.api} />);

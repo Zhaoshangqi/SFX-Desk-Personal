@@ -1,4 +1,6 @@
 import type { SearchOptions } from "./organization-model";
+
+export const isScopedSimilaritySort = (sort: string) => sort === "similarity-desc" || sort === "similarity-asc";
 import type { RetrievalPolicy } from "./contracts";
 import { isRequestCancelled } from "./lib/request-scheduling";
 

@@ -885,6 +885,54 @@ mod native_drag_behavior_tests {
     }
 
     #[test]
+    #[ignore = "Run with the frozen-worker fixture via verify-clip-handoff.py"]
+    fn frozen_worker_artifacts_are_native_hdrop_files() {
+        let evidence_path = std::env::var_os("SFX_QA_CLIP_HANDOFF").expect("frozen worker fixture");
+        let evidence: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(evidence_path).unwrap()).unwrap();
+        let root = std::path::Path::new(evidence["dataRoot"].as_str().unwrap());
+        let clips = evidence["clips"].as_array().unwrap();
+        assert_eq!(clips.len(), 2);
+        assert_eq!(clips[0]["channel"], "left");
+        assert_eq!(clips[1]["channel"], "right");
+        let mut entries: Vec<(PathBuf, PathBuf)> = clips
+            .iter()
+            .map(|clip| {
+                let resolved = super::resolve_clip(root, clip["token"].as_str().unwrap()).unwrap();
+                let expected = PathBuf::from(clip["path"].as_str().unwrap());
+                (resolved, expected)
+            })
+            .collect();
+        let raw = crate::source_path::resolve_batch(&root.join("app.sqlite3"), &[1]).unwrap();
+        assert_eq!(raw.len(), 1);
+        entries.push((
+            raw[0].clone(),
+            PathBuf::from(evidence["source"].as_str().unwrap()),
+        ));
+        for (resolved, expected) in entries {
+            assert_eq!(
+                resolved.canonicalize().unwrap(),
+                expected.canonicalize().unwrap()
+            );
+            let data = create_data_object(&[resolved]).unwrap();
+            let path = unsafe {
+                let mut medium = data.GetData(&file_format()).unwrap();
+                let drop = HDROP(medium.u.hGlobal.0);
+                let count = DragQueryFileW(drop, u32::MAX, None);
+                let length = DragQueryFileW(drop, 0, None);
+                let mut name = vec![0u16; length as usize + 1];
+                let copied = DragQueryFileW(drop, 0, Some(&mut name));
+                ReleaseStgMedium(&mut medium);
+                assert_eq!(count, 1);
+                assert_eq!(copied, length);
+                PathBuf::from(String::from_utf16(&name[..length as usize]).unwrap())
+            };
+            assert_eq!(path, expected);
+            assert!(path.is_file());
+        }
+    }
+
+    #[test]
     fn file_object_rejects_empty_relative_nul_and_oversized_lists() {
         assert!(create_data_object(&[]).is_err());
         for path in [

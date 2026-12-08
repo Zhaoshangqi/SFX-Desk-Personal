@@ -1,4 +1,4 @@
-import { revealHistoryActions } from "./test/history-actions";
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -70,7 +70,8 @@ async function start(backend = harness()) {
   return { ...backend, ...app };
 }
 async function duplicate() {
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "新栏打开搜索 root" })); });
+  const openColumn = historyAction("新栏打开搜索 root");
+  await act(async () => { fireEvent.click(openColumn); });
 }
 beforeEach(() => {
   localStorage.clear();
@@ -118,8 +119,8 @@ it("flushes a similarity lane before an ordinary search opens a separate column"
   const backend = harness();
   Object.assign(backend.nodes.get("other")!.options, { mode: "audio", referenceId: 1 });
   await start(backend);
-  await act(async () => { expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 other" }))).toHaveFocus(); });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "恢复搜索 other" })); });
+  expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 other" }))).toHaveFocus();
+  await act(async () => { fireEvent.click(historyAction("恢复搜索 other")); });
   await flushFrames();
   await scroll(161, "other");
   await act(async () => { fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: "ordinary-text" } }); });
@@ -171,8 +172,8 @@ it("saves the departing node's last scroll while a restore is pending", async ()
   const restore = deferred<ReturnType<typeof response>>();
   const backend = await start(harness((method, params) => method === "search" && params.tree_node_id === "other" ? restore.promise : undefined));
   await scroll(129);
-  await act(async () => { expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 other" }))).toHaveFocus(); });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "恢复搜索 other" })); });
+  expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 other" }))).toHaveFocus();
+  await act(async () => { fireEvent.click(historyAction("恢复搜索 other")); });
   await scroll(178);
   await act(async () => { restore.resolve(response()); });
   await settle();

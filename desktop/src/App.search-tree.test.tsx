@@ -1,4 +1,4 @@
-import { revealHistoryActions } from "./test/history-actions";
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import { describe, expect, it, vi } from "vitest";
@@ -112,7 +112,7 @@ describe("durable search tree workflow", () => {
     const root = screen.getByRole("treeitem", { name: "搜索节点 root" });
     expect(within(root).getByRole("treeitem", { name: "搜索节点 child" })).toBeVisible();
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 root" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" }));
+    fireEvent.click(historyAction("删除搜索分支 root"));
     fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
     expect(screen.getByRole("button", { name: "切换搜索 grandchild" })).toBeInTheDocument();
     await act(async () => deletion.resolve({ deletedIds: ["root", "child", "grandchild"], activeId: null }));
@@ -135,7 +135,7 @@ describe("durable search tree workflow", () => {
     fireEvent.click(screen.getByRole("button", { name: "折叠搜索分支 root" }));
     expect(screen.queryByRole("button", { name: "切换搜索 child" })).not.toBeInTheDocument();
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 root" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "重命名搜索 root" }));
+    fireEvent.click(historyAction("重命名搜索 root"));
     fireEvent.change(screen.getByLabelText("搜索节点名称 root"), { target: { value: "Door collection" } });
     fireEvent.click(screen.getByRole("button", { name: "确认名称" }));
     await waitFor(() => expect(backend.nodes.get("root")).toMatchObject({ title: "Door collection", collapsed: true }));
@@ -150,7 +150,7 @@ describe("durable search tree workflow", () => {
     expect(revealHistoryActions(await screen.findByRole("group", { name: "搜索操作 child" }))).toHaveFocus();
     fireEvent.click(await screen.findByRole("button", { name: "恢复搜索 child" }));
     await screen.findByText("Error: catalog member changed");
-    fireEvent.click(screen.getByRole("button", { name: "重新执行搜索 child" }));
+    fireEvent.click(historyAction("重新执行搜索 child"));
     await waitFor(() => expect(backend.calls("search")).toHaveLength(2));
     expect(backend.calls("search")[1]).toMatchObject({ query: "child", within_tree_node_id: "root" });
     expect(backend.calls("search")[1]).not.toHaveProperty("within_session");
@@ -268,7 +268,7 @@ describe("durable search tree workflow", () => {
     render(<App api={backend.api} />);
     await waitFor(() => expect(screen.getByRole("button", { name: "切换搜索 child" })).toHaveAttribute("aria-current", "page"));
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 child" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 child" }));
+    fireEvent.click(historyAction("删除搜索分支 child"));
     await waitFor(() => expect(screen.getByRole("button", { name: "切换搜索 root" })).toHaveAttribute("aria-current", "page"));
     expect(backend.calls("search").at(-1)).toEqual({ tree_node_id: "root", offset: 0, limit: 200 });
   });
@@ -284,7 +284,7 @@ describe("durable search tree workflow", () => {
     vi.mocked(backend.api.listLibraries).mockResolvedValue([{ id: "library", name: "Synthetic", rootPath: "E:\\", fileCount: 1, failedCount: 0, status: "ready" }]);
     render(<App api={backend.api} />);
     await screen.findByRole("button", { name: "选择 synthetic.wav" });
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" }));
+    fireEvent.click(historyAction("删除搜索分支 root"));
     await waitFor(() => expect(backend.calls("search")).toHaveLength(2));
     expect(backend.calls("search")[1]).toEqual({ query: "", mode: "keyword", sort: "name", filters, limit: 200, offset: 0 });
     await waitFor(() => expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled());
@@ -300,7 +300,7 @@ describe("durable search tree workflow", () => {
     const backend = harness(listing([descriptor()], "root"), (method) => method === "delete_search_node" ? deletion.promise : undefined);
     render(<App api={backend.api} />);
     await screen.findByRole("button", { name: "选择 synthetic.wav" });
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" }));
+    fireEvent.click(historyAction("删除搜索分支 root"));
     fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: "later draft" } });
     await act(async () => deletion.resolve({ deletedIds: ["root"], activeId: null }));
     expect(screen.getByRole("searchbox", { name: "搜索音效" })).toHaveValue("later draft");
@@ -315,7 +315,7 @@ describe("durable search tree workflow", () => {
     });
     render(<App api={backend.api} />);
     await waitFor(() => expect(backend.calls("search")).toHaveLength(1));
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" }));
+    fireEvent.click(historyAction("删除搜索分支 root"));
     await screen.findByRole("button", { name: "选择 catalog.wav" });
     await act(async () => restore.resolve(response("deleted")));
     expect(screen.getByRole("button", { name: "选择 catalog.wav" })).toBeVisible();
@@ -340,7 +340,7 @@ describe("durable search tree workflow", () => {
     render(<App api={backend.api} />);
     await search("wind");
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 root" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 root" }));
+    fireEvent.click(historyAction("恢复搜索 root"));
     fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: "changed" } });
     fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: "wind" } });
     await act(async () => pending.resolve(response()));
@@ -354,7 +354,7 @@ describe("durable search tree workflow", () => {
     fireEvent.click(await screen.findByRole("button", { name: "恢复搜索 root" }));
     await screen.findByRole("button", { name: "选择 synthetic.wav" });
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 other" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 other" }));
+    fireEvent.click(historyAction("恢复搜索 other"));
     fireEvent.click(screen.getByRole("button", { name: "选择 synthetic.wav" }));
     fireEvent.scroll(screen.getByRole("region", { name: "搜索结果" }).querySelector(".result-table")!, { target: { scrollTop: 99 } });
     await waitFor(() => expect(backend.nodes.get("root")).toMatchObject({ selectedId: 7, scrollTop: 99 }));
@@ -379,10 +379,10 @@ describe("durable search tree workflow", () => {
     await waitFor(() => expect(backend.calls("search").at(-1)?.query).toBe("metal"));
     fireEvent.click(screen.getByRole("button", { name: "搜索工作台" }));
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 other" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 other" }));
+    fireEvent.click(historyAction("恢复搜索 other"));
     await waitFor(() => expect(screen.getByRole("button", { name: "切换搜索 other" })).toHaveAttribute("aria-current", "page"));
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 root" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" }));
+    fireEvent.click(historyAction("删除搜索分支 root"));
     await waitFor(() => expect(screen.queryByRole("button", { name: "切换搜索 root" })).not.toBeInTheDocument());
     await act(async () => held.resolve(response("orphan-batch")));
     expect(backend.calls("search").filter((params) => params.query === "wood")).toHaveLength(0);
@@ -399,7 +399,7 @@ describe("durable search tree workflow", () => {
     fireEvent.click(await screen.findByRole("button", { name: "恢复搜索 root" }));
     await screen.findByRole("button", { name: "选择 synthetic.wav" });
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 root" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" }));
+    fireEvent.click(historyAction("删除搜索分支 root"));
     fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: "newer" } });
     fireEvent.submit(screen.getByRole("form", { name: "搜索控制" }));
     await act(async () => deletion.resolve({ deletedIds: ["root"], activeId: null }));

@@ -5,8 +5,10 @@ import type { ResultView, ResultRuntime } from "./app-result-columns";
 import type { DesktopApi } from "./lib/backend";
 import { fileCategoryLabel } from "./category-language";
 import WaveformThumbnail from "./WaveformThumbnail";
+import { PackageThumbnail } from "./PackageCover";
 import SearchExecutionStatus from "./SearchExecutionStatus";
 import { RESULT_BATCH_SIZE, RESULT_ROW_HEIGHT } from "./result-scroll";
+import { isScopedSimilaritySort } from "./search-model";
 
 interface Props {
   api?: DesktopApi;
@@ -32,6 +34,7 @@ interface Props {
   onExpandLimit?: () => void;
   onScroll: (scrollTop: number) => void;
   onTransfer: (ids: number[]) => void;
+  onReorderSimilarity?: () => void;
 }
 
 function formatDuration(duration?: number | null) {
@@ -45,6 +48,8 @@ const resultRowSize = () => RESULT_ROW_HEIGHT;
 export default memo(function ResultPane(props: Props) {
   const { name, view, runtime } = props;
   const { results, selected, checked, searchInfo, pageOffset } = view;
+  const scopedSimilarity = isScopedSimilaritySort(view.sort) && Boolean(view.searchReferenceId);
+  const reference = scopedSimilarity && view.similarityReference?.id === view.searchReferenceId ? view.similarityReference : null;
   const beforeLimit = searchInfo?.retrieval?.matchedBeforeLimit;
   const limited = searchInfo && searchInfo.retrieval?.resultLimit !== undefined && beforeLimit !== undefined && beforeLimit > searchInfo.total;
   const [editing, setEditing] = useState(false);
@@ -90,13 +95,14 @@ export default memo(function ResultPane(props: Props) {
     if (row) { row.focus({ preventScroll: true }); pendingFocus.current = null; }
   }, [firstRendered, pastRendered]);
   const rename = () => { if (draftName.trim()) { props.onConfigure({ name: draftName.trim() }); setEditing(false); } };
-  const emptyTitle = view.isSearching ? "正在检索…" : view.error ? "检索未完成" : !props.hasLibraries ? "建立你的本地音效索引" : searchInfo ? "没有匹配的素材" : "准备浏览素材库";
-  const emptyHint = view.isSearching ? "结果返回后会自动显示，无需重复点击搜索。" : view.error ? "请查看错误提示，确认后重新搜索；不会把失败当作 0 条结果。" : !props.hasLibraries ? props.supportsSoundSeekerImport ? "添加素材目录，或导入已完成的 SoundSeeker 索引。" : "添加素材目录，建立本地音效索引。" : searchInfo ? "试试更短的声音描述，或检查搜索范围与筛选条件。" : "可在上方输入描述搜索，或在左侧选择分类浏览。";
+  const waitingWithoutRows = view.isSearching && !results.length;
+  const emptyTitle = view.isSearching ? "正在检索…" : view.error ? "检索未完成" : scopedSimilarity ? searchInfo?.retrieval?.reason === "semantic_unavailable" ? "相似检索不可用" : "范围内没有可用的相似结果" : !props.hasLibraries ? "建立你的本地音效索引" : searchInfo ? "没有匹配的素材" : "准备浏览素材库";
+  const emptyHint = scopedSimilarity || view.isSearching || view.error ? "" : !props.hasLibraries ? props.supportsSoundSeekerImport ? "添加素材目录，或导入 SoundSeeker 索引。" : "添加素材目录，建立本地音效索引。" : searchInfo ? "试试放宽筛选条件。" : "";
   return <section role="group" aria-label={`结果栏 ${name}`} className={`result-pane${props.focused ? " result-pane--focused" : ""}${props.collapsed ? " result-pane--collapsed" : ""}`} onPointerDown={(event) => { if ((event.target as HTMLElement).closest(".result-table")) props.onFocus(); }}>
     <header className="result-pane__toolbar">
-      <button type="button" className="quiet-button result-pane__title" aria-label={`聚焦结果栏 ${name}`} aria-pressed={props.focused} onClick={props.onFocus}>{name}{view.isSearching ? loadingNext ? " · 加载中…" : " · 检索中…" : ""}</button>
-      {!props.collapsed ? <div className="result-pane__feedback"><div><span className="result-pane__count">{searchInfo ? `${limited ? "前" : searchInfo.totalIsExact ? "共" : "候选"} ${searchInfo.total.toLocaleString()} 条${pageOffset > 0 || searchInfo.hasMore ? ` · ${results.length ? pageOffset + 1 : 0}–${pageOffset + results.length}` : ""}` : view.isSearching ? "正在读取素材…" : view.error ? "素材读取未完成" : `${results.length} 个素材`}</span>
-        <span className="result-pane__pending" role="status" aria-label={`结果加载状态 ${name}`} title="新的搜索返回前，保留当前结果、选择和试听">{loadingNext ? "加载更多…" : view.isSearching ? results.length > 0 ? searchInfo ? "正在检索，当前仍显示上次结果" : "已显示首批素材，正在准备完整结果" : "正在检索…" : ""}</span>
+      <button type="button" className="quiet-button result-pane__title" aria-label={`聚焦结果栏 ${name}`} aria-pressed={props.focused} onClick={props.onFocus}>{name}{props.collapsed && view.isSearching ? loadingNext ? " · 加载中…" : " · 检索中…" : ""}</button>
+      {!props.collapsed ? <div className="result-pane__feedback"><div><span className="result-pane__count">{waitingWithoutRows ? "" : searchInfo ? `${limited ? "前" : searchInfo.totalIsExact ? "共" : "候选"} ${searchInfo.total.toLocaleString()} 条${pageOffset > 0 || searchInfo.hasMore ? ` · ${results.length ? pageOffset + 1 : 0}–${pageOffset + results.length}` : ""}` : view.error ? "素材读取未完成" : `${results.length} 个素材`}</span>
+        <span className={waitingWithoutRows ? "result-pane__pending workbench-visually-hidden" : "result-pane__pending"} role="status" aria-label={`结果加载状态 ${name}`} title="新的搜索返回前，保留当前结果、选择和试听">{loadingNext ? "加载更多…" : view.isSearching ? results.length > 0 ? searchInfo ? "正在检索，当前仍显示上次结果" : "已显示首批素材，正在准备完整结果" : "正在检索…" : ""}</span>
       </div>{searchInfo ? <details className="result-pane__help" onKeyDown={(event) => {
         if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); }
       }}><summary>结果说明</summary><div>
@@ -123,13 +129,23 @@ export default memo(function ResultPane(props: Props) {
         {view.lastSearch?.retrievalPolicy?.mode === "focused" && searchInfo.totalIsExact && props.onExpandLimit ? <button type="button" className="quiet-button" disabled={view.isSearching} onClick={props.onExpandLimit}>查看全部筛选结果</button> : null}
       </div> : null}
       {view.error && !props.focused ? <p className="error-banner" role="alert">{view.error}</p> : null}
-      {!results.length ? <div className="empty-state" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching}><div className="empty-state__icon" aria-hidden="true">≈</div><h3>{emptyTitle}</h3><p>{emptyHint}</p></div> :
+      {scopedSimilarity ? <div className="similarity-reference">
+        <span className="similarity-reference__badge">参考</span>
+        {reference ? <button className="quiet-button similarity-reference__file" type="button" aria-label={`试听参考 ${reference.fileName}`} aria-pressed={selected?.id === reference.id} title={reference.fileName}
+          draggable={props.canDrag} onDragStart={(event) => { event.preventDefault(); props.onTransfer([reference.id]); }}
+          onClick={() => props.onSelect(reference)}>{reference.fileName}</button> :
+          <span className="similarity-reference__file">{view.isSearching ? "正在读取参考…" : "参考素材不可用"}</span>}
+        {props.onReorderSimilarity ? <button type="button" className="quiet-button" aria-label={view.sort === "similarity-asc" ? "相似度降序" : "相似度升序"}
+          title={view.sort === "similarity-asc" ? "改为相似度降序" : "改为相似度升序"} disabled={!searchInfo || view.isSearching}
+          onClick={props.onReorderSimilarity}>相似度 {view.sort === "similarity-asc" ? "↑" : "↓"}</button> : null}
+      </div> : null}
+      {!results.length ? <div className="empty-state" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching}><div className="empty-state__icon" aria-hidden="true">≈</div><h3>{emptyTitle}</h3>{emptyHint ? <p>{emptyHint}</p> : null}</div> :
         <div className={`result-table${props.canCheck ? " result-table--selectable" : ""}`} role="list" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching} ref={runtime.resultTable} onScroll={(event) => {
           const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
           props.onScroll(scrollTop);
           if (clientHeight > 0 && scrollTop > 0 && scrollHeight - scrollTop - clientHeight <= 12 * RESULT_ROW_HEIGHT) maybeLoadMore();
         }}>
-          <div className="result-table__header" aria-hidden="true"><span>波形</span><span>名称</span><span>分类</span><span>时长</span><span>匹配</span><span>采样率</span><span>声道</span></div>
+          <div className="result-table__header" aria-hidden="true"><span className="result-match">{scopedSimilarity ? "相似度" : "匹配"}</span><span>封面</span><span>名称</span><span className="result-stat">时长</span><span className="result-stat result-rate">采样率</span><span className="result-stat result-channel">声道</span><span className="result-row__category">分类</span></div>
           {windowed && firstRendered > 0 ? <div aria-hidden="true" style={{ height: firstRendered * RESULT_ROW_HEIGHT }} /> : null}
           {results.slice(firstRendered, pastRendered).map((item, index) => {
             const itemIndex = firstRendered + index;
@@ -177,13 +193,16 @@ export default memo(function ResultPane(props: Props) {
                 selectionAnchor.current = item.id;
                 props.onSelect(item);
               }} draggable={props.canDrag} onDragStart={(event) => { event.preventDefault(); rowGesture.current = { startX: event.clientX, startY: event.clientY, moved: true }; props.onTransfer(checked.has(item.id) ? [...checked] : [item.id]); }}>
-              {props.api ? <WaveformThumbnail api={props.api} file={item} root={runtime.resultTable} /> : <span className="result-waveform" title="波形服务未连接">—</span>}
-              <span className="result-row__name"><strong title={[item.fileName, item.description, item.path].filter(Boolean).join("\n")}>{item.fileName}</strong></span>
-              <span className="result-row__category" title={`${item.ucsCatid || ""} ${fileCategoryLabel(item, props.categoryNames)}`.trim()}>{fileCategoryLabel(item, props.categoryNames)}</span>
-              <span title={item.durationMs == null ? "未知时长" : `${(item.durationMs / 1000).toFixed(3)} 秒`}>{formatDuration(item.durationMs)}</span>
               <span className="result-match" data-ranked={Number.isFinite(item.semanticScore) || undefined} title="CLAP 余弦相似度，不是概率；仅关键词结果不显示语义分数">{item.semanticScore != null && Number.isFinite(item.semanticScore) ? item.semanticScore.toFixed(2) : "—"}</span>
-              <span title={item.sampleRate ? `${item.sampleRate} Hz` : "未知采样率"}>{item.sampleRate ? `${Number((item.sampleRate / 1000).toFixed(2))}k` : "—"}</span>
-              <span title={item.channels ? `${item.channels} 声道` : "未知声道"}>{item.channels === 1 ? "单声道" : item.channels === 2 ? "立体声" : item.channels ? `${item.channels} ch` : "—"}</span>
+              <span className="result-media">
+                {props.api ? <PackageThumbnail api={props.api} file={item} root={runtime.resultTable} /> : <span className="package-thumbnail" aria-hidden="true" />}
+                {props.api ? <WaveformThumbnail api={props.api} file={item} root={runtime.resultTable} /> : <span className="result-waveform" title="波形服务未连接">—</span>}
+              </span>
+              <span className="result-row__name"><strong title={[item.fileName, item.description, item.path].filter(Boolean).join("\n")}>{item.fileName}</strong></span>
+              <span className="result-stat" title={item.durationMs == null ? "未知时长" : `${(item.durationMs / 1000).toFixed(3)} 秒`}>{formatDuration(item.durationMs)}</span>
+              <span className="result-stat result-rate" title={item.sampleRate ? `${item.sampleRate} Hz` : "未知采样率"}>{item.sampleRate ? `${Number((item.sampleRate / 1000).toFixed(2))}k` : "—"}</span>
+              <span className="result-stat result-channel" title={item.channels ? `${item.channels} 声道` : "未知声道"}>{item.channels === 1 ? "单声道" : item.channels === 2 ? "立体声" : item.channels ? `${item.channels} ch` : "—"}</span>
+              <span className="result-row__category" title={`${item.ucsCatid || ""} ${fileCategoryLabel(item, props.categoryNames)}`.trim()}>{fileCategoryLabel(item, props.categoryNames)}</span>
             </button>
           </div>;
           })}

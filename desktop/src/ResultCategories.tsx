@@ -48,7 +48,7 @@ export default function ResultCategories({ api, sessionId, treeNodeId, total, la
   const categories = current?.data?.categories ?? [];
   const visible = expanded ? categories : categories.slice(0, collapsedLimit);
   const showMore = categories.length > collapsedLimit;
-  return <section className={`result-categories${expanded ? " result-categories--expanded" : ""}`} aria-label="结果分类标签" aria-busy={pending || !current}>
+  return <section className={`result-categories${expanded ? " result-categories--expanded" : ""}${current?.error ? " result-categories--error" : ""}`} aria-label="结果分类标签" aria-busy={pending || !current}>
     <span className="workbench-visually-hidden">{total.toLocaleString()} 条</span>
     {current?.error ? <><span role="status">{current.error}</span><button type="button" className="quiet-button" onClick={() => { setResult(null); setRetry((value) => value + 1); }} disabled={pending}>重试结果分类</button></> : null}
     {visible.map((item) => {

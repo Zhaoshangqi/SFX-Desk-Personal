@@ -28,7 +28,7 @@ from .cold_preparation import ColdPreparation
 from .model_restart import verify_models_cached
 from .identity_restart import IdentityRestart
 from .query_terms import prepare_query_terms
-from .organization import Organization, require_filter_libraries, search_options, validate_filters
+from .organization import SIMILARITY_SORTS, Organization, require_filter_libraries, search_options, validate_filters
 from .search_sessions import SearchSessions
 from .search_tree import IdentityCache, SearchTree, catalog_read, validate_members
 from .vector_search import InvalidSimilarity, VectorSearchCache
@@ -619,6 +619,8 @@ class DesktopService:
             if parent is not None:
                 allowed.intersection_update(int(file_id) for file_id in parent.rows["id"])
             if reference_id is not None:
+                if sort in SIMILARITY_SORTS and reference_id not in allowed:
+                    raise ValueError("参考素材不在指定音效库或音效包内；未扩大范围")
                 allowed.discard(int(reference_id))
             with self.primary_eligibility_cache.scope(connection) as eligibility_scope:
                 allowed = self.primary_eligibility_cache.eligible_ids(connection, eligibility_scope, allowed)
@@ -743,6 +745,10 @@ class DesktopService:
                 ranked.sort(key=lambda pair: (catalog[pair[0]] is None, catalog[pair[0]] or 0, pair[0]))
             elif sort == "random":
                 np.random.default_rng().shuffle(ranked)
+            elif sort in SIMILARITY_SORTS:
+                scores = dict(semantic)
+                direction = 1 if sort == "similarity-asc" else -1
+                ranked.sort(key=lambda pair: (direction * scores[pair[0]], pair[0]))
             if len(ranked) > self.search_sessions.max_rows:
                 raise ValueError("搜索结果超过快照容量，请先缩小素材库或筛选范围")
             keyword_scores, semantic_scores = dict(keyword), dict(semantic)
@@ -897,17 +903,22 @@ class DesktopService:
         from .waveform_thumbnail import waveform_thumbnail
         return waveform_thumbnail(self, file_id)
 
-    def preview(self, file_id, phase="complete", source_identity=None, start=None, end=None, reverse=False):
+    def preview(self, file_id, phase="complete", source_identity=None, start=None, end=None, reverse=False,
+                *, pitch_semitones=0, channel="all", active_threshold_dbfs=None):
         if phase == "region":
             from .region_preview import region_preview
-            return region_preview(self, file_id, start, end, source_identity, reverse=reverse)
+            return region_preview(self, file_id, start, end, source_identity, reverse=reverse,
+                                  pitch_semitones=pitch_semitones, channel=channel,
+                                  active_threshold_dbfs=active_threshold_dbfs)
         from .request_context import checkpoint
         from .audio_clips import source_identity as identify_source
         from .waveform_preview import waveform_preview
         if phase not in ("complete", "waveform"):
             raise ValueError("Invalid preview phase")
-        if start is not None or end is not None or reverse is not False:
-            raise ValueError("Preview ranges require the region phase")
+        if (start is not None or end is not None or reverse is not False
+                or type(pitch_semitones) not in (int, float) or pitch_semitones != 0
+                or channel != "all" or active_threshold_dbfs is not None):
+            raise ValueError("Preview ranges and transforms require the region phase")
         if source_identity is not None and (not isinstance(source_identity, str) or not re.fullmatch("[0-9a-f]{64}", source_identity)):
             raise ValueError("Invalid preview source identity")
         checkpoint()
@@ -1157,10 +1168,11 @@ class DesktopService:
                 self.reference_uploads.close()
 
     def dispatch(self, method: str, params: dict):
-        if method == "package_cover":
-            from .package_cover import package_cover
+        if method in ("package_cover", "package_covers"):
+            from .package_cover import package_cover, package_covers
 
-            return package_cover(self.database, **params)
+            handler = package_cover if method == "package_cover" else package_covers
+            return handler(self.database, **params)
         if method in ("library_health", "preview_library_mapping"):
             from .library_health import library_health, preview_library_mapping
 

@@ -1,4 +1,4 @@
-import { revealHistoryActions } from "./test/history-actions";
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -74,7 +74,7 @@ function harness(intercept?: (method: string, params: Record<string, unknown>) =
 
 async function openDuplicate() {
   await screen.findByRole("button", { name: "选择 review-fixture-1.wav" });
-  fireEvent.click(screen.getByRole("button", { name: "新栏打开搜索 root" }));
+  fireEvent.click(historyAction("新栏打开搜索 root"));
   return screen.findByRole("group", { name: "结果栏 root" });
 }
 
@@ -98,11 +98,11 @@ describe("independent result column review regressions", () => {
     render(<App api={backend.api} />);
     await openDuplicate();
     invalid = true;
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 root" }));
+    fireEvent.click(historyAction("恢复搜索 root"));
     await waitFor(() => expect(screen.getAllByText("Error: snapshot identity changed").length).toBeGreaterThan(0));
     expect(screen.queryAllByRole("button", { name: "选择 review-fixture-1.wav" })).toHaveLength(0);
     const count = backend.calls("search").length;
-    fireEvent.click(screen.getByRole("button", { name: action === "switch" ? "切换搜索 root" : "新栏打开搜索 root" }));
+    fireEvent.click(action === "switch" ? screen.getByRole("button", { name: "切换搜索 root" }) : historyAction("新栏打开搜索 root"));
     await waitFor(() => expect(backend.calls("search")).toHaveLength(count + 1));
     expect(backend.calls("search").every((params) => params.tree_node_id === "root")).toBe(true);
     expect(screen.queryAllByRole("button", { name: "选择 review-fixture-1.wav" })).toHaveLength(0);
@@ -139,7 +139,7 @@ describe("independent result column review regressions", () => {
     await waitFor(() => expect(backend.calls("search").some((params) => params.offset === 200)).toBe(true));
     focusMain();
     invalid = true;
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 root" }));
+    fireEvent.click(historyAction("恢复搜索 root"));
     await waitFor(() => expect(screen.getAllByText("Error: snapshot identity changed").length).toBeGreaterThan(0));
     expect(backend.operations.find((operation) => operation.params.offset === 200)!.cancel).toHaveBeenCalled();
     await act(async () => pending.resolve(response(2)));
@@ -244,11 +244,11 @@ describe("independent result column review regressions", () => {
     const searches = backend.calls("search").length;
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 other" }))).toHaveFocus();
     expect(backend.calls("search")).toHaveLength(searches);
-    fireEvent.click(screen.getByRole("button", { name: "新栏打开搜索 other" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "恢复搜索 other" })).toHaveAttribute("aria-current", "page"));
+    fireEvent.click(historyAction("新栏打开搜索 other"));
+    await waitFor(() => expect(historyAction("恢复搜索 other")).toHaveAttribute("aria-current", "page"));
     await waitFor(() => expect(backend.calls("update_search_node").filter((params) => params.active).at(-1)).toMatchObject({ node_id: "other" }));
     fireEvent.click(screen.getByRole("button", { name: `${action}结果栏 other` }));
-    expect(screen.getByRole("button", { name: "恢复搜索 root" })).toHaveAttribute("aria-current", "page");
+    expect(historyAction("恢复搜索 root")).toHaveAttribute("aria-current", "page");
     await act(async () => {});
     expect(backend.calls("update_search_node").filter((params) => params.active).at(-1)).toMatchObject({ node_id: "root" });
   });
@@ -262,7 +262,7 @@ describe("independent result column review regressions", () => {
     const searches = backend.calls("search").length;
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 saved-similar" }))).toHaveFocus();
     expect(backend.calls("search")).toHaveLength(searches);
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 saved-similar" }));
+    fireEvent.click(historyAction("恢复搜索 saved-similar"));
     await waitFor(() => expect(screen.getByRole("searchbox", { name: "搜索音效" })).toHaveValue(""));
     expect(screen.getAllByRole("group", { name: /^结果栏 / })).toHaveLength(2);
     expect(backend.calls("save_search_node")).toHaveLength(0);
@@ -338,7 +338,7 @@ describe("independent result column review regressions", () => {
     await submit("child");
     expect(backend.calls("search").at(-1)).toMatchObject({ within_tree_node_id: "root" });
     focusMain();
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" }));
+    fireEvent.click(historyAction("删除搜索分支 root"));
     await waitFor(() => expect(screen.queryByRole("button", { name: "恢复搜索 root" })).toBeNull());
     await act(async () => { pending.resolve(response(9)); });
     expect(screen.queryByRole("button", { name: "选择 review-fixture-9.wav" })).toBeNull();

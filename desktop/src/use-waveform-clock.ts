@@ -10,6 +10,7 @@ interface ClockOptions {
   selection: { start: number; end: number } | null;
   view: { start: number; end: number };
   running: boolean;
+  onPlaybackFrame?: () => void;
 }
 
 export function useWaveformClock(options: ClockOptions) {
@@ -55,6 +56,7 @@ export function useWaveformClock(options: ClockOptions) {
     const tick = (timestamp: number) => {
       request = null;
       if (disposed || document.visibilityState === "hidden") return;
+      settings.current.onPlaybackFrame?.();
       paint(readTime(), false, timestamp);
       schedule();
     };

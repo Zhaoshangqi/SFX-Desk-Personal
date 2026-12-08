@@ -1,3 +1,4 @@
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
@@ -17,10 +18,21 @@ const propsFor = (nodes: SearchNode[] = [node("root")]) => ({
 } satisfies ComponentProps<typeof SearchHistoryDrawer>);
 
 describe("always-visible search history", () => {
+  it("keeps management actions off the header until its menu opens", () => {
+    render(<SearchHistoryDrawer {...propsFor()} />);
+    const menu = screen.getByRole("button", { name: "搜索记录管理" });
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button", { name: "清空记录" })).not.toBeInTheDocument();
+    fireEvent.click(menu);
+    expect(historyAction("批量删除")).toHaveFocus();
+    fireEvent.keyDown(historyAction("批量删除"), { key: "Escape" });
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveFocus();
+  });
   it("requires renewed confirmation when a new child would be deleted", async () => {
     const props = propsFor();
     const view = render(<SearchHistoryDrawer {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "清空记录" }));
+    fireEvent.click(historyAction("清空记录"));
     view.rerender(<SearchHistoryDrawer {...props} state={{ ...props.state, nodes: [node("root"), node("child", { parentId: "root" })] }} />);
     fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
     expect(props.onDelete).not.toHaveBeenCalled();
@@ -34,20 +46,20 @@ describe("always-visible search history", () => {
     const props = propsFor([node("root"), node("other")]);
     const onDeleteMany = vi.fn(() => new Promise<boolean>((resolve) => { finish = resolve; }));
     render(<SearchHistoryDrawer {...props} onDeleteMany={onDeleteMany} />);
-    fireEvent.click(screen.getByRole("button", { name: "清空记录" }));
+    fireEvent.click(historyAction("清空记录"));
     const confirm = screen.getByRole("button", { name: "确认删除" });
     fireEvent.click(confirm); fireEvent.click(confirm);
     expect(onDeleteMany).toHaveBeenCalledExactlyOnceWith(["root", "other"]);
     finish(false);
     expect(await screen.findByRole("alert")).toHaveTextContent("部分记录未删除");
     expect(screen.getByRole("treeitem", { name: "搜索节点 root" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "清空记录" })).toBeEnabled();
+    expect(historyAction("清空记录")).toBeEnabled();
   });
-  it("places delete outside secondary actions and confirms child scope", () => {
+  it("places delete at the end of the row menu and confirms child scope", () => {
     const props = propsFor([node("root"), node("child", { parentId: "root" })]);
     render(<SearchHistoryDrawer {...props} />);
-    const remove = screen.getByRole("button", { name: "删除搜索分支 root" });
-    expect(remove.closest(".search-tree-actions")).toBeNull();
+    const remove = historyAction("删除搜索分支 root");
+    expect(remove.closest(".history-menu-panel")?.lastElementChild).toBe(remove);
     fireEvent.click(remove);
     expect(props.onDelete).not.toHaveBeenCalled();
     expect(screen.getByRole("group", { name: "确认删除搜索记录" })).toHaveTextContent("2 条");
@@ -58,7 +70,7 @@ describe("always-visible search history", () => {
   it("deduplicates selected descendants and waits for deletion confirmation", async () => {
     const props = propsFor([node("root"), node("child", { parentId: "root" }), node("other")]);
     render(<SearchHistoryDrawer {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "批量删除" }));
+    fireEvent.click(historyAction("批量删除"));
     fireEvent.click(screen.getByRole("checkbox", { name: "选择搜索记录 root" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "选择搜索记录 child" }));
     fireEvent.click(screen.getByRole("button", { name: "删除所选" }));
@@ -70,7 +82,7 @@ describe("always-visible search history", () => {
   it("clears only records present when confirmation opened", async () => {
     const props = propsFor([node("root")]);
     const view = render(<SearchHistoryDrawer {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "清空记录" }));
+    fireEvent.click(historyAction("清空记录"));
     view.rerender(<SearchHistoryDrawer {...props} state={{ ...props.state, nodes: [node("root"), node("new")] }} />);
     await userEvent.click(screen.getByRole("button", { name: "确认删除" }));
     expect(props.onDelete).toHaveBeenCalledExactlyOnceWith("root");
@@ -79,7 +91,7 @@ describe("always-visible search history", () => {
     const props = propsFor();
     render(<SearchHistoryDrawer {...props} />);
     fireEvent.click(screen.getByRole("button", { name: "显示记录操作 root" }));
-    expect(screen.getByRole("button", { name: "恢复搜索 root" })).toHaveFocus();
+    expect(historyAction("恢复搜索 root")).toHaveFocus();
     expect(props.onActivate).not.toHaveBeenCalled();
     expect(props.onRestore).not.toHaveBeenCalled();
     expect(props.onRefresh).not.toHaveBeenCalled();
@@ -101,7 +113,10 @@ describe("always-visible search history", () => {
     expect(within(row).getByLabelText("搜索结果数量 search-31")).toHaveTextContent("42");
     expect(within(history).getAllByRole("group", { name: /^搜索操作 / })).toHaveLength(32);
     expect(within(history).queryByRole("button", { name: /^搜索操作 / })).not.toBeInTheDocument();
-    for (const label of ["恢复搜索 search-31", "重新执行搜索 search-31", "重命名搜索 search-31", "新栏打开搜索 search-31", "删除搜索分支 search-31"]) expect(within(row).getByRole("button", { name: label })).toBeInTheDocument();
+    const labels = ["恢复搜索 search-31", "重新执行搜索 search-31", "重命名搜索 search-31", "新栏打开搜索 search-31", "删除搜索分支 search-31"];
+    for (const label of labels) expect(within(row).queryByRole("button", { name: label })).not.toBeInTheDocument();
+    revealHistoryActions(within(row).getByRole("group", { name: "搜索操作 search-31" }));
+    for (const label of labels) expect(within(row).getByRole("button", { name: label })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "搜索历史 / 搜索树" })).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(props.onActivate).not.toHaveBeenCalled();
@@ -137,7 +152,7 @@ describe("always-visible search history", () => {
     expect(scrollCss).toMatch(/overflow-y:\s*auto/);
     expect(scrollCss).toMatch(/overscroll-behavior:\s*contain/);
     expect(css).toMatch(/\.persistent-search-tree\.persistent-search-tree--compact\s*\{[^}]*max-height:\s*none;[^}]*overflow:\s*visible/s);
-    expect(css).not.toMatch(/position:\s*fixed|visibility:\s*hidden|display:\s*none/);
+    expect(css).toMatch(/\.history-menu-panel\s*\{[^}]*position:\s*fixed/s);
   });
 
   it.each([["keyword", "词", "关键词"], ["semantic", "AI", "语义"], ["hybrid", "AI", "混合"], ["audio", "声", "以声搜声"]])("shows the %s badge with the full mode in its title", (mode, badge, label) => {
@@ -146,7 +161,7 @@ describe("always-visible search history", () => {
     expect(screen.getByLabelText("搜索模式 root")).toHaveAttribute("title", label);
   });
 
-  it("keeps saved metadata and named icon actions inside a single mode/title/count row", () => {
+  it("keeps normal metadata out of sight and exposes text actions on demand", () => {
     render(<SearchHistoryDrawer {...propsFor()} />);
     const item = screen.getByRole("treeitem", { name: "搜索节点 root" });
     const row = item.querySelector(":scope > .persistent-search-tree__row")!;
@@ -158,10 +173,15 @@ describe("always-visible search history", () => {
     expect(item.children).toHaveLength(1);
     expect(badge.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(title.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    for (const action of within(screen.getByRole("group", { name: "搜索操作 root" })).getAllByRole("button")) {
+    expect(badge).toHaveClass("search-tree-sr-only");
+    expect(count).toHaveClass("search-tree-sr-only");
+    const group = screen.getByRole("group", { name: "搜索操作 root" });
+    expect(within(group).getAllByRole("button")).toHaveLength(1);
+    const panel = revealHistoryActions(group).closest(".history-menu-panel")! as HTMLElement;
+    for (const action of within(panel).getAllByRole("button")) {
       expect(action).toHaveAttribute("data-history-action");
       expect(action).toHaveAttribute("title");
-      expect(action.querySelector('[aria-hidden="true"]')).not.toBeNull();
+      expect(action).not.toBeEmptyDOMElement();
     }
   });
 
@@ -169,21 +189,21 @@ describe("always-visible search history", () => {
     render(<SearchHistoryDrawer {...propsFor([node("root"), node("other", { persistence })])} />);
     const status = screen.getByLabelText("搜索节点保存状态 other");
     expect(status).toBeVisible();
-    expect(status.closest(".search-tree-actions")).toBeNull();
+    expect(status.closest(".history-menu-panel")).toBeNull();
     expect(status.closest(".search-tree-meta")).not.toBeNull();
   });
 
-  it("scrolls only the narrow action rail to fully reveal a partially clipped keyboard target", () => {
+  it("navigates the menu with arrow keys and returns focus on Escape", () => {
     const props = propsFor();
     render(<SearchHistoryDrawer {...props} />);
-    const rail = screen.getByRole("group", { name: "搜索操作 root" });
-    Object.defineProperties(rail, { clientWidth: { value: 56 }, scrollWidth: { value: 100 } });
-    const rename = screen.getByRole("button", { name: "重命名搜索 root" });
-    Object.defineProperties(rename, { offsetLeft: { value: 40 }, offsetWidth: { value: 20 } });
-    fireEvent.focus(rename);
-    expect(rail.scrollLeft).toBe(4);
-    fireEvent.focus(screen.getByRole("button", { name: "恢复搜索 root" }));
-    expect(rail.scrollLeft).toBe(0);
+    const trigger = screen.getByRole("button", { name: "显示记录操作 root" });
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    expect(screen.getByRole("button", { name: "恢复搜索 root" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "End" });
+    expect(screen.getByRole("button", { name: "删除搜索分支 root" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(trigger).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "删除搜索分支 root" })).not.toBeInTheDocument();
     expect(props.onActivate).not.toHaveBeenCalled();
     expect(props.onRestore).not.toHaveBeenCalled();
     expect(props.onRefresh).not.toHaveBeenCalled();
@@ -208,11 +228,12 @@ describe("always-visible search history", () => {
     const props = propsFor([target]);
     render(<SearchHistoryDrawer {...props} />);
     const actions = screen.getByRole("group", { name: "搜索操作 root" });
+    revealHistoryActions(actions);
     for (const label of ["恢复搜索 root", "重新执行当前搜索", "重命名搜索 root", "新栏打开搜索 root"]) expect(within(actions).getByRole("button", { name: label })).toBeInTheDocument();
     fireEvent.click(within(actions).getByRole("button", { name: "恢复搜索 root" }));
-    fireEvent.click(within(actions).getByRole("button", { name: "重新执行当前搜索" }));
-    fireEvent.click(within(actions).getByRole("button", { name: "新栏打开搜索 root" }));
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" }));
+    fireEvent.click(historyAction("重新执行当前搜索"));
+    fireEvent.click(historyAction("新栏打开搜索 root"));
+    fireEvent.click(historyAction("删除搜索分支 root"));
     expect(props.onRestore).toHaveBeenCalledExactlyOnceWith(target);
     expect(props.onRefresh).toHaveBeenCalledExactlyOnceWith(target);
     expect(props.onOpenColumn).toHaveBeenCalledExactlyOnceWith(target);
@@ -220,17 +241,17 @@ describe("always-visible search history", () => {
     expect(props.onActivate).not.toHaveBeenCalled();
   });
 
-  it("lets the keyboard reach every inactive-node action directly without switching search or opening a popup", async () => {
+  it("opens the inactive row menu by keyboard without switching search", async () => {
     const props = propsFor([node("root"), node("other")]);
     render(<SearchHistoryDrawer {...props} activeId={null} />);
     const user = userEvent.setup();
     const actions = screen.getByRole("group", { name: "搜索操作 other" });
     expect(actions).toBeInTheDocument();
     screen.getByRole("button", { name: "切换搜索 other" }).focus();
-    for (const label of ["恢复搜索 other", "重新执行搜索 other", "重命名搜索 other", "新栏打开搜索 other", "显示记录操作 other", "删除搜索分支 other"]) {
-      await user.tab();
-      expect(screen.getByRole("button", { name: label })).toHaveFocus();
-    }
+    await user.tab();
+    expect(screen.getByRole("button", { name: "显示记录操作 other" })).toHaveFocus();
+    await user.keyboard("{Enter}{End}");
+    expect(screen.getByRole("button", { name: "删除搜索分支 other" })).toHaveFocus();
     await user.keyboard("{Enter}");
     expect(props.onDelete).toHaveBeenCalledExactlyOnceWith("other");
     expect(props.onActivate).not.toHaveBeenCalled();
@@ -242,7 +263,7 @@ describe("always-visible search history", () => {
   it("saves trimmed titles, rejects blank titles and cancels inline rename with Escape", () => {
     const props = propsFor();
     render(<SearchHistoryDrawer {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "重命名搜索 root" }));
+    fireEvent.click(historyAction("重命名搜索 root"));
     const input = screen.getByRole("textbox", { name: "搜索节点名称 root" });
     expect(input).toHaveAttribute("maxlength", "120");
     fireEvent.change(input, { target: { value: "   " } });
@@ -251,7 +272,7 @@ describe("always-visible search history", () => {
     fireEvent.change(input, { target: { value: "  renamed  " } });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(props.onUpdate).toHaveBeenCalledExactlyOnceWith("root", { title: "renamed" });
-    fireEvent.click(screen.getByRole("button", { name: "重命名搜索 root" }));
+    fireEvent.click(historyAction("重命名搜索 root"));
     fireEvent.change(screen.getByRole("textbox", { name: "搜索节点名称 root" }), { target: { value: "discard" } });
     fireEvent.keyDown(screen.getByRole("textbox", { name: "搜索节点名称 root" }), { key: "Escape" });
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
@@ -281,17 +302,17 @@ describe("always-visible search history", () => {
     const props = propsFor();
     render(<SearchHistoryDrawer {...props} />);
     const user = userEvent.setup();
-    screen.getByRole("button", { name: "重命名搜索 root" }).focus();
+    historyAction("重命名搜索 root").focus();
     await user.keyboard("{Enter}");
     expect(screen.getByRole("textbox", { name: "搜索节点名称 root" })).toHaveFocus();
     await user.keyboard("{Escape}");
-    expect(screen.getByRole("button", { name: "重命名搜索 root" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "显示记录操作 root" })).toHaveFocus();
     expect(props.onUpdate).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "重命名搜索 root" }));
+    await user.click(historyAction("重命名搜索 root"));
     await user.clear(screen.getByRole("textbox", { name: "搜索节点名称 root" }));
     await user.keyboard("renamed{Enter}");
     expect(props.onUpdate).toHaveBeenCalledExactlyOnceWith("root", { title: "renamed" });
-    expect(screen.getByRole("button", { name: "重命名搜索 root" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "显示记录操作 root" })).toHaveFocus();
     expect(screen.getByRole("region", { name: "搜索记录" })).toBeVisible();
     expect(props.onActivate).not.toHaveBeenCalled();
     expect(props.onRestore).not.toHaveBeenCalled();
@@ -310,13 +331,13 @@ describe("always-visible search history", () => {
     view.rerender(<SearchHistoryDrawer {...props} activeId="other" columnCursors={cursors} />);
     expect(screen.getByRole("group", { name: "搜索操作 other" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "搜索操作 root" })).toBeInTheDocument();
-    expect(within(screen.getByRole("group", { name: "搜索操作 other" })).getByRole("button", { name: "重新执行当前搜索" })).toBeInTheDocument();
+    expect(historyAction("重新执行当前搜索")).toBeInTheDocument();
   });
 
   it("supports the restore-only callback contract", () => {
     const props = propsFor();
     render(<SearchHistoryDrawer {...props} onActivate={undefined} onOpenColumn={undefined} />);
-    fireEvent.click(screen.getByRole("button", { name: "恢复搜索 root" }));
+    fireEvent.click(historyAction("恢复搜索 root"));
     expect(props.onRestore).toHaveBeenCalledExactlyOnceWith(props.state.nodes[0]);
     expect(screen.queryByRole("button", { name: "新栏打开搜索 root" })).not.toBeInTheDocument();
   });
@@ -336,17 +357,17 @@ describe("always-visible search history", () => {
     expect(props.onRefresh).not.toHaveBeenCalled();
   });
 
-  it("keeps other actions reachable and separate rename drafts visible without an operation toggle", () => {
+  it("keeps rename drafts when a different row menu opens", () => {
     const props = propsFor([node("root"), node("other")]);
     const view = render(<SearchHistoryDrawer {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "重命名搜索 root" }));
+    fireEvent.click(historyAction("重命名搜索 root"));
     fireEvent.change(screen.getByRole("textbox", { name: "搜索节点名称 root" }), { target: { value: "Unsaved draft" } });
-    fireEvent.click(screen.getByRole("button", { name: "重命名搜索 other" }));
+    fireEvent.click(historyAction("重命名搜索 other"));
     expect(screen.getByRole("textbox", { name: "搜索节点名称 root" })).toHaveValue("Unsaved draft");
     view.rerender(<SearchHistoryDrawer {...props} activeId="other" />);
     for (const label of ["root", "other"]) {
       expect(screen.getByRole("textbox", { name: `搜索节点名称 ${label}` })).toBeVisible();
-      for (const action of ["恢复搜索", "新栏打开搜索", "删除搜索分支"]) expect(screen.getByRole("button", { name: `${action} ${label}` })).toBeVisible();
+      expect(screen.getByRole("button", { name: `显示记录操作 ${label}` })).toBeVisible();
     }
     fireEvent.keyDown(screen.getByRole("textbox", { name: "搜索节点名称 root" }), { key: "Escape" });
     expect(screen.getByRole("textbox", { name: "搜索节点名称 other" })).toBeVisible();
@@ -373,14 +394,14 @@ describe("always-visible search history", () => {
     const view = render(<SearchHistoryDrawer {...props} state={{ ...props.state, status: "failed", error: "历史加载失败" }} />);
     expect(screen.getByLabelText("搜索历史摘要")).toHaveTextContent("加载失败");
     expect(screen.getByLabelText("搜索树存储状态")).toHaveTextContent("历史加载失败");
-    expect(screen.getByRole("button", { name: "删除搜索分支 root" })).toBeDisabled();
+    expect(historyAction("删除搜索分支 root")).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "重试加载搜索树" }));
     expect(props.onReload).toHaveBeenCalledTimes(1);
     view.rerender(<SearchHistoryDrawer {...props} state={{ ...props.state, status: "unsupported" }} />);
     expect(screen.getByLabelText("搜索历史摘要")).toHaveTextContent("本次临时记录");
     view.rerender(<SearchHistoryDrawer {...props} state={{ ...props.state, status: "loading" }} />);
     expect(screen.getByText("正在加载已保存搜索树…")).toBeVisible();
-    expect(screen.getByRole("button", { name: "删除搜索分支 root" })).toBeDisabled();
+    expect(historyAction("删除搜索分支 root")).toBeDisabled();
     view.rerender(<SearchHistoryDrawer {...props} state={{ ...props.state, nodes: [node("root", { persistence: "saving" })] }} />);
     expect(screen.getByLabelText("搜索历史摘要")).toHaveTextContent("1 条保存中");
     view.rerender(<SearchHistoryDrawer {...props} state={{ ...props.state, error: "磁盘只读" }} />);
@@ -393,9 +414,10 @@ describe("always-visible search history", () => {
   it("keeps in-flight search and deletion guards on actions", () => {
     const props = propsFor();
     const view = render(<SearchHistoryDrawer {...props} searching />);
-    expect(screen.getByRole("button", { name: "重新执行当前搜索" })).toBeDisabled();
+    expect(historyAction("重新执行当前搜索")).toBeDisabled();
     view.rerender(<SearchHistoryDrawer {...props} state={{ ...props.state, nodes: [node("root", { deleting: true })] }} />);
-    for (const label of ["切换搜索 root", "恢复搜索 root", "重新执行当前搜索", "重命名搜索 root", "新栏打开搜索 root", "删除搜索分支 root"]) expect(screen.getByRole("button", { name: label })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "删除搜索分支 root" })).toHaveAttribute("title", "删除中…");
+    expect(screen.getByRole("button", { name: "切换搜索 root" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "显示记录操作 root" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "删除搜索分支 root" })).not.toBeInTheDocument();
   });
 });

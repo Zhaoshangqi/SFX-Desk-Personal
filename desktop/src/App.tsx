@@ -13,6 +13,10 @@ import type {
   ImportIndexResponse,
 } from "./contracts";
 import { desktopApi, type DesktopApi } from "./lib/backend";
+import { useAppearance } from "./appearance";
+import { ThemeReveal } from "./components/effects/ThemeReveal";
+import { JellyToggle } from "./components/effects/JellyToggle";
+import { LiquidGlassButton } from "./components/effects/LiquidGlassButton";
 import { requestStartupPreview } from "./startup-preview";
 import { useProgressiveSearch } from "./progressive-search";
 import ProgressiveSearchPreview from "./ProgressiveSearchPreview";
@@ -20,7 +24,7 @@ import { thumbnailQueue } from "./thumbnail-queue";
 import { useWorkspaceFacets } from "./workspace-facets";
 import { isRequestCancelled, type OwnedRequest, type RequestScope } from "./lib/request-scheduling";
 import { createStatusController, type IndexJob, type StatusRefresh } from "./status-controller";
-import IndexProgressPanel from "./IndexProgressPanel";
+import IndexProgressPanel, { hasIndexSummary } from "./IndexProgressPanel";
 import { useIndexActions } from "./index-actions";
 import Studio from "./Studio";
 import Organizer from "./Organizer";
@@ -31,7 +35,8 @@ import MetadataEditor from "./MetadataEditor";
 import WaveformPlayer, { type PreviewData } from "./WaveformPlayer";
 import { usePreviewVolume } from "./use-preview-volume";
 import LibraryNavigator from "./LibraryNavigator";
-import PackageCover from "./PackageCover";
+import PackageCover, { PackageGallery } from "./PackageCover";
+import type { PackageArtwork } from "./package-artwork-queue";
 import LibraryHealth from "./LibraryHealth";
 import { categoryLabel, fileCategoryLabel, useCategoryLanguage } from "./category-language";
 import PanelSplitter from "./PanelSplitter";
@@ -48,6 +53,7 @@ import { useLibraryWorkspaces } from "./library-workspaces";
 import { workspaceFilters, matchesWorkspace, type LibraryScopeState } from "./library-scope";
 import ResultPane from "./ResultPane";
 import ResultColumnsLayout from "./ResultColumnsLayout";
+import { indexedFolderKey, sourceBreadcrumb, type IndexedFolder } from "./source-breadcrumb";
 import { cancelColumnRequests, columnField, createAppColumns, createResultView } from "./app-result-columns";
 import type { ResultColumnHandle } from "./result-columns";
 import { createResultScrollQueue, resultHistoryPosition } from "./result-scroll";
@@ -55,13 +61,14 @@ import { createSearchTreeController, type SearchTreeState } from "./search-tree-
 import { defaultLayout, fitPanels, layoutStorageKey, parseLayout, resizePanel } from "./layout-model";
 import { acceptedTransferAction, transferOutcomeMessage } from "./transfer-model";
 import { emptyOrganization, type Collection, type OrganizationSummary, type SearchOptions } from "./organization-model";
-import { batchQueries, canonicalSearchOptions, executeBatch, isExpiredSearchSnapshot, mergeRestoredOptions, nodePageRequest, nodeParentRequest, nodeSnapshotRequest, retrievalDraftFromPolicy, retrievalPolicyFromDraft, searchKey, type BatchItem, type RetrievalPolicyDraft, type SearchNode } from "./search-model";
+import { batchQueries, canonicalSearchOptions, executeBatch, isExpiredSearchSnapshot, isScopedSimilaritySort, mergeRestoredOptions, nodePageRequest, nodeParentRequest, nodeSnapshotRequest, retrievalDraftFromPolicy, retrievalPolicyFromDraft, searchKey, type BatchItem, type RetrievalPolicyDraft, type SearchNode } from "./search-model";
 import "./styles/tokens.css";
 import "./styles/app.css";
 import "./styles/workbench.css";
 import "./styles/visible-workbench.css";
 import "./styles/blue-gray.css";
 import "./styles/workspace-integration.css";
+import "./styles/emil-workbench.css";
 
 interface AppProps {
   api?: DesktopApi;
@@ -97,6 +104,7 @@ function formatBytes(sizeBytes: number) {
 }
 
 export default function App({ api = desktopApi }: AppProps) {
+  const appearance = useAppearance();
   const [previewVolume, setPreviewVolume] = usePreviewVolume();
   const [columns] = useState(() => {
     const store = createAppColumns();
@@ -104,6 +112,9 @@ export default function App({ api = desktopApi }: AppProps) {
     return store;
   });
   const columnState = useSyncExternalStore(columns.subscribe, columns.getSnapshot);
+  const [tabHost, setTabHost] = useState<HTMLDivElement | null>(null);
+  const [tabPresentation, setTabPresentation] = useState<"legacy" | "tabs" | "split">("legacy");
+  const searchField = useRef<HTMLInputElement>(null);
   useEffect(() => { try { localStorage.setItem("sfx-desk-multicolumn-enabled", String(columnState.enabled)); } catch {} }, [columnState.enabled]);
   const focusedColumn = columnState.columns.find((column) => column.id === columnState.focusedId)!;
   for (const column of columnState.columns) {
@@ -226,6 +237,17 @@ export default function App({ api = desktopApi }: AppProps) {
   const [pageOffset, setPageOffset] = columnField(columns, columnHandle, "pageOffset");
   const [, setResultScrollTop] = columnField(columns, columnHandle, "scrollTop");
   const [sort, setSort] = columnField(columns, columnHandle, "sort");
+  const scopedSimilarity = isScopedSimilaritySort(sort) && Boolean(searchReferenceId);
+  useEffect(() => {
+    if (!scopedSimilarity || !api.request || focusedColumn.view.similarityReference || !searchReferenceId) return;
+    let current = true;
+    const referenceId = searchReferenceId;
+    void api.request<AudioFileRecord>("detail", { file_id: referenceId }).then((file) => {
+      if (!current || !file || file.id !== referenceId || file.libraryId !== libraryFilter || !file.fileName || !file.path) return;
+      columns.setView(focusedColumn, (view) => view.searchReferenceId === referenceId ? { ...view, similarityReference: file } : view);
+    }).catch(() => {});
+    return () => { current = false; };
+  }, [api, columns, focusedColumn.epoch, focusedColumn.view.similarityReference, libraryFilter, scopedSimilarity, searchReferenceId]);
   const [withinResults, setWithinResults] = columnField(columns, columnHandle, "withinResults");
   const [jobs, setJobs] = useState<IndexJob[]>([]);
   const [indexRefresh, setIndexRefresh] = useState<StatusRefresh>({ state: "idle", jobIds: [] });
@@ -667,7 +689,7 @@ export default function App({ api = desktopApi }: AppProps) {
     const resourceQuery = resetScope ? "" : query.trim();
     const resourceMode = resetScope && mode === "audio" ? "hybrid" : mode;
     let options: SearchOptions;
-    try { options = { query: resourceQuery, mode: resourceMode, sort, filters: merged, ...draftRetrievalOptions(resourceMode, Boolean(resourceQuery || (!resetScope && (searchReferenceId || externalReference)))), ...(!resetScope && searchReferenceId ? { referenceId: searchReferenceId } : {}), ...(!resetScope && externalReference ? { externalReference } : {}), ...(personalizationMode !== "neutral" ? { personalizationMode } : {}) }; }
+    try { options = { query: resourceQuery, mode: resourceMode, sort: resetScope && scopedSimilarity ? "relevance" : sort, filters: merged, ...draftRetrievalOptions(resourceMode, Boolean(resourceQuery || (!resetScope && (searchReferenceId || externalReference)))), ...(!resetScope && searchReferenceId ? { referenceId: searchReferenceId } : {}), ...(!resetScope && externalReference ? { externalReference } : {}), ...(personalizationMode !== "neutral" ? { personalizationMode } : {}) }; }
     catch (reason) { setError(String(reason)); return; }
     applySearchOptions(options, true);
     setOrganizerOpen(false);
@@ -827,11 +849,14 @@ export default function App({ api = desktopApi }: AppProps) {
     setPlayerSelection((previous) => previous?.api === api && previous.owner.epoch === donor.epoch ? { ...previous, owner: { id: main.id, epoch: main.epoch } } : previous);
   };
   const closeColumn = (handle: ResultColumnHandle) => {
+    if (!columns.get(handle)) return;
+    if (tabPresentation !== "legacy") { closeSearchTab(handle.id); return; }
     rememberNodeView();
     const donor = handle.id === "main" ? columns.getSnapshot().columns.find((column) => column.id !== "main") : undefined;
     if (columns.close(handle)) rehomePlayer(donor);
   };
   const setColumnsEnabled = (enabled: boolean) => {
+    if (tabPresentation !== "legacy") { setTabPresentation(enabled ? "split" : "tabs"); return; }
     rememberNodeView();
     const donor = !enabled && columns.focused().id !== "main" ? columns.focused() : undefined;
     columns.setEnabled(enabled);
@@ -839,9 +864,113 @@ export default function App({ api = desktopApi }: AppProps) {
   };
   const queueColumnAction = (handle: ResultColumnHandle, action: NonNullable<typeof pendingColumnAction.current>["action"]) => {
     if (!columns.get(handle)) return;
-    focusColumn(handle);
+    focusWorkbenchPane(handle);
     pendingColumnAction.current = { handle, action };
     setColumnActionRevision((revision) => revision + 1);
+  };
+  const switchTabPlayer = (handle: ResultColumnHandle) => {
+    const next = columns.get(handle);
+    if (!next) return;
+    audioRef.current?.pause();
+    setSourceStopSignal((value) => value + 1);
+    selectPlayer(next, next.view.selected);
+    if (!next.view.selected) setPlayerSelection(null);
+  };
+  const focusSearchTab = (id: string) => {
+    const handle = columns.getSnapshot().columns.find((column) => column.id === id);
+    if (!handle || handle.epoch === columns.focused().epoch) return;
+    focusColumn(handle);
+    switchTabPlayer(handle);
+  };
+  const focusWorkbenchPane = (handle: ResultColumnHandle) => {
+    if (!columns.get(handle)) return;
+    if (tabPresentation === "legacy") focusColumn(handle);
+    else focusSearchTab(handle.id);
+  };
+  const closeSearchTab = (id: string) => {
+    const handle = columns.getSnapshot().columns.find((column) => column.id === id);
+    if (!handle) return;
+    const wasFocused = columns.focused().epoch === handle.epoch;
+    rememberNodeView();
+    if (columns.close(handle, true) && wasFocused) { progressive.clear(); switchTabPlayer(columns.focused()); }
+  };
+  const newSearchTab = (text = "") => {
+    rememberNodeView();
+    progressive.clear();
+    setTabPresentation("tabs");
+    const opened = columns.open({ name: "新搜索", separate: true, view: { ...createResultView(), query: text } });
+    switchTabPlayer(opened);
+    searchField.current?.focus();
+  };
+  const openIndexedFolder = async (folder: IndexedFolder, kind = "folder") => {
+    if (!apiLifetime.token) return;
+    const ownsAction = captureWorkspaceAction();
+    let options: SearchOptions;
+    try {
+      const state = workspaces.ready && !workspaces.pending ? workspaces.state : await workspaces.ensureReady();
+      if (!ownsAction()) return;
+      const filters = workspaceFilters(state, { libraryId: folder.libraryId, pathPrefix: folder.pathPrefix });
+      if (Array.isArray(filters.libraryIds) && !filters.libraryIds.includes(folder.libraryId)) {
+        setSearchError("该目录不在当前工作区内");
+        return;
+      }
+      options = canonicalSearchOptions({ query: "", mode: "hybrid", sort: "relevance", filters });
+    } catch (reason) { if (ownsAction()) setSearchError(String(reason)); return; }
+    setTabPresentation("tabs");
+    const originSeed = indexedFolderKey(folder);
+    const existing = columns.getSnapshot().columns.find((column) => column.kind === kind && column.originSeed === originSeed &&
+      (column.view.isSearching || column.view.lastSearch && searchKey(column.view.lastSearch, null) === searchKey(options, null) && !column.view.pageRecoveryId));
+    if (existing) { focusSearchTab(existing.id); return; }
+    rememberNodeView();
+    progressive.clear();
+    const view = { ...createResultView(), libraryFilter: folder.libraryId, extraFilters: { pathPrefix: folder.pathPrefix } };
+    const opened = columns.open({ name: folder.name, kind, originSeed, view, separate: true });
+    switchTabPlayer(opened);
+    queueColumnAction(opened, { type: "search", options });
+  };
+  const openPackage = (art: PackageArtwork) => { void openIndexedFolder({ libraryId: art.libraryId, name: art.packageName, pathPrefix: art.pathPrefix }, "package"); };
+  const findInLibrary = async (item: AudioFileRecord) => {
+    if (!apiLifetime.token || !item.libraryId) return;
+    const ownsAction = captureWorkspaceAction();
+    const copy = columns.focused();
+    const current = copy.view.lastSearch;
+    const scopePath = current?.filters.libraryId === item.libraryId
+      && typeof current.filters.pathPrefix === "string" ? current.filters.pathPrefix : undefined;
+    let options: SearchOptions;
+    try {
+      const state = workspaces.ready && !workspaces.pending ? workspaces.state : await workspaces.ensureReady();
+      if (!ownsAction()) return;
+      const filters = workspaceFilters(state, { libraryId: item.libraryId, ...(scopePath ? { pathPrefix: scopePath } : {}) });
+      if (Array.isArray(filters.libraryIds) && !filters.libraryIds.includes(item.libraryId)) {
+        setSearchError("该素材不在当前工作区内");
+        return;
+      }
+      options = canonicalSearchOptions({ query: "", mode: "audio", sort: "similarity-desc", filters, referenceId: item.id, retrievalPolicy: { version: 1, mode: "auto" } });
+    } catch (reason) { if (ownsAction()) setSearchError(String(reason)); return; }
+    const originSeed = JSON.stringify([item.libraryId, scopePath, item.id]);
+    const requestedKey = searchKey(options, null);
+    const cached = columns.getSnapshot().columns.find((column) => {
+      const executed = column.view.lastSearch;
+      return column.kind === "similar" && column.originSeed === originSeed && executed && isScopedSimilaritySort(executed.sort)
+        && !column.view.pageRecoveryId && searchKey({ ...executed, sort: options.sort }, null) === requestedKey;
+    });
+    if (cached) { focusSearchTab(cached.id); return; }
+    rememberNodeView();
+    progressive.clear();
+    setTabPresentation("tabs");
+    const view: ReturnType<typeof createResultView> = { ...createResultView(), mode: options.mode, sort: options.sort, libraryFilter: item.libraryId, searchReferenceId: item.id,
+      similarityReference: item, extraFilters: scopePath ? { pathPrefix: scopePath } : {}, retrievalDraft: retrievalDraftFromPolicy(options.retrievalPolicy) };
+    const opened = columns.open({ name: `相似 · ${item.fileName}`, kind: "similar", originSeed, view, separate: true });
+    switchTabPlayer(opened);
+    queueColumnAction(opened, { type: "search", options });
+  };
+  const reorderSimilarity = (handle: ResultColumnHandle) => {
+    const view = columns.get(handle)?.view;
+    const current = view?.lastSearch;
+    if (!current || !isScopedSimilaritySort(current.sort) || view?.isSearching) return;
+    const sort = current.sort === "similarity-desc" ? "similarity-asc" : "similarity-desc";
+    columns.setView(handle, (view) => ({ ...view, sort }));
+    queueColumnAction(handle, { type: "search", options: { ...current, sort } });
   };
   useEffect(() => {
     const pending = pendingColumnAction.current;
@@ -861,7 +990,9 @@ export default function App({ api = desktopApi }: AppProps) {
     Object.assign(view, { query: node.options.query, mode: node.options.mode, sort: node.options.sort, searchReferenceId: node.options.referenceId, externalReference: node.options.externalReference, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra, retrievalDraft: retrievalDraftFromPolicy(node.options.retrievalPolicy), personalizationMode: node.options.personalizationMode ?? "neutral", withinResults: Boolean(node.parentId) });
     const kind = node.options.externalReference ? "audio" : node.options.referenceId ? "similar" : "search";
     const originSeed = seeded ? node.options.externalReference?.fileName ?? (node.options.referenceId ? String(node.options.referenceId) : undefined) : undefined;
-    const opened = columns.open({ name: node.title || node.options.query || "全部素材", kind, originSeed, view });
+    const locked = isScopedSimilaritySort(node.options.sort);
+    const opened = columns.open({ name: node.title || node.options.query || "全部素材", kind, originSeed, view, separate: locked });
+    if (locked) { setTabPresentation("tabs"); switchTabPlayer(opened); }
     if (!cached) queueColumnAction(opened, { type: "restore", node });
     else {
       opened.runtime.activeNode.current = node.id;
@@ -918,7 +1049,7 @@ export default function App({ api = desktopApi }: AppProps) {
     try {
       const state = workspaces.ready && !workspaces.pending ? workspaces.state : await workspaces.ensureReady();
       if (!ownsAction()) return;
-      options = { query: "", mode: "audio", sort, filters: withinResults ? currentDraft.filters : workspaceFilters(state, currentDraft.filters), externalReference: reference, ...draftRetrievalOptions("audio", true),
+      options = { query: "", mode: "audio", sort: scopedSimilarity ? "relevance" : sort, filters: withinResults ? currentDraft.filters : workspaceFilters(state, currentDraft.filters), externalReference: reference, ...draftRetrievalOptions("audio", true),
       ...(personalizationMode !== "neutral" ? { personalizationMode } : {}) }; }
     catch (reason) { if (ownsApi()) setError(String(reason)); return; }
     materializeProvisionalBrowse();
@@ -926,8 +1057,9 @@ export default function App({ api = desktopApi }: AppProps) {
     if (withinResults && !parent) { setSearchError("结果内搜索需要有效快照，不能扩大搜索范围"); return; }
     rememberNodeView();
     const { libraryId, ucs, favorite, ...extra } = options.filters;
-    const view = { ...focusedColumn.view, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra, results: [], selected: null, checked: new Set<number>(), searchInfo: null, lastSearch: null, query: "", mode: "audio", searchReferenceId: undefined, externalReference: reference, pageOffset: 0, scrollTop: 0, nodeId: null, error: null, pageRecoveryId: null };
-    const opened = columns.open({ name: `参考 · ${reference.fileName}`, kind: "audio", originSeed: reference.fileName, view });
+    const view = { ...focusedColumn.view, libraryFilter: String(libraryId || ""), ucsFilter: String(ucs || ""), favoritesOnly: Boolean(favorite), extraFilters: extra, results: [], selected: null, checked: new Set<number>(), searchInfo: null, lastSearch: null, query: "", mode: "audio", sort: options.sort, searchReferenceId: undefined, similarityReference: undefined, externalReference: reference, pageOffset: 0, scrollTop: 0, nodeId: null, error: null, pageRecoveryId: null };
+    const opened = columns.open({ name: `参考 · ${reference.fileName}`, kind: "audio", originSeed: reference.fileName, view, separate: tabPresentation !== "legacy" });
+    if (tabPresentation !== "legacy") switchTabPlayer(opened);
     opened.runtime.activeNode.current = null;
     queueColumnAction(opened, { type: "search", options, parent });
   };
@@ -939,12 +1071,24 @@ export default function App({ api = desktopApi }: AppProps) {
     try { workspaceState = workspaces.ready && !workspaces.pending ? workspaces.state : await workspaces.ensureReady(); }
     catch (reason) { if (ownsApi()) setSearchError(String(reason)); return; }
     if (!ownsAction()) return;
+    const options: SearchOptions = { query: "", mode: "keyword", sort: "name", filters: workspaceFilters(workspaceState) };
     rememberNodeView();
+    if (scopedSimilarity || focusedColumn.kind === "package") {
+      progressive.clear();
+      const originSeed = searchKey(options, null);
+      const cached = columns.getSnapshot().columns.find((column) => column.kind === "browse" && column.originSeed === originSeed &&
+        column.view.lastSearch && !column.view.pageRecoveryId && searchKey(column.view.lastSearch, null) === originSeed);
+      if (cached) { focusSearchTab(cached.id); return; }
+      const opened = columns.open({ name: "全部素材", kind: "browse", originSeed, separate: true,
+        view: { ...createResultView(), mode: options.mode, sort: options.sort, extraFilters: options.filters } });
+      switchTabPlayer(opened);
+      queueColumnAction(opened, { type: "search", options });
+      return;
+    }
     const sequence = beginSearch();
     activeNode.current = null;
     provisionalBrowse.current = null;
     columns.setView(columnHandle, () => ({ ...createResultView(), mode: "keyword", sort: "name", isSearching: true }));
-    const options: SearchOptions = { query: "", mode: "keyword", sort: "name", filters: workspaceFilters(workspaceState) };
     try {
       let response: SearchResponse;
       if (api.request) {
@@ -1329,21 +1473,22 @@ export default function App({ api = desktopApi }: AppProps) {
     }
     queueColumnAction(handle, { type: "search", options: { ...options, retrievalPolicy: { version: 1, mode: "auto" } }, parent });
   };
-  const paneBridge = useRef({ focus: focusColumn, close: closeColumn, page: queueColumnAction, expandLimit: expandResultLimit, transfer: transferSelection, selectPlayer, scroll: scrollPersistence });
-  paneBridge.current = { focus: focusColumn, close: closeColumn, page: queueColumnAction, expandLimit: expandResultLimit, transfer: transferSelection, selectPlayer, scroll: scrollPersistence };
-  const paneCallbacks = useRef(new WeakMap<object, Pick<ComponentProps<typeof ResultPane>, "onFocus" | "onConfigure" | "onClose" | "onSelect" | "onCheck" | "onPage" | "onLoadMore" | "onExpandLimit" | "onScroll" | "onTransfer">>());
+  const paneBridge = useRef({ focus: focusColumn, focusPane: focusWorkbenchPane, close: closeColumn, page: queueColumnAction, expandLimit: expandResultLimit, transfer: transferSelection, selectPlayer, scroll: scrollPersistence, reorderSimilarity });
+  paneBridge.current = { focus: focusColumn, focusPane: focusWorkbenchPane, close: closeColumn, page: queueColumnAction, expandLimit: expandResultLimit, transfer: transferSelection, selectPlayer, scroll: scrollPersistence, reorderSimilarity };
+  const paneCallbacks = useRef(new WeakMap<object, Pick<ComponentProps<typeof ResultPane>, "onFocus" | "onConfigure" | "onClose" | "onSelect" | "onCheck" | "onPage" | "onLoadMore" | "onExpandLimit" | "onScroll" | "onTransfer" | "onReorderSimilarity">>());
   const callbacksFor = (column: typeof focusedColumn) => {
     let callbacks = paneCallbacks.current.get(column.epoch);
     if (!callbacks) {
       callbacks = {
-        onFocus: () => paneBridge.current.focus(column),
+        onFocus: () => paneBridge.current.focusPane(column),
         onConfigure: (patch) => { paneBridge.current.scroll.flush(); columns.configure(column, patch); },
         onClose: () => paneBridge.current.close(column),
         onSelect: (item) => { if (!columns.get(column)) return; paneBridge.current.focus(column); columnField(columns, column, "selected")[1](item); paneBridge.current.selectPlayer(column, item, true); },
-        onCheck: (id, range) => { if (!columns.get(column)) return; paneBridge.current.focus(column); columnField(columns, column, "checked")[1]((current) => { const next = new Set(current); if (range) range.forEach((entry) => next.add(entry)); else if (next.has(id)) next.delete(id); else next.add(id); return next; }); },
+        onCheck: (id, range) => { if (!columns.get(column)) return; paneBridge.current.focusPane(column); columnField(columns, column, "checked")[1]((current) => { const next = new Set(current); if (range) range.forEach((entry) => next.add(entry)); else if (next.has(id)) next.delete(id); else next.add(id); return next; }); },
         onPage: (offset) => paneBridge.current.page(column, { type: "page", offset }),
         onLoadMore: (offset) => paneBridge.current.page(column, { type: "page", offset, append: true }),
         onExpandLimit: () => paneBridge.current.expandLimit(column),
+        onReorderSimilarity: () => paneBridge.current.reorderSimilarity(column),
         onScroll: (scrollTop) => paneBridge.current.scroll.schedule(column, scrollTop),
         onTransfer: (ids) => { if (columns.get(column)) void paneBridge.current.transfer(ids, false); },
       };
@@ -1361,9 +1506,17 @@ export default function App({ api = desktopApi }: AppProps) {
     breadcrumbNodes.unshift(node);
     breadcrumbId = node.parentId;
   }
+  const playerFolders = playerFile ? sourceBreadcrumb(playerFile, libraries.find((library) => library.id === playerFile.libraryId)) : [];
+  const showArtwork = Boolean(api.request && !progressive.preview && !layout.rightHidden && !studioOpen && !organizerOpen && !libraryManagementOpen && !batchOpen);
+  const chooseTextMode = (value: "hybrid" | "keyword" | "semantic") => {
+    draftState.current = { ...draftState.current, options: { ...draftState.current.options, mode: value, referenceId: undefined, externalReference: undefined } };
+    setMode(value);
+    setSearchReferenceId(undefined);
+    setExternalReference(undefined);
+  };
 
   return (
-    <div className={`app-frame workbench-frame${api.request ? " index-progress-layout" : ""}${studioOpen ? " workbench-frame--studio" : ""}`} onChangeCapture={() => { userRevision.current++; }} onClickCapture={(event) => { const target = event.target as HTMLElement; if (target.closest(".search-panel, .refinement-panel, .search-workflow, .resource-column, .result-table") && !target.closest('.search-history__heading, button[aria-label^="搜索操作 "]')) userRevision.current++; }}>
+    <div className={`app-frame workbench-frame${api.request ? " index-progress-layout" : ""}${studioOpen ? " workbench-frame--studio" : ""}`} onChangeCapture={() => { userRevision.current++; }} onClickCapture={(event) => { const target = event.target as HTMLElement; if (target.closest(".search-panel, .search-tabs, .source-breadcrumb, .refinement-panel, .search-workflow, .resource-column, .result-table") && !target.closest('.search-history__heading, .history-menu-trigger')) userRevision.current++; }}>
       <header className="workbench-topbar" aria-label="应用工具栏">
         <strong className="workbench-brand">SFX Desk <small>PERSONAL</small></strong>
 
@@ -1384,18 +1537,17 @@ export default function App({ api = desktopApi }: AppProps) {
           {api.request ? <label className="workspace-selector"><span>工作区</span><select aria-label="搜索工作区" value={workspaces.state.activeId ?? ""} disabled={!workspaces.ready || workspaces.pending} onChange={(event) => { void changeWorkspace(event.target.value || null).catch((reason) => setError(String(reason))); }}><option value="">全部素材库</option>{workspaces.state.workspaces.map((group) => <option value={group.id} key={group.id}>{group.name} · {group.libraryIds.length} 个库</option>)}</select><button type="button" className="quiet-button" aria-label="管理工作区" onClick={() => { setImportManagementOpen(false); showIndexes(); }}>管理</button></label> : null}
           <ReferencePicker api={api} onActivate={(reference) => { showWorkbench(); activateExternalReference(reference); }} disabled={isSearching} stopSignal={referenceStopSignal} onPreviewPlay={() => { audioRef.current?.pause(); setSourceStopSignal((value) => value + 1); setStudioStopSignal((value) => value + 1); }} />
 
-          <button
-            className="library-button"
-            type="button"
+          <LiquidGlassButton
+            size="toolbar"
+            glyph="plus"
             aria-label="添加素材库"
             onClick={handleAddLibrary}
             disabled={isScanning}
-          >
-            <span aria-hidden="true">＋</span>
-            {isScanning ? "正在扫描…" : "添加素材库"}
-          </button>
+            title={isScanning ? "正在扫描…" : "添加素材库"}
+          />
           <button type="button" className="quiet-button" aria-label={layout.leftHidden ? "显示资源栏" : "隐藏资源栏"} onClick={() => setLayout((value) => ({ ...value, leftHidden: !value.leftHidden }))}>◧</button>
           <button type="button" className="quiet-button" aria-label={layout.rightHidden ? "显示详情" : "隐藏详情"} onClick={() => setLayout((value) => ({ ...value, rightHidden: !value.rightHidden }))}>◨</button>
+          <ThemeReveal theme={appearance.theme} onThemeChange={appearance.chooseTheme} />
         </div>
       </header>
       <main className="workspace" hidden={studioOpen || organizerOpen || libraryManagementOpen || batchOpen}>
@@ -1404,6 +1556,7 @@ export default function App({ api = desktopApi }: AppProps) {
           <label className="search-field">
             <span className="search-field__icon" aria-hidden="true">⌕</span>
             <input
+              ref={searchField}
               type="search"
               aria-label="搜索音效"
               placeholder="描述声音、输入文件名或 UCS 分类…"
@@ -1411,6 +1564,7 @@ export default function App({ api = desktopApi }: AppProps) {
               onChange={(event) => {
                 queryRevision.current++;
                 const value = event.currentTarget.value;
+                if (scopedSimilarity) { newSearchTab(value); return; }
                 draftState.current = { ...draftState.current, options: { ...draftState.current.options, query: value, ...((searchReferenceId || externalReference) ? { referenceId: undefined, externalReference: undefined, mode: "hybrid" } : {}) } };
                 setQuery(value); if (searchReferenceId || externalReference) { setSearchReferenceId(undefined); setExternalReference(undefined); setMode("hybrid"); }
               }}
@@ -1420,36 +1574,44 @@ export default function App({ api = desktopApi }: AppProps) {
             </button>
           </label>
           <div className="mode-switcher" aria-label="搜索模式">
-            {api.request ? [ ["hybrid", "混合"], ["keyword", "关键词"], ["semantic", "CLAP 语义"] ].map(([value, label]) => <button type="button" key={value} className={mode === value ? "mode-button mode-button--active" : "mode-button"} onClick={() => { setMode(value); setSearchReferenceId(undefined); setExternalReference(undefined); }}>{label}</button>) : <span className="mode-button mode-button--active">关键词 · 元数据优先</span>}
-            {searchReferenceId ? <span className="local-badge" title="修改筛选或排序保留参考；输入新文字或选择文字模式退出相似搜索">参考素材 #{searchReferenceId}</span> : null}
+            {api.request ? scopedSimilarity ? null :
+              <JellyToggle compact checked={mode !== "keyword"} onChange={(enabled) => chooseTextMode(enabled ? "hybrid" : "keyword")}
+                title={mode === "keyword" ? "开启 AI 搜索（混合）" : "关闭 AI 搜索（改用关键词）"} />
+              : <span className="mode-button mode-button--active">关键词</span>}
+            {searchReferenceId && !scopedSimilarity ? <span className="local-badge" title="修改筛选或排序保留参考；输入新文字或选择文字模式退出相似搜索">参考素材 #{searchReferenceId}</span> : null}
             {externalReference ? <span className="local-badge" title={`准备时的音频快照 · ${externalReference.sha256}`}>外部参考：{externalReference.fileName}</span> : null}
-            <select aria-label="个性化排序" value={personalizationMode} disabled={keywordRefinementDraft} onChange={(event) => setPersonalizationMode(event.target.value as typeof personalizationMode)} title={keywordRefinementDraft ? "结果内关键词筛选不应用个性化；草稿保留，切换模式或退出结果内搜索后可用" : "自研 usage-prior-v1；仅相关度排序生效，不改变召回范围"}><option value="neutral">中性</option><option value="boost">常用浮上</option><option value="demote">冷门浮上</option></select>
+            {scopedSimilarity ? null : <select aria-label="个性化排序" value={personalizationMode} disabled={keywordRefinementDraft} onChange={(event) => setPersonalizationMode(event.target.value as typeof personalizationMode)} title={keywordRefinementDraft ? "结果内关键词筛选不应用个性化；草稿保留，切换模式或退出结果内搜索后可用" : "自研 usage-prior-v1；仅相关度排序生效，不改变召回范围"}><option value="neutral">中性</option><option value="boost">常用浮上</option><option value="demote">冷门浮上</option></select>}
             <button type="button" className="quiet-button" onClick={() => { void homeColumn(); }}>全部</button>
+            {api.request ? <button type="button" className="find-similar" disabled={!selected || Boolean(progressive.preview)} onClick={() => { if (selected) void findInLibrary(selected); }}>查找相似</button> : null}
           </div>
-          {withinResults && mode === "keyword" ? <p className="translation-preview" role="note" aria-label="结果内关键词语法">结果内关键词：空格表示同时满足，or / 逗号表示任选，-wood 排除 wood，双引号匹配短语，metal* 匹配前缀；保留父分数，不匹配文件夹路径。</p> : null}
+          {withinResults && mode === "keyword" ? <details className="keyword-syntax">
+            <summary>关键词语法</summary>
+            <p role="note" aria-label="结果内关键词语法">空格表示同时满足，or / 逗号表示任选，-wood 排除 wood，双引号匹配短语，metal* 匹配前缀；保留父分数，不匹配文件夹路径。</p>
+          </details> : null}
           {searchInfo?.warning ? <p className="warning-banner" role="status">{searchInfo.warning}</p> : null}
-          {ownedHealth?.searchWarmup?.state && ownedHealth.searchWarmup.state !== "ready" ? <p className="translation-preview" role="status" aria-label="搜索引擎准备状态">搜索模型与索引尚未全部准备好，首次语义搜索可能需要等待；关键词搜索和素材浏览仍可使用。</p> : null}
+          {ownedHealth?.searchWarmup?.state === "running" || ownedHealth?.searchWarmup?.state === "waiting" ? <p className="translation-preview workbench-status" role="status" aria-label="搜索引擎准备状态" title="模型与索引尚未全部准备好，关键词搜索和素材浏览仍可用">语义搜索准备中</p> : null}
+          {ownedHealth?.searchWarmup?.state === "partial" ? <p className="warning-banner" role="status" aria-label="搜索引擎准备状态">语义预热未完成；关键词和素材浏览可用。</p> : null}
           {api.request && searchInfo?.refinement ? <KeywordRefinementStatus refinement={searchInfo.refinement} pending={isSearching} /> : null}
-          {searchInfo?.retrieval?.reason === "semantic_unavailable" || searchInfo?.retrieval?.reason === "no_semantic_candidates" ? <p className="warning-banner" role="status">本次语义候选不可用，查看“库与索引”的检索说明；当前结果不代表语义匹配成功。</p> : null}
+          {searchInfo?.retrieval?.reason === "semantic_unavailable" || searchInfo?.retrieval?.reason === "no_semantic_candidates" ? <p className="warning-banner" role="status" title="在库与索引中查看检索说明">语义匹配不可用，当前结果未使用语义分数。</p> : null}
           {!libraryManagementOpen && !batchOpen && !organizerOpen && notice ? <p className="success-banner" role="status">{notice}</p> : null}
           {!libraryManagementOpen && !batchOpen && !organizerOpen && error ? <p className="error-banner" role="alert">{error}</p> : null}
           {!batchOpen && searchError ? <p className="error-banner" role="alert">{searchError}</p> : null}
-          {pageRecoveryNode ? <p className="warning-banner">分页失败，未自动重查。<button type="button" className="quiet-button" onClick={() => { void restoreNode(pageRecoveryNode); }}>恢复原搜索范围</button>后可再次翻页；仅恢复此已保存快照。</p> : null}
+          {pageRecoveryNode ? <p className="warning-banner">原搜索暂不可翻页。<button type="button" className="quiet-button" onClick={() => { void restoreNode(pageRecoveryNode); }}>恢复原搜索范围</button></p> : null}
         </form>
+        <div className="search-tabs" ref={setTabHost} />
 
         <div className="content-grid" style={{ gridTemplateColumns: `${panelWidths.left}px ${panelWidths.left ? 6 : 0}px minmax(360px, 1fr) ${panelWidths.right ? 6 : 0}px ${panelWidths.right}px` }}>
           <div className="resource-column" hidden={layout.leftHidden}>
 <LibraryNavigator libraries={workspaceLibraries} facets={facets} organization={organization} filters={{ ...extraFilters, libraryId: libraryFilter, ucs: ucsFilter, favorite: favoritesOnly }} tab={layout.tab} onTab={(tab) => setLayout((value) => ({ ...value, tab }))} onFilter={browseResources} request={api.request} categoryLanguage={categoryLanguage} onCategoryLanguage={setCategoryLanguage} navigation={api.request ? <SearchHistoryDrawer state={treeState} activeId={activeNode.current} searching={isSearching} onActivate={activateTreeNode} onRestore={(node) => { if (node.options.mode === "audio") openNodeColumn(node, true, true); else void restoreNode(node); }} onOpenColumn={openNodeColumn} columnCursors={columnState.columns.map((column) => ({ id: column.id, name: column.name, nodeId: column.runtime.activeNode.current, focused: column.id === columnState.focusedId }))} onRefresh={rerunNode} onUpdate={(id, patch) => treeController.current?.update(id, patch)} onRetry={(id) => treeController.current?.retry(id)} onReload={() => { void treeController.current?.load(); }} onDelete={removeNode} onDeleteMany={removeNodes} /> : undefined}>
-            <div className="index-card"><div className="index-card__label"><span className="status-dot" aria-hidden="true" />索引状态</div><strong>{isScanning ? "正在扫描素材库" : `${libraries.length} 个库 · ${indexedFileCount.toLocaleString()} 个素材`}</strong></div>
+            <div className="index-card"><span>{`${libraries.length} 个库 · ${indexedFileCount.toLocaleString()} 个素材`}</span></div>
             {workspaceFacetError ? <p role="status" className="error-banner">{workspaceFacetError}<button type="button" className="quiet-button" onClick={() => { void refreshOwnedStatus(); }}>刷新分类</button></p> : null}
-            <button type="button" className="quiet-button" onClick={showIndexes}>管理素材库与索引</button>
           </LibraryNavigator>
           </div>
           <div className="splitter-column splitter-column--left" hidden={layout.leftHidden}><PanelSplitter side="left" width={panelWidths.left} onResize={(width) => setLayout((value) => resizePanel(value, "left", width))} /></div>
           <section className="results-panel" aria-label="搜索结果">
           {progressive.preview ? <ProgressiveSearchPreview progress={progressive.preview} categoryNames={categoryNames} onCancel={() => { beginSearch(); setIsSearching(false); }} /> : null}
           <fieldset disabled={Boolean(progressive.preview)} style={{ display: "contents" }}>
-          {api.request ? <section className="refinement-panel" aria-label="结果筛选">
+          {api.request && !scopedSimilarity ? <section className="refinement-panel" aria-label="结果筛选">
           <form className="refinement-query" aria-label="结果内搜索控制" onSubmit={(event) => { event.preventDefault(); refineCurrentResults(); }}>
             <label><span>结果内搜索</span><input type="search" aria-label="结果内搜索" placeholder="在当前全部结果中继续描述声音…" value={refinementText} onChange={(event) => setRefinementText(event.target.value)} /></label>
             <button type="submit" className="quiet-button" disabled={isSearching || !refinementText.trim() || !searchInfo?.sessionId && !nodesRef.current.some((node) => node.id === activeNode.current && node.durable)}>搜索当前结果</button>
@@ -1466,6 +1628,12 @@ export default function App({ api = desktopApi }: AppProps) {
             </div>
           </div>
           <section className="organization-search-options workbench-advanced" id="workbench-advanced-filters" aria-label="标签与技术筛选" hidden={!advancedFiltersOpen}>
+            <div className="advanced-search-modes" role="group" aria-label="搜索模式" data-audition-controls="">
+              <span aria-hidden="true">搜索模式</span>
+              {([["hybrid","混合"],["keyword","关键词"],["semantic","CLAP 语义"]] as const).map(([value,label]) =>
+                <button key={value} type="button" className="quiet-button" aria-pressed={mode === value} onClick={() => chooseTextMode(value)}>{label}</button>
+              )}
+            </div>
             <RetrievalPolicyControls draft={retrievalDraft} keywordOnly={mode === "keyword"} browsing={mode !== "audio" && !query.trim() && !searchReferenceId && !externalReference} onChange={editRetrievalDraft} />
             <div className="extra-search-controls">
             <select aria-label="标签筛选" value={String(extraFilters.tag || "")} onChange={(event) => setExtraFilters((filters) => ({ ...filters, tag: event.target.value }))}><option value="">全部标签</option>{organization.tags.map((item) => <option key={item.tag} value={item.tag}>{item.tag} ({item.count})</option>)}</select>
@@ -1479,14 +1647,19 @@ export default function App({ api = desktopApi }: AppProps) {
 
           </section> : null}
 
-            <SearchScopeBar options={lastSearch} pending={isSearching} withinResults={Boolean(searchInfo?.withinResults)} scopeTotal={searchInfo?.scopeTotal} resultTotal={searchInfo?.total} libraryNames={libraryNames} categoryNames={categoryNames} onRemove={removeAppliedFilter} onReset={() => { void homeColumn(); }} />
+            <div className="search-context">
+            <SearchScopeBar options={lastSearch ?? (scopedSimilarity ? currentDraft : null)} pending={isSearching} locked={scopedSimilarity} withinResults={Boolean(searchInfo?.withinResults)} scopeTotal={searchInfo?.scopeTotal} resultTotal={searchInfo?.total} libraryNames={libraryNames} categoryNames={categoryNames} onRemove={removeAppliedFilter} onReset={() => { void homeColumn(); }} />
             {lastSearch && workspaces.ready && !matchesWorkspace(workspaces.state, lastSearch) ? <p className="workspace-mismatch">当前显示历史搜索范围；新搜索使用「{workspaces.activeGroup?.name || "全部素材库"}」。</p> : null}
-            {searchInfo ? <ResultCategories api={api} sessionId={searchInfo.sessionId} treeNodeId={nodesRef.current.find((node) => node.id === activeNode.current && node.durable)?.id} total={searchInfo.total} language={categoryLanguage === "en" ? "en" : "zh"} pending={isSearching && !runtime.loadingMore.current} revision={categoryRevision} onCategory={refineCategory} /> : null}
+            {searchInfo && !scopedSimilarity ? <ResultCategories api={api} sessionId={searchInfo.sessionId} treeNodeId={nodesRef.current.find((node) => node.id === activeNode.current && node.durable)?.id} total={searchInfo.total} language={categoryLanguage === "en" ? "en" : "zh"} pending={isSearching && !runtime.loadingMore.current} revision={categoryRevision} onCategory={refineCategory} /> : null}
+            </div>
             {api.request ? <div className="search-workflow"><nav className="result-breadcrumb" aria-label="当前搜索路径"><button type="button" className="quiet-button" aria-label="返回全部素材" onClick={() => { void homeColumn(); }}>全部素材</button>{breadcrumbNodes.map((node) => <button key={node.id} type="button" className="quiet-button" aria-label={`返回搜索路径 ${node.title || node.options.query}`} aria-current={node.id === activeNode.current ? "page" : undefined} disabled={node.deleting} onClick={() => activateTreeNode(node)}>› {node.title || node.options.query || "全部素材"}</button>)}</nav><div className="selection-toolbar" aria-label="所选素材操作">            <button type="button" className="quiet-button" disabled={busy || (!selected && !checked.size)} onClick={exportSelection}>导出 {checked.size || (selected ? 1 : "")}</button>
             <button type="button" className="quiet-button" disabled={!selected && !checked.size} onClick={() => addToStudio(checked.size ? results.filter((item) => checked.has(item.id)) : selected ? [selected] : [])}>加入分层</button>
             <button type="button" className="quiet-button" disabled={!selected && !checked.size} onClick={() => setLayout((value) => ({ ...value, rightHidden: false }))}>标签与收藏</button>
-            {api.transferFiles ? <button type="button" className="quiet-button" disabled={busy || (!selected && !checked.size)} onClick={() => { void copySelection(); }}>复制文件</button> : null}          <div className="extra-search-controls"><select aria-label="加入的播放列表" value={playlistTarget} onChange={(event) => setPlaylistTarget(event.target.value)}><option value="">选择目标播放列表</option>{organization.collections.filter((item) => item.kind === "playlist").map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><button type="button" className="quiet-button" disabled={!playlistTarget || busy || (!selected && !checked.size)} onClick={() => { void addSelectionToPlaylist(); }}>加入列表</button></div></div><div className="result-columns-controls"><label><input type="checkbox" aria-label="多栏结果" checked={columnState.enabled} onChange={(event) => setColumnsEnabled(event.target.checked)} />多栏结果</label><span>每栏保留独立结果；新栏打开不重复检索。</span></div></div> : null}
-            <ResultColumnsLayout columns={columnLayoutDescriptors} focusedId={columnState.focusedId} onFocus={(id) => { const column = columns.getSnapshot().columns.find((entry) => entry.id === id); if (column) focusColumn(column); }} onReorder={columns.reorder} renderColumn={(id) => {
+            {api.transferFiles ? <button type="button" className="quiet-button" disabled={busy || (!selected && !checked.size)} onClick={() => { void copySelection(); }}>复制文件</button> : null}          <div className="extra-search-controls"><select aria-label="加入的播放列表" value={playlistTarget} onChange={(event) => setPlaylistTarget(event.target.value)}><option value="">选择目标播放列表</option>{organization.collections.filter((item) => item.kind === "playlist").map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><button type="button" className="quiet-button" disabled={!playlistTarget || busy || (!selected && !checked.size)} onClick={() => { void addSelectionToPlaylist(); }}>加入列表</button></div></div><div className="result-columns-controls"><label><input type="checkbox" aria-label="多栏结果" checked={tabPresentation === "legacy" ? columnState.enabled : tabPresentation === "split"} onChange={(event) => setColumnsEnabled(event.target.checked)} />多栏结果</label></div></div> : null}
+            <ResultColumnsLayout columns={columnLayoutDescriptors} focusedId={columnState.focusedId} navigationHost={tabHost} tabsOnly={tabPresentation === "tabs"} onNewTab={() => newSearchTab()} onFocus={focusSearchTab} onCloseTab={closeSearchTab} onRenameTab={(id, name) => {
+              const column = columns.getSnapshot().columns.find((entry) => entry.id === id);
+              if (column) columns.configure(column, { name });
+            }} onReorder={columns.reorder} renderColumn={(id) => {
               const column = columnState.columns.find((entry) => entry.id === id)!;
               return <ResultPane key={column.id} api={api} supportsSoundSeekerImport={supportsSoundSeekerImport} categoryNames={categoryNames} name={column.name} focused={column.id === columnState.focusedId} pinned={column.pinned} collapsed={column.collapsed} view={column.view} runtime={column.runtime} hasLibraries={libraries.length > 0} canCheck={Boolean(api.request)} canDrag={Boolean(api.transferFiles) && !progressive.preview} durable={nodesRef.current.some((node) => node.id === column.runtime.activeNode.current && node.durable)} {...callbacksFor(column)} />;
             }} />
@@ -1501,9 +1674,10 @@ export default function App({ api = desktopApi }: AppProps) {
                 <h2>音效详情</h2>
               </div>
             </div>
+            {selected && showArtwork ? <PackageCover api={api} file={selected} onOpen={openPackage} /> : null}
+            {showArtwork ? <PackageGallery api={api} files={results} onOpen={openPackage} /> : null}
             {selected ? (
               <>
-              {api.request && !progressive.preview && !layout.rightHidden ? <PackageCover key={JSON.stringify([selected.libraryId, selected.parentPath || selected.path])} request={api.request} fileId={selected.id} /> : null}
               {api.request ? <div className="detail-actions">
                 <button className="quiet-button" onClick={() => { const ownsApi = captureApiLifetime(); void api.request!<AudioFileRecord>("annotate", { file_id: selected.id, favorite: !selected.favorite }).then((value) => { if (ownsApi()) updateVisibleMetadata(value); }).catch((reason) => { if (ownsApi()) setError(String(reason)); }); }}>{selected.favorite ? "取消收藏" : "收藏"}</button>
                 <button className="quiet-button" onClick={() => openSimilarityColumn(selected)}>相似音效</button>
@@ -1611,8 +1785,13 @@ export default function App({ api = desktopApi }: AppProps) {
       {organizerMounted && api.request ? <Organizer api={api} visible={organizerOpen} data={organization} libraries={libraries} selected={selected} refreshVersion={organizationVersion} onChanged={refreshAnnotations} onSelect={setSelected} onSearch={restoreSearch} onStudio={addToStudio} /> : null}
       <section className="player-bar" aria-label="试听播放器">
         <div className="player-copy">
-          <strong>{playerFile?.fileName ?? "未选择音效"}</strong>
-          <span>{playerFile ? playerFile.extension.toUpperCase() : "选择结果后可在此试听"}</span>
+          {playerFile && api.request && !studioOpen && !organizerOpen && !libraryManagementOpen && !batchOpen ?
+            <nav className="source-breadcrumb" aria-label="来源目录">
+              {!playerFolders.length ? <span title="该素材的索引路径不在已知的库根目录内">目录不可用</span> : null}
+              {playerFolders.map((folder) => <button key={folder.pathPrefix} type="button" title={folder.pathPrefix} onClick={() => { void openIndexedFolder(folder); }}>{folder.name}</button>)}
+              <strong aria-current="page" title={playerFile.fileName}>{playerFile.fileName}</strong>
+            </nav> :
+            <strong>{playerFile?.fileName ?? "未选择音效"}</strong>}
         </div>
         {api.request ? (
           <div className="preview-workspace">
@@ -1631,14 +1810,22 @@ export default function App({ api = desktopApi }: AppProps) {
           </div>
         )}
         {api.request && !studioOpen && !organizerOpen && !libraryManagementOpen && !batchOpen ? (
-          <details className="selection-notes-disclosure">
+          <details className="selection-notes-disclosure" data-audition-controls="" onKeyDown={(event) => {
+            if (event.key === "Escape" && event.currentTarget.open) {
+              event.stopPropagation();
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}>
             <summary>A/B 试听与选材</summary>
-            <CandidateAudition candidates={comparisonCandidates} candidateToAdd={selected} selectedCandidateId={playerFile?.id ?? null} levelMatch={matchComparisonLevel} onCandidatesChange={setComparisonCandidates} onAudition={auditionComparison} onLevelMatchChange={setMatchComparisonLevel} />
-            <SelectionNotes selected={selected} candidates={results} query={lastSearch?.query ?? ""} onAudition={auditionComparison} />
+            <div className="selection-notes-drawer">
+              <CandidateAudition candidates={comparisonCandidates} candidateToAdd={selected} selectedCandidateId={playerFile?.id ?? null} levelMatch={matchComparisonLevel} onCandidatesChange={setComparisonCandidates} onAudition={auditionComparison} onLevelMatchChange={setMatchComparisonLevel} />
+              <SelectionNotes selected={selected} candidates={results} query={lastSearch?.query ?? ""} onAudition={auditionComparison} />
+            </div>
           </details>
         ) : null}
       </section>
-      {api.request ? <footer className="index-status-footer" aria-label="索引状态栏"><IndexProgressPanel {...indexPanelProps} presentation="summary" compact onOpen={showIndexes} /></footer> : null}
+      {api.request && hasIndexSummary(indexPanelProps) ? <footer className="index-status-footer" aria-label="索引状态栏"><IndexProgressPanel {...indexPanelProps} presentation="summary" compact onOpen={showIndexes} /></footer> : null}
     </div>
   );
 }

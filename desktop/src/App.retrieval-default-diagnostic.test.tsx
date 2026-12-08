@@ -40,7 +40,8 @@ it.each(["all", "auto", "manual"])("top all-library submission keeps the explici
   await waitFor(() => expect(request.mock.calls.some(([method]) => method === "search")).toBe(true));
   await act(async () => {});
   expect(screen.getByLabelText("检索策略")).toHaveValue("focused");
-  await waitFor(() => expect(screen.getByLabelText("搜索引擎准备状态")).toHaveTextContent("尚未全部准备好"));
+  await waitFor(() => expect(screen.getByLabelText("搜索引擎准备状态")).toHaveTextContent("语义搜索准备中"));
+  expect(screen.getByLabelText("搜索引擎准备状态")).toHaveAttribute("title", expect.stringContaining("关键词搜索和素材浏览仍可用"));
   expect(screen.getByLabelText("近似预览加速索引状态")).not.toHaveTextContent("完整检索正常");
   fireEvent.change(screen.getByLabelText("素材库筛选"), { target: { value: "library" } });
   fireEvent.change(screen.getByLabelText("检索策略"), { target: { value: "auto" } });

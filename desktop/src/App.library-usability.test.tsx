@@ -1,4 +1,4 @@
-import { revealHistoryActions } from "./test/history-actions";
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -42,9 +42,9 @@ function harness({ importedLibraries, sources = [source], nodes = [] }: { import
 it("confirms clearing saved history and deletes every root without running searches", async () => {
   const backend = harness({ nodes: [node(0), node(1), node(2)] });
   render(<App api={backend.api} />);
-  await screen.findByRole("button", { name: "删除搜索分支 Search 2" });
+  await screen.findByRole("button", { name: "显示记录操作 Search 2" });
   const before = backend.request.mock.calls.filter(([method]) => method === "search").length;
-  fireEvent.click(screen.getByRole("button", { name: "清空记录" }));
+  fireEvent.click(historyAction("清空记录"));
   expect(backend.request.mock.calls.filter(([method]) => method === "delete_search_node")).toHaveLength(0);
   fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
   await waitFor(() => expect(screen.queryByRole("treeitem")).not.toBeInTheDocument());
@@ -156,14 +156,16 @@ describe("approved library usability hotfix", () => {
     screen.getByRole("button", { name: "切换搜索 Search 0" }).focus();
     expect(screen.getByRole("group", { name: "搜索操作 Search 0" })).toBeInTheDocument();
     await user.tab();
-    expect(screen.getByRole("button", { name: "恢复搜索 Search 0" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "显示记录操作 Search 0" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(historyAction("恢复搜索 Search 0")).toHaveFocus();
     await user.tab();
     await user.tab();
-    expect(screen.getByRole("button", { name: "重命名搜索 Search 0" })).toHaveFocus();
+    expect(historyAction("重命名搜索 Search 0")).toHaveFocus();
     await user.keyboard("{Enter}");
     expect(screen.getByRole("textbox", { name: "搜索节点名称 Search 0" })).toHaveFocus();
     await user.keyboard("{Escape}");
-    expect(screen.getByRole("button", { name: "重命名搜索 Search 0" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "显示记录操作 Search 0" })).toHaveFocus();
     expect(screen.queryByRole("textbox", { name: "搜索节点名称 Search 0" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "搜索记录" })).toBeVisible();
     expect(backend.request.mock.calls.filter(([method]) => method === "search" || method === "update_search_node")).toHaveLength(0);
@@ -182,7 +184,7 @@ describe("approved library usability hotfix", () => {
     await act(async () => pending.resolve({ version: 1, nodes: backend.data.nodes, activeId: "saved-0", limits: { maxNodes: 32, maxRows: 2000000, maxBytes: 134217728 } }));
     expect(backend.request).toHaveBeenCalledWith("search", { tree_node_id: "saved-0", limit: 200, offset: 0 });
     expect(backend.request.mock.calls.filter(([method]) => method === "search")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "恢复搜索 Search 0" })).toHaveAttribute("aria-current", "page");
+    expect(historyAction("恢复搜索 Search 0")).toHaveAttribute("aria-current", "page");
   });
 
   it("preserves an unsaved rename across row-action changes and cancels it without hiding history", async () => {
@@ -190,7 +192,7 @@ describe("approved library usability hotfix", () => {
     render(<App api={backend.api} />);
     await flush();
     showHistoryActions("Search 0");
-    fireEvent.click(screen.getByRole("button", { name: "重命名搜索 Search 0" }));
+    fireEvent.click(historyAction("重命名搜索 Search 0"));
     fireEvent.change(screen.getByRole("textbox", { name: "搜索节点名称 Search 0" }), { target: { value: "Unsaved draft" } });
     showHistoryActions("Search 1");
     expect(screen.getByRole("textbox", { name: "搜索节点名称 Search 0" })).toBeVisible();
@@ -217,8 +219,8 @@ describe("approved library usability hotfix", () => {
     fireEvent.click(screen.getByRole("button", { name: "重试加载搜索树" }));
     await screen.findByRole("group", { name: "搜索操作 Search 0" });
     showHistoryActions("Search 0");
-    expect(screen.getByRole("button", { name: "恢复搜索 Search 0" })).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 Search 0" }));
+    expect(historyAction("恢复搜索 Search 0")).toHaveFocus();
+    fireEvent.click(historyAction("删除搜索分支 Search 0"));
     await waitFor(() => expect(screen.queryByRole("treeitem")).not.toBeInTheDocument());
     expect(backend.request).toHaveBeenCalledWith("delete_search_node", { node_id: "saved-0" });
     expect(backend.request.mock.calls.filter(([method]) => method === "list_search_nodes")).toHaveLength(2);

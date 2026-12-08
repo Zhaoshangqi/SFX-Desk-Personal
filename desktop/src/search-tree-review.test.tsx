@@ -1,4 +1,4 @@
-import { revealHistoryActions } from "./test/history-actions";
+import { historyAction, revealHistoryActions } from "./test/history-actions";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +24,7 @@ const node = (id: string, parentId: string | null = null): SearchNode => ({
 it.each([{ isComposing: true }, { keyCode: 229 }])("does not commit a search rename on IME Enter %s", (composition) => {
   const onUpdate = vi.fn();
   render(<SearchTree state={{ status: "supported", nodes: [node("root")], error: null }} activeId="root" searching={false} onRestore={vi.fn()} onRefresh={vi.fn()} onUpdate={onUpdate} onRetry={vi.fn()} onReload={vi.fn()} onDelete={vi.fn()} />);
-  fireEvent.click(screen.getByRole("button", { name: "重命名搜索 root" }));
+  fireEvent.click(historyAction("重命名搜索 root"));
   const input = screen.getByRole("textbox", { name: "搜索节点名称 root" });
   fireEvent.change(input, { target: { value: "金属" } });
   fireEvent.keyDown(input, { key: "Enter", ...composition });
@@ -322,7 +322,7 @@ describe("independent persistent search tree review", () => {
     const props = { state, activeId: "child", searching: false, onUpdate, onDelete, onRestore, onRefresh, onRetry: vi.fn(), onReload: vi.fn() };
     const view = render(<SearchTree {...props} />);
     expect(screen.getByRole("treeitem", { name: "搜索节点 child" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(screen.getByRole("button", { name: "重命名搜索 root" }));
+    fireEvent.click(historyAction("重命名搜索 root"));
     fireEvent.change(screen.getByRole("textbox", { name: "搜索节点名称 root" }), { target: { value: "  renamed  " } });
     fireEvent.keyDown(screen.getByRole("textbox", { name: "搜索节点名称 root" }), { key: "Enter" });
     expect(onUpdate).toHaveBeenCalledWith("root", { title: "renamed" });
@@ -330,7 +330,7 @@ describe("independent persistent search tree review", () => {
     expect(onUpdate).toHaveBeenCalledWith("root", { collapsed: true });
     view.rerender(<SearchTree {...props} state={{ ...state, nodes: [{ ...node("root"), collapsed: true }, node("child", "root")] }} />);
     expect(screen.queryByRole("treeitem", { name: "搜索节点 child" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 root" })); expect(onDelete).toHaveBeenCalledWith("root");
+    fireEvent.click(historyAction("删除搜索分支 root")); expect(onDelete).toHaveBeenCalledWith("root");
     expect(onRestore).not.toHaveBeenCalled(); expect(onRefresh).not.toHaveBeenCalled();
   });
 
@@ -368,7 +368,7 @@ describe("independent persistent search tree review", () => {
     expect(revealHistoryActions(await screen.findByRole("group", { name: "搜索操作 child" }))).toHaveFocus();
     fireEvent.click(await screen.findByRole("button", { name: "恢复搜索 child" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "搜索" })).toBeEnabled());
-    fireEvent.click(screen.getByRole("button", { name: "重新执行搜索 child" }));
+    fireEvent.click(historyAction("重新执行搜索 child"));
     await waitFor(() => expect(test.calls("search")).toHaveLength(2));
     expect(test.calls("search")[0]).toEqual({ tree_node_id: "child", limit: 200, offset: 0 });
     expect(test.calls("search")[1]).toMatchObject({ within_tree_node_id: "root" });
@@ -384,11 +384,11 @@ describe("independent persistent search tree review", () => {
     fireEvent.click(await screen.findByRole("button", { name: "恢复搜索 other" }));
     await waitFor(() => expect(screen.getByRole("treeitem", { name: "搜索节点 other" })).toHaveAttribute("aria-selected", "true"));
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 child" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "重新执行搜索 child" }));
+    fireEvent.click(historyAction("重新执行搜索 child"));
     await waitFor(() => expect(test.calls("search")).toHaveLength(2));
     expect(test.calls("search")[1]).toMatchObject({ within_tree_node_id: "ancestor" });
     expect(revealHistoryActions(screen.getByRole("group", { name: "搜索操作 ancestor" }))).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "删除搜索分支 ancestor" }));
+    fireEvent.click(historyAction("删除搜索分支 ancestor"));
     fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
     await waitFor(() => expect(screen.queryByRole("treeitem", { name: "搜索节点 child" })).toBeNull());
     await act(async () => {

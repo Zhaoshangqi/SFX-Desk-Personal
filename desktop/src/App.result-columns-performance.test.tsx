@@ -1,3 +1,4 @@
+import { historyAction } from "./test/history-actions";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithHistory as render } from "./test/render-with-history";
 import { expect, it, vi } from "vitest";
@@ -34,7 +35,7 @@ it("does not render an inactive result table for every focused-query keystroke",
   const api = { request, listLibraries: async () => [], inspectSoundSeekerIndex: async () => ({ detected: false, libraries: [] }), toAssetUrl: (path: string) => path } as unknown as DesktopApi;
   render(<App api={api} />);
   await screen.findByRole("button", { name: "选择 fixture.wav" });
-  fireEvent.click(screen.getByRole("button", { name: "新栏打开搜索 root" }));
+  fireEvent.click(historyAction("新栏打开搜索 root"));
   await waitFor(() => expect(screen.getByRole("button", { name: "聚焦结果栏 root" })).toHaveAttribute("aria-pressed", "true"));
   const initialCount = renderCounts.get("搜索结果");
   for (const query of ["d", "do", "doo", "door"]) fireEvent.change(screen.getByRole("searchbox", { name: "搜索音效" }), { target: { value: query } });

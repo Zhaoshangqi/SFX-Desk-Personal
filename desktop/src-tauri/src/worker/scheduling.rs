@@ -271,7 +271,7 @@ impl RequestScheduling {
                 ("search", RequestScope::Search | RequestScope::Batch)
                     | ("preview", RequestScope::Preview)
                     | ("preview_external_reference", RequestScope::ReferencePreview)
-                    | ("waveform_thumbnail", RequestScope::Thumbnail)
+                    | ("waveform_thumbnail" | "package_covers", RequestScope::Thumbnail)
             )
         {
             return Err(PublicError::operation(
@@ -521,6 +521,7 @@ mod tests {
             (RequestScope::Preview, "preview"),
             (RequestScope::ReferencePreview, "preview_external_reference"),
             (RequestScope::Thumbnail, "waveform_thumbnail"),
+            (RequestScope::Thumbnail, "package_covers"),
         ] {
             let scheduling = RequestScheduling {
                 scope,

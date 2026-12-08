@@ -26,6 +26,7 @@ interface OpenResultColumn<View> {
   kind?: string;
   originSeed?: string;
   view?: View;
+  separate?: boolean;
 }
 
 interface ResultColumnConfiguration {
@@ -148,14 +149,15 @@ export function createResultColumns<View, Runtime>(options: ResultColumnsOptions
     open(input: OpenResultColumn<View>): ResultColumn<View, Runtime> {
       if (!active) throw new Error("Result column store is disposed");
       const kind = input.kind ?? "search";
-      const target = snapshot.enabled
+      const separate = snapshot.enabled || input.separate;
+      const target = separate
         ? snapshot.columns.find((column) => Boolean(input.originSeed) && column.originSeed === input.originSeed && column.kind === kind && !column.pinned)
         : focused();
       const view = input.view === undefined ? options.createView() : options.cloneView ? options.cloneView(input.view) : input.view;
       const column: ResultColumn<View, Runtime> = {
-        id: target?.id ?? crypto.randomUUID(), epoch: {}, name: snapshot.enabled ? input.name : target!.name,
+        id: target?.id ?? crypto.randomUUID(), epoch: {}, name: separate ? input.name : target!.name,
         renamed: target?.renamed ?? false, pinned: target?.pinned ?? false, collapsed: false,
-        kind: snapshot.enabled ? kind : target!.kind,
+        kind: separate ? kind : target!.kind,
         ...(input.originSeed === undefined ? {} : { originSeed: input.originSeed }),
         view, runtime: options.createRuntime(),
       };
@@ -163,17 +165,21 @@ export function createResultColumns<View, Runtime>(options: ResultColumnsOptions
       publish({ ...snapshot, columns, focusedId: column.id }, target ? [target] : []);
       return column;
     },
-    close(handle: ResultColumnHandle): boolean {
+    close(handle: ResultColumnHandle, preserveOtherRuntimes = false): boolean {
       const column = get(handle);
       if (!column || column.pinned) return false;
-      if (column.id !== "main") {
+      if (snapshot.columns.length > 1 && (preserveOtherRuntimes || column.id !== "main")) {
+        const index = snapshot.columns.indexOf(column);
+        const remaining = snapshot.columns.filter((entry) => entry !== column);
         publish({
           ...snapshot,
-          columns: snapshot.columns.filter((entry) => entry !== column),
+          columns: remaining,
+          focusedId: preserveOtherRuntimes && snapshot.focusedId === column.id
+            ? remaining[Math.min(index, remaining.length - 1)].id : snapshot.focusedId,
         }, [column]);
         return true;
       }
-      const donor = snapshot.columns.find((entry) => entry.id !== "main");
+      const donor = snapshot.columns.find((entry) => entry !== column);
       const main = donor ? {
         ...donor, id: "main", epoch: {},
         view: options.cloneView ? options.cloneView(donor.view) : donor.view,

@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SearchHistoryDrawer from "../SearchHistoryDrawer";
+import { revealHistoryActions } from "../test/history-actions";
 import type { SearchNode } from "../search-model";
 
 const styles = import.meta.glob<string>("./*.css", { eager: true, query: "?raw", import: "default" });
@@ -40,7 +41,7 @@ describe("compact history and refinement CSS geometry", () => {
     expect(screen.getByRole("combobox", { name: "技术筛选" })).not.toHaveAttribute("multiple");
   });
 
-  it.each([180, 210])("keeps saved rows at 28px in a %spx sidebar with bounded indentation and scrollable icon actions", (width) => {
+  it.each([180, 210])("keeps saved rows at 28px in a %spx sidebar with bounded indentation and a fixed menu", (width) => {
     const nodes: SearchNode[] = Array.from({ length: 12 }, (_, depth) => ({
       id: `node-${depth}`, key: `node-${depth}`, sessionId: `session-${depth}`, parentId: depth ? `node-${depth - 1}` : null,
       title: `长标题搜索记录-${depth}`, options: { query: "wind", mode: "audio", sort: "name", filters: {} },
@@ -58,23 +59,22 @@ describe("compact history and refinement CSS geometry", () => {
     }, 0);
     expect(indent).toBeLessThanOrEqual(12);
     const actions = screen.getByRole("group", { name: "搜索操作 长标题搜索记录-11" });
-    const actionCss = getComputedStyle(actions);
-    expect(actionCss.display).toBe("flex");
-    expect(actionCss.flexWrap).toBe("nowrap");
-    expect(actionCss.borderLeftWidth).toBe("0px");
-    expect(actionCss.position).toBe("absolute");
-    expect(actionCss.opacity).toBe("0");
-    expect(actionCss.pointerEvents).toBe("none");
-    expect(actionCss.overflowX).toBe("auto");
+    const panel = actions.querySelector(".history-menu-panel")!;
+    const actionCss = getComputedStyle(panel);
+    expect(actionCss.display).toBe("grid");
+    expect(actionCss.position).toBe("fixed");
+    expect(panel).toHaveAttribute("aria-hidden","true");
+    expect(panel).toHaveAttribute("inert");
     const row = actions.closest(".persistent-search-tree__row")!;
     expect(getComputedStyle(row).height).toBe("28px");
     expect(getComputedStyle(row).boxSizing).toBe("border-box");
-    const buttons = within(actions).getAllByRole("button");
-    expect(buttons).toHaveLength(4);
-    expect(screen.getByRole("button", { name: "删除搜索分支 长标题搜索记录-11" })).toBeVisible();
+    expect(within(actions).getAllByRole("button")).toHaveLength(1);
+    revealHistoryActions(actions);
+    const buttons = within(panel as HTMLElement).getAllByRole("button");
+    expect(buttons).toHaveLength(5);
     for (const button of buttons) {
       const css = getComputedStyle(button);
-      expect(button).not.toBeVisible();
+      expect(button).toBeVisible();
       expect(button).toHaveAttribute("aria-label");
       expect(button).not.toHaveAttribute("tabindex", "-1");
       expect(css.whiteSpace).toBe("nowrap");
@@ -96,27 +96,26 @@ describe("compact history and refinement CSS geometry", () => {
     const props = { state: { nodes, status: "supported" as const, error: null }, activeId: null, searching: false,
       onActivate, onRestore, onRefresh, onDelete, onUpdate: vi.fn(), onRetry: vi.fn(), onReload: vi.fn(), onOpenColumn: vi.fn() };
     const view = render(<SearchHistoryDrawer {...props} />);
-    const actions = screen.getByRole("group", { name: "搜索操作 child" });
-    expect(actions).not.toBeVisible();
+    const actions = screen.getByRole("group", { name: "搜索操作 child" }).querySelector(".history-menu-panel")!;
+    expect(actions).toHaveAttribute("aria-hidden","true");
     view.rerender(<SearchHistoryDrawer {...props} activeId="child" />);
-    expect(actions).not.toBeVisible();
+    expect(actions).toHaveAttribute("aria-hidden","true");
     expect(screen.getByRole("button", { name: "切换搜索 child" })).toBeVisible();
-    expect(screen.getByRole("group", { name: "搜索操作 root" })).not.toBeVisible();
+    expect(screen.getByRole("group", { name: "搜索操作 root" }).querySelector(".history-menu-panel")).toHaveAttribute("aria-hidden","true");
     view.rerender(<SearchHistoryDrawer {...props} />);
     screen.getByRole("button", { name: "切换搜索 child" }).focus();
     const user = userEvent.setup();
-    for (const label of ["恢复搜索 child", "重新执行搜索 child", "重命名搜索 child", "新栏打开搜索 child", "显示记录操作 child", "删除搜索分支 child"]) {
-      await user.tab();
-      expect(screen.getByRole("button", { name: label })).toHaveFocus();
-    }
+    await user.tab();
+    expect(screen.getByRole("button", { name: "显示记录操作 child" })).toHaveFocus();
+    await user.keyboard("{Enter}{End}");
+    expect(screen.getByRole("button", { name: "删除搜索分支 child" })).toHaveFocus();
     await user.keyboard("{Enter}");
     expect(onDelete).toHaveBeenCalledExactlyOnceWith("child");
     expect(onActivate).not.toHaveBeenCalled();
     expect(onRestore).not.toHaveBeenCalled();
     expect(onRefresh).not.toHaveBeenCalled();
     const css = styles["./search-history.css"];
-    expect(css).toMatch(/\.search-tree-actions:focus-within/);
-    expect(css).toContain(".persistent-search-tree__row:has(> .search-tree-tools:hover) .search-tree-actions");
-    expect(css).not.toContain(".persistent-search-tree__row:hover .search-tree-actions");
+    expect(css).toContain('@starting-style');
+    expect(css).toContain('prefers-reduced-motion: reduce');
   });
 });

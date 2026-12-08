@@ -58,6 +58,20 @@ it("places the modal trigger only in the top bar and leaves results untouched un
   expect(screen.getByRole("group", { name: "结果栏 参考 · reference.wav" })).toBeVisible();
 });
 
+it("does not submit the internal-only similarity sort for a new external audio reference", async () => {
+  const { api, request } = harness();
+  render(<App api={api} />);
+  fireEvent.submit(screen.getByRole("form", { name: "搜索控制" }));
+  fireEvent.click(await screen.findByRole("button", { name: "选择 sound.wav" }));
+  fireEvent.click(screen.getByRole("button", { name: "查找相似" }));
+  await screen.findByRole("button", { name: "试听参考 sound.wav" });
+  await prepareReference();
+  fireEvent.click(screen.getByRole("button", { name: "搜索此参考的相似音效" }));
+  await waitFor(() => expect(request).toHaveBeenCalledWith("search", expect.objectContaining({
+    mode: "audio", sort: "relevance", external_reference: reference,
+  })));
+});
+
 it("hands actual playback between reference, source, region and Studio without preparation stealing audio", async () => {
   const { api } = harness(); render(<App api={api} />);
   fireEvent.submit(screen.getByRole("form", { name: "搜索控制" }));

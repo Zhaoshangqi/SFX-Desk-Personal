@@ -78,6 +78,9 @@ def validate_filters(filters):
     return filters
 
 
+SIMILARITY_SORTS = ("similarity-desc", "similarity-asc")
+
+
 def search_options(options, *, keyword_refinement=False):
     if not isinstance(options, dict) or set(options) - {"query", "mode", "filters", "sort", "referenceId", "externalReference", "personalizationMode", "retrievalPolicy"}:
         raise ValueError("保存搜索的参数无效")
@@ -85,7 +88,7 @@ def search_options(options, *, keyword_refinement=False):
     output = {"query": normalize_keyword_query(query) if keyword_refinement else text(query, "查询", 1024, empty=True),
               "mode": options.get("mode", "hybrid"), "filters": validate_filters(options.get("filters", {})),
               "sort": options.get("sort", "relevance")}
-    if output["mode"] not in ("hybrid", "keyword", "semantic", "audio") or output["sort"] not in ("relevance", "name", "duration", "random"):
+    if output["mode"] not in ("hybrid", "keyword", "semantic", "audio") or output["sort"] not in ("relevance", "name", "duration", "random", *SIMILARITY_SORTS):
         raise ValueError("不支持的搜索模式或排序")
     if options.get("referenceId") is not None:
         output["referenceId"] = validate_file_ids([options["referenceId"]])[0]
@@ -95,6 +98,9 @@ def search_options(options, *, keyword_refinement=False):
             raise ValueError("外部参考仅用于音频相似模式，不能与内部参考同时使用")
     if output["mode"] == "audio" and "referenceId" not in output and "externalReference" not in output:
         raise ValueError("相似搜索必须保存参考素材")
+    if output["sort"] in SIMILARITY_SORTS:
+        if output["mode"] != "audio" or "referenceId" not in output or output["query"] or not output["filters"].get("libraryId"):
+            raise ValueError("库内相似排序需要参考素材及明确的素材库范围")
     personalization = options.get("personalizationMode", "neutral")
     if personalization not in ("neutral", "boost", "demote"):
         raise ValueError("个性化排序模式无效")

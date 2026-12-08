@@ -22,14 +22,14 @@
 .quiet-button:hover { background: #20382e; }
 button:disabled { opacity: .5; cursor: wait; }
 .selectable-row { display: flex; align-items: center; gap: 5px; }
-.selectable-row > input { margin-left: 10px; accent-color: #78e4ba; }
+.selectable-row > input { margin-left: 10px; accent-color: var(--accent); }
 .selectable-row .result-row { flex: 1; min-width: 0; }
 .warning-banner, .success-banner { margin: 8px 0 0; font-size: 12px; }
-.warning-banner { color: #e8bc77; }
-.translation-preview { color: #aecabc; font-size: 12px; margin: 9px 0 0; }
-.translation-preview span { color: #6f9683; margin-right: 8px; }
-.success-banner { color: #84d9b5; }
-.diagnostic-card { font-size: 11px; color: #789c89; overflow-wrap: anywhere; }
+.warning-banner { color: var(--warning); }
+.translation-preview { color: var(--text-muted); font-size: 12px; margin: 9px 0 0; }
+.translation-preview span { color: var(--text-faint); margin-right: 8px; }
+.success-banner { color: var(--success); }
+.diagnostic-card { font-size: 11px; color: var(--text-muted); overflow-wrap: anywhere; }
 .navigation-rail { overflow-y: auto; }
 .index-jobs { font-size: 11px; }
 .index-jobs > div { display: grid; gap: 6px; margin-bottom: 15px; }
