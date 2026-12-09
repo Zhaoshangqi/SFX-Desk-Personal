@@ -122,23 +122,22 @@ pub async fn check_desktop_update(
     app: AppHandle,
     state: State<'_, DesktopUpdate>,
 ) -> std::result::Result<Status, String> {
-    {
+    let previous = {
         let mut phase = state.0.lock();
         if matches!(*phase, Phase::Working | Phase::Ready(_)) {
             return Err("有更新任务尚未完成".into());
         }
-        *phase = Phase::Working;
-    }
+        std::mem::replace(&mut *phase, Phase::Working)
+    };
     let current = app.package_info().version.to_string();
     let result = tauri::async_runtime::spawn_blocking(move || inspect(current)).await;
     let mut phase = state.0.lock();
-    *phase = Phase::Idle;
+    // A transient failure must not invalidate an offer already visible in the workbench.
+    *phase = previous;
     let (status, offer) = result
         .map_err(|error| error.to_string())?
         .map_err(message)?;
-    if let Some(offer) = offer {
-        *phase = Phase::Offered(Box::new(offer));
-    }
+    *phase = offer.map_or(Phase::Idle, |offer| Phase::Offered(Box::new(offer)));
     Ok(status)
 }
 
@@ -241,6 +240,7 @@ pub async fn install_desktop_update(
         return Err(message(error));
     }
     drop(phase);
+    crate::window_placement::save_main(&app);
     app.exit(0);
     Ok(())
 }

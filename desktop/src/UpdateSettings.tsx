@@ -24,8 +24,12 @@ type Reminder = { version: string; until: number };
 
 const reminderKey = "sfx-desk-update-reminder";
 const reminderDelay = 60 * 60 * 1000;
-const startupDelay = 10_000;
+const pollInterval = 5 * 60_000;
+const startupDelay = 3_000;
 const reconnectDelay = 3_000;
+const foregroundDelay = 300;
+const foregroundCooldown = 60_000;
+const retryDelay = 30_000;
 
 function readReminder(): Reminder | undefined {
   try {
@@ -50,12 +54,14 @@ export function UpdateSettings({ client, canRestart, beforeRestart, noticeHost }
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState<UpdateProgress>();
   const [error, setError] = useState("");
-  const [noticeVersion, setNoticeVersion] = useState<string>();
   const [reminder, setReminder] = useState<Reminder | undefined>(readReminder);
+  const [retryAt, setRetryAt] = useState<number>();
   const active = useRef(false);
+  const lastCheck = useRef<number>(0);
+  const failedChecks = useRef(0);
   const restartState = useRef({ canRestart, beforeRestart });
   const offeredVersion = update?.state === "available" ? update.version : undefined;
-  const showNotice = offeredVersion && offeredVersion === noticeVersion && offeredVersion !== reminder?.version && !dialogOpen;
+  const showNotice = offeredVersion && offeredVersion !== reminder?.version && !dialogOpen;
 
   useLayoutEffect(() => {
     restartState.current = { canRestart, beforeRestart };
@@ -77,35 +83,69 @@ export function UpdateSettings({ client, canRestart, beforeRestart, noticeHost }
   };
 
   const check = (background = false) => void run("checking", async () => {
-    setUpdate(undefined);
-    const result = await client.check();
-    setCurrent(result.current);
-    setUpdate(result);
-    if (background) setNoticeVersion(result.state === "available" ? result.version : undefined);
+    lastCheck.current = Date.now();
+    setRetryAt(undefined);
+    if (!background) setUpdate(undefined);
+    try {
+      const result = await client.check();
+      failedChecks.current = 0;
+      setCurrent(result.current);
+      setUpdate(result);
+    } catch (reason) {
+      if (background) {
+        const delay = Math.min(pollInterval, retryDelay * 2 ** failedChecks.current);
+        failedChecks.current = Math.min(4, failedChecks.current + 1);
+        setRetryAt(Date.now() + delay);
+      }
+      throw reason;
+    }
     return "idle";
   }, () => "idle", background);
 
-  const checkInBackground = useEffectEvent(() => {
-    if (phase === "idle" && !dialogOpen && !showNotice) check(true);
+  const checkInBackground = useEffectEvent((foreground = false) => {
+    if (navigator.onLine === false || phase !== "idle" || dialogOpen) return;
+    if (foreground && (!lastCheck.current || Date.now() - lastCheck.current < foregroundCooldown)) return;
+    check(true);
   });
   useEffect(() => {
     if (dialogOpen) return;
-    const initial = window.setTimeout(checkInBackground, startupDelay);
-    const periodic = window.setInterval(checkInBackground, reminderDelay);
+    const initial = window.setTimeout(() => checkInBackground(), startupDelay);
+    const periodic = window.setInterval(() => checkInBackground(), pollInterval);
     let reconnect: number | undefined;
+    let foreground: number | undefined;
+    const checkOnForeground = () => {
+      if (document.visibilityState !== "visible" || reconnect !== undefined) return;
+      window.clearTimeout(foreground);
+      foreground = window.setTimeout(() => checkInBackground(true), foregroundDelay);
+    };
     const checkOnReconnect = () => {
       window.clearTimeout(initial);
       window.clearTimeout(reconnect);
-      reconnect = window.setTimeout(checkInBackground, reconnectDelay);
+      window.clearTimeout(foreground);
+      reconnect = window.setTimeout(() => {
+        reconnect = undefined;
+        checkInBackground();
+      }, reconnectDelay);
     };
     window.addEventListener("online", checkOnReconnect);
+    window.addEventListener("focus", checkOnForeground);
+    document.addEventListener("visibilitychange", checkOnForeground);
     return () => {
       window.clearTimeout(initial);
       window.clearInterval(periodic);
       window.clearTimeout(reconnect);
+      window.clearTimeout(foreground);
       window.removeEventListener("online", checkOnReconnect);
+      window.removeEventListener("focus", checkOnForeground);
+      document.removeEventListener("visibilitychange", checkOnForeground);
     };
   }, [client, dialogOpen]);
+
+  useEffect(() => {
+    if (retryAt === undefined || dialogOpen) return;
+    const timeout = window.setTimeout(() => checkInBackground(), Math.max(0, retryAt - Date.now()));
+    return () => window.clearTimeout(timeout);
+  }, [retryAt, dialogOpen]);
 
   useEffect(() => {
     if (!reminder) return;

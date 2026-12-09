@@ -55,12 +55,104 @@ it("does not restart if saving the project fails", async () => {
   expect(client.restart).not.toHaveBeenCalled();
 });
 
-const startupDelay = 10_000;
+const startupDelay = 3_000;
 const reminderDelay = 60 * 60 * 1000;
 const flush = () => act(async () => {});
 const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const notification = () => screen.getByRole("complementary", { name: "发现新版本 0.1.42" });
 const queryNotification = () => screen.queryByRole("complementary", { name: /发现新版本/ });
+
+it("checks after three seconds and detects releases within the next five-minute poll", async () => {
+  vi.useFakeTimers();
+  const client = updater();
+  vi.mocked(client.check).mockResolvedValueOnce({ current: "0.1.41", state: "current" });
+  render(<UpdateSettings client={client} canRestart beforeRestart={async () => {}} />);
+  await advance(2_999);
+  expect(client.check).not.toHaveBeenCalled();
+  await advance(1);
+  expect(client.check).toHaveBeenCalledTimes(1);
+  await advance(5 * 60_000 - 3_000);
+  expect(client.check).toHaveBeenCalledTimes(2);
+  expect(notification()).toBeVisible();
+});
+
+it("retries a failed background check quietly after thirty seconds", async () => {
+  vi.useFakeTimers();
+  const client = updater();
+  vi.mocked(client.check).mockRejectedValueOnce(new Error("Temporary connection failure"));
+  render(<UpdateSettings client={client} canRestart beforeRestart={async () => {}} />);
+  await advance(3_000);
+  expect(client.check).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  await advance(29_999);
+  expect(client.check).toHaveBeenCalledTimes(1);
+  await advance(1);
+  expect(client.check).toHaveBeenCalledTimes(2);
+  expect(notification()).toBeVisible();
+});
+
+it("checks after returning to the foreground but coalesces frequent focus and visibility events", async () => {
+  vi.useFakeTimers();
+  const client = updater();
+  vi.mocked(client.check).mockResolvedValue({ current: "0.1.41", state: "current" });
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+  render(<UpdateSettings client={client} canRestart beforeRestart={async () => {}} />);
+  await advance(10_000);
+  fireEvent.focus(window);
+  await advance(1_000);
+  expect(client.check).toHaveBeenCalledTimes(1);
+  await advance(60_000);
+  fireEvent.focus(window);
+  fireEvent(document, new Event("visibilitychange"));
+  await advance(1_000);
+  fireEvent.focus(window);
+  await advance(1_000);
+  expect(client.check).toHaveBeenCalledTimes(2);
+});
+
+it("does not hide a newer release behind the previous version's one-hour reminder", async () => {
+  vi.useFakeTimers();
+  const client = updater();
+  render(<UpdateSettings client={client} canRestart beforeRestart={async () => {}} />);
+  await advance(10_000);
+  fireEvent.click(within(notification()).getByRole("button", { name: "稍后提醒我" }));
+  vi.mocked(client.check).mockResolvedValueOnce({ current: "0.1.41", state: "available", version: "0.1.43" });
+  await advance(5 * 60_000 - 10_000);
+  expect(screen.getByRole("complementary", { name: "发现新版本 0.1.43" })).toBeVisible();
+});
+
+it("refreshes an ignored notice without hiding it during the check or competing with an in-flight check", async () => {
+  vi.useFakeTimers();
+  const client = updater();
+  let finish = (_result: Awaited<ReturnType<UpdateClient["check"]>>) => {};
+  render(<UpdateSettings client={client} canRestart beforeRestart={async () => {}} />);
+  await advance(3_000);
+  vi.mocked(client.check).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+  await advance(5 * 60_000 - 3_000);
+  expect(client.check).toHaveBeenCalledTimes(2);
+  expect(notification()).toBeVisible();
+  expect(within(notification()).getByRole("button", { name: "安装并重启" })).toBeDisabled();
+  fireEvent.focus(window);
+  fireEvent(window, new Event("online"));
+  await advance(3_000);
+  expect(client.check).toHaveBeenCalledTimes(2);
+  await act(async () => finish({ current: "0.1.41", state: "available", version: "0.1.43" }));
+  expect(screen.getByRole("complementary", { name: "发现新版本 0.1.43" })).toBeVisible();
+});
+
+it("keeps an existing offer usable when a background refresh fails", async () => {
+  vi.useFakeTimers();
+  const client = updater();
+  render(<UpdateSettings client={client} canRestart beforeRestart={async () => {}} />);
+  await advance(3_000);
+  vi.mocked(client.check).mockRejectedValueOnce(new Error("Offline"));
+  await advance(5 * 60_000 - 3_000);
+  expect(within(notification()).getByRole("button", { name: "安装并重启" })).toBeEnabled();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  fireEvent.click(within(notification()).getByRole("button", { name: "安装并重启" }));
+  await flush();
+  expect(client.download).toHaveBeenCalledTimes(1);
+});
 
 it("shows release notes without interrupting focus or starting a download", async () => {
   vi.useFakeTimers();
@@ -198,7 +290,7 @@ it("shares the update check with the manual dialog and does not alert on a backg
   expect(queryNotification()).not.toBeInTheDocument();
 });
 
-it("checks once after a burst of reconnect events without waiting for the next hourly check", async () => {
+it("checks once after a burst of reconnect events without waiting for the next poll", async () => {
   vi.useFakeTimers();
   const client = updater();
   vi.mocked(client.check).mockRejectedValueOnce(new Error("Offline"));

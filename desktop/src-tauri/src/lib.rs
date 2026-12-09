@@ -20,6 +20,8 @@ pub mod state;
 pub mod transfer_intent;
 pub mod worker;
 #[cfg(windows)]
+mod window_placement;
+#[cfg(windows)]
 pub mod worker_tree;
 
 use tauri::Manager;
@@ -89,17 +91,29 @@ pub fn run() {
                 .map(|library| std::path::PathBuf::from(library.root_path))
                 .collect();
             let source_scope = app.asset_protocol_scope();
+            #[cfg(windows)]
+            let window_data_root = state.layout.data_root.clone();
+            #[cfg(windows)]
+            let saved_placement = window_placement::load(&window_data_root);
             app.manage(state);
             #[cfg(windows)]
             app.manage(desktop_update::DesktopUpdate::default());
-            let main = tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
+            let main_builder = tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::default())
                 .disable_drag_drop_handler()
                 .title("SFX Desk Personal")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(1024.0, 680.0)
                 .resizable(true)
-                .data_directory(webview_data_root)
-                .build()?;
+                .data_directory(webview_data_root);
+            #[cfg(windows)]
+            let main_builder = main_builder.visible(saved_placement.is_none());
+            let main = main_builder.build()?;
+            #[cfg(windows)]
+            if let Some(placement) = saved_placement {
+                window_placement::restore(&main, placement)?;
+            }
+            #[cfg(windows)]
+            window_placement::save_on_close(&main, window_data_root);
             quick_search::attach(&main);
             startup_assets::restore_library_scopes(
                 library_roots,
@@ -148,6 +162,18 @@ pub fn run() {
 
 #[cfg(test)]
 mod drag_builder_tests {
+    #[cfg(windows)]
+    #[test]
+    fn home_window_placement_is_restored_and_saved_on_both_exit_paths() {
+        let source = include_str!("lib.rs");
+        let setup = source.split(".setup(|app| {").nth(1).unwrap()
+            .split(".invoke_handler").next().unwrap();
+        let update = include_str!("desktop_update.rs");
+        assert!(setup.contains("window_placement::restore"));
+        assert!(setup.contains("window_placement::save_on_close"));
+        assert!(update.find("window_placement::save_main").unwrap() < update.find("app.exit(0)").unwrap());
+    }
+
     #[test]
     fn worker_prestart_overlaps_webview_initialization_without_blocking_setup() {
         let source = include_str!("lib.rs");

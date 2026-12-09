@@ -99,7 +99,7 @@ struct Download {
 }
 
 impl Download {
-    fn start(url: &str) -> Result<Self> {
+    fn start(url: &str, max_seconds: &str) -> Result<Self> {
         let mut child = Command::new(system_curl()?)
             .args([
                 "--disable",
@@ -119,7 +119,7 @@ impl Download {
                 "--speed-limit",
                 "1024",
                 "--max-time",
-                "3600",
+                max_seconds,
                 "--",
                 url,
             ])
@@ -167,7 +167,7 @@ pub fn read_feed() -> Result<Feed> {
             verify_signature(&key, body, signature)
         });
     }
-    let mut request = Download::start(FEED_URL)?;
+    let mut request = Download::start(FEED_URL, "25")?;
     let mut bytes = Vec::new();
     (&mut request.stdout)
         .take(MAX_FEED + 1)
@@ -251,7 +251,7 @@ pub fn download(
             output.sync_all()?;
             return Ok(());
         }
-        let mut request = Download::start(&feed.url_for(asset))?;
+        let mut request = Download::start(&feed.url_for(asset), "3600")?;
         copy_verified(&mut request.stdout, &mut output, asset, progress)?;
         request.finish()?;
         output.sync_all()?;
