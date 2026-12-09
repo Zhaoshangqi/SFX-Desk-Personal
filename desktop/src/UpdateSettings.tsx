@@ -25,6 +25,7 @@ type Reminder = { version: string; until: number };
 const reminderKey = "sfx-desk-update-reminder";
 const reminderDelay = 60 * 60 * 1000;
 const startupDelay = 10_000;
+const reconnectDelay = 3_000;
 
 function readReminder(): Reminder | undefined {
   try {
@@ -91,9 +92,18 @@ export function UpdateSettings({ client, canRestart, beforeRestart, noticeHost }
     if (dialogOpen) return;
     const initial = window.setTimeout(checkInBackground, startupDelay);
     const periodic = window.setInterval(checkInBackground, reminderDelay);
+    let reconnect: number | undefined;
+    const checkOnReconnect = () => {
+      window.clearTimeout(initial);
+      window.clearTimeout(reconnect);
+      reconnect = window.setTimeout(checkInBackground, reconnectDelay);
+    };
+    window.addEventListener("online", checkOnReconnect);
     return () => {
       window.clearTimeout(initial);
       window.clearInterval(periodic);
+      window.clearTimeout(reconnect);
+      window.removeEventListener("online", checkOnReconnect);
     };
   }, [client, dialogOpen]);
 

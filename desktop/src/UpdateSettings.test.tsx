@@ -197,3 +197,39 @@ it("shares the update check with the manual dialog and does not alert on a backg
   expect(screen.getByRole("button", { name: "下载更新" })).toBeEnabled();
   expect(queryNotification()).not.toBeInTheDocument();
 });
+
+it("checks once after a burst of reconnect events without waiting for the next hourly check", async () => {
+  vi.useFakeTimers();
+  const client = updater();
+  vi.mocked(client.check).mockRejectedValueOnce(new Error("Offline"));
+  render(<UpdateSettings client={client} canRestart beforeRestart={async () => {}} />);
+  await advance(startupDelay);
+  expect(client.check).toHaveBeenCalledTimes(1);
+  expect(queryNotification()).not.toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  for (let i = 0; i < 3; i++) {
+    fireEvent(window, new Event("online"));
+    await advance(500);
+  }
+  expect(client.check).toHaveBeenCalledTimes(1);
+  await advance(2_500);
+  expect(client.check).toHaveBeenCalledTimes(2);
+  expect(notification()).toBeVisible();
+  expect(client.download).not.toHaveBeenCalled();
+});
+
+it("does not schedule a competing check while an update is downloading", async () => {
+  vi.useFakeTimers();
+  const client = updater();
+  let finishDownload = () => {};
+  vi.mocked(client.download).mockImplementation(() => new Promise<void>((resolve) => { finishDownload = resolve; }));
+  render(<UpdateSettings client={client} canRestart={false} beforeRestart={async () => {}} />);
+  await advance(startupDelay);
+  fireEvent.click(within(notification()).getByRole("button", { name: "安装并重启" }));
+  fireEvent(window, new Event("online"));
+  await advance(3_000);
+  expect(client.check).toHaveBeenCalledTimes(1);
+  expect(client.restart).not.toHaveBeenCalled();
+  await act(async () => { finishDownload(); });
+  expect(within(notification()).getByRole("button", { name: "安装并重启" })).toBeDisabled();
+});
