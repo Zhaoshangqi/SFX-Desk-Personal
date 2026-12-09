@@ -1645,6 +1645,7 @@ export default function App({ api = desktopApi }: AppProps) {
           <section className="results-panel" aria-label="搜索结果">
           {progressive.preview ? <ProgressiveSearchPreview progress={progressive.preview} categoryNames={categoryNames} onCancel={() => { beginSearch(); setIsSearching(false); }} /> : null}
           <fieldset disabled={Boolean(progressive.preview)} style={{ display: "contents" }}>
+          <div className="result-controls">
           {api.request && !scopedSimilarity ? <section className="refinement-panel" aria-label="结果筛选">
           <form className="refinement-query" aria-label="结果内搜索控制" onSubmit={(event) => { event.preventDefault(); refineCurrentResults(); }}>
             <label><span>结果内搜索</span><input type="search" aria-label="结果内搜索" placeholder="在当前全部结果中继续描述声音…" value={refinementText} onChange={(event) => setRefinementText(event.target.value)} /></label>
@@ -1690,6 +1691,7 @@ export default function App({ api = desktopApi }: AppProps) {
             <button type="button" className="quiet-button" disabled={!selected && !checked.size} onClick={() => addToStudio(checked.size ? results.filter((item) => checked.has(item.id)) : selected ? [selected] : [])}>加入分层</button>
             <button type="button" className="quiet-button" disabled={!selected && !checked.size} onClick={() => setLayout((value) => ({ ...value, rightHidden: false }))}>标签与收藏</button>
             {api.transferFiles ? <button type="button" className="quiet-button" disabled={busy || (!selected && !checked.size)} onClick={() => { void copySelection(); }}>复制文件</button> : null}          <div className="extra-search-controls"><select aria-label="加入的播放列表" value={playlistTarget} onChange={(event) => setPlaylistTarget(event.target.value)}><option value="">选择目标播放列表</option>{organization.collections.filter((item) => item.kind === "playlist").map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><button type="button" className="quiet-button" disabled={!playlistTarget || busy || (!selected && !checked.size)} onClick={() => { void addSelectionToPlaylist(); }}>加入列表</button></div></div><div className="result-columns-controls"><label><input type="checkbox" aria-label="多栏结果" checked={tabPresentation === "legacy" ? columnState.enabled : tabPresentation === "split"} onChange={(event) => setColumnsEnabled(event.target.checked)} />多栏结果</label></div></div> : null}
+            </div>
             <ResultColumnsLayout columns={columnLayoutDescriptors} focusedId={columnState.focusedId} navigationHost={tabHost} tabsOnly={tabPresentation === "tabs"} onNewTab={() => newSearchTab()} onFocus={focusSearchTab} onCloseTab={closeSearchTab} onRenameTab={(id, name) => {
               const column = columns.getSnapshot().columns.find((entry) => entry.id === id);
               if (column) columns.configure(column, { name });

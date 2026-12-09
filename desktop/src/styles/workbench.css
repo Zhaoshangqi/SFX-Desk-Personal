@@ -46,6 +46,9 @@
 .panel-splitter { width: 6px; height: 100%; cursor: col-resize; touch-action: none; background: var(--surface-2); border-inline: 1px solid var(--line); }
 .panel-splitter:hover, .panel-splitter:focus-visible { background: var(--mint-dim); outline: 1px solid var(--mint); outline-offset: -1px; }
 .workbench-frame .results-panel { grid-column: 3; grid-row: 1; border: 0; border-radius: 0; overflow: hidden; }
+.workbench-frame .result-controls { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+/* Reserve room for the result toolbar, table header, and audio rows. */
+.workbench-frame .results-panel .result-columns-layout { flex: 1 0 0; min-height: min(100%, 112px); }
 .workbench-frame .detail-panel { grid-column: 5; grid-row: 1; border: 0; border-radius: 0; }
 .workbench-frame .panel-heading { min-height: 29px; padding: 5px 8px; }
 .workbench-frame .panel-heading > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
