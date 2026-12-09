@@ -244,7 +244,7 @@ export default function App({ api = desktopApi }: AppProps) {
     let current = true;
     const referenceId = searchReferenceId;
     void api.request<AudioFileRecord>("detail", { file_id: referenceId }).then((file) => {
-      if (!current || !file || file.id !== referenceId || file.libraryId !== libraryFilter || !file.fileName || !file.path) return;
+      if (!current || !file || file.id !== referenceId || (libraryFilter && file.libraryId !== libraryFilter) || !file.fileName || !file.path) return;
       columns.setView(focusedColumn, (view) => view.searchReferenceId === referenceId ? { ...view, similarityReference: file } : view);
     }).catch(() => {});
     return () => { current = false; };
@@ -948,25 +948,21 @@ export default function App({ api = desktopApi }: AppProps) {
     queueColumnAction(opened, { type: "search", options });
   };
   const openPackage = (art: PackageArtwork) => { void openIndexedFolder({ libraryId: art.libraryId, name: art.packageName, pathPrefix: art.pathPrefix }, "package"); };
-  const findInLibrary = async (item: AudioFileRecord) => {
-    if (!apiLifetime.token || !item.libraryId) return;
+  const findSimilar = async (item: AudioFileRecord) => {
+    if (!apiLifetime.token) return;
     const ownsAction = captureWorkspaceAction();
-    const copy = columns.focused();
-    const current = copy.view.lastSearch;
-    const scopePath = current?.filters.libraryId === item.libraryId
-      && typeof current.filters.pathPrefix === "string" ? current.filters.pathPrefix : undefined;
     let options: SearchOptions;
     try {
       const state = workspaces.ready && !workspaces.pending ? workspaces.state : await workspaces.ensureReady();
       if (!ownsAction()) return;
-      const filters = workspaceFilters(state, { libraryId: item.libraryId, ...(scopePath ? { pathPrefix: scopePath } : {}) });
+      const filters = workspaceFilters(state);
       if (Array.isArray(filters.libraryIds) && !filters.libraryIds.includes(item.libraryId)) {
         setSearchError("该素材不在当前工作区内");
         return;
       }
       options = canonicalSearchOptions({ query: "", mode: "audio", sort: "similarity-desc", filters, referenceId: item.id, retrievalPolicy: { version: 1, mode: "auto" } });
     } catch (reason) { if (ownsAction()) setSearchError(String(reason)); return; }
-    const originSeed = JSON.stringify([item.libraryId, scopePath, item.id]);
+    const originSeed = String(item.id);
     const requestedKey = searchKey(options, null);
     const cached = columns.getSnapshot().columns.find((column) => {
       const executed = column.view.lastSearch;
@@ -977,8 +973,8 @@ export default function App({ api = desktopApi }: AppProps) {
     rememberNodeView();
     progressive.clear();
     setTabPresentation("tabs");
-    const view: ReturnType<typeof createResultView> = { ...createResultView(), mode: options.mode, sort: options.sort, libraryFilter: item.libraryId, searchReferenceId: item.id,
-      similarityReference: item, extraFilters: scopePath ? { pathPrefix: scopePath } : {}, retrievalDraft: retrievalDraftFromPolicy(options.retrievalPolicy) };
+    const view: ReturnType<typeof createResultView> = { ...createResultView(), mode: options.mode, sort: options.sort, searchReferenceId: item.id,
+      similarityReference: item, extraFilters: options.filters, retrievalDraft: retrievalDraftFromPolicy(options.retrievalPolicy) };
     const opened = columns.open({ name: `相似 · ${item.fileName}`, kind: "similar", originSeed, view, separate: true });
     switchTabPlayer(opened);
     queueColumnAction(opened, { type: "search", options });
@@ -1611,7 +1607,7 @@ export default function App({ api = desktopApi }: AppProps) {
             {externalReference ? <span className="local-badge" title={`准备时的音频快照 · ${externalReference.sha256}`}>外部参考：{externalReference.fileName}</span> : null}
             {scopedSimilarity ? null : <select aria-label="个性化排序" value={personalizationMode} disabled={keywordRefinementDraft} onChange={(event) => setPersonalizationMode(event.target.value as typeof personalizationMode)} title={keywordRefinementDraft ? "结果内关键词筛选不应用个性化；草稿保留，切换模式或退出结果内搜索后可用" : "自研 usage-prior-v1；仅相关度排序生效，不改变召回范围"}><option value="neutral">中性</option><option value="boost">常用浮上</option><option value="demote">冷门浮上</option></select>}
             <button type="button" className="quiet-button" onClick={() => { void homeColumn(); }}>全部</button>
-            {api.request ? <button type="button" className="find-similar" disabled={!selected || Boolean(progressive.preview)} onClick={() => { if (selected) void findInLibrary(selected); }}>查找相似</button> : null}
+            {api.request ? <button type="button" className="find-similar" disabled={!selected || Boolean(progressive.preview)} onClick={() => { if (selected) void findSimilar(selected); }}>查找相似</button> : null}
           </div>
           {withinResults && mode === "keyword" ? <details className="keyword-syntax">
             <summary>关键词语法</summary>

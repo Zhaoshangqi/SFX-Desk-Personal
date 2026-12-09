@@ -67,6 +67,21 @@ async function search(query: string, refine = false) {
 }
 
 describe("durable search tree workflow", () => {
+  it("restores the pinned reference of an all-library similarity search", async () => {
+    const saved = { ...descriptor("similar"), options: { ...options, query: "", mode: "audio", sort: "similarity-desc", referenceId: file.id, filters: {} } };
+    const hit = { ...file, id: 8, libraryId: "other", fileName: "other.wav", semanticScore: .9 };
+    const backend = harness(listing([saved]), (method, params) => {
+      if (method === "detail" && params.file_id === file.id) return file;
+      if (method === "search" && params.tree_node_id === "similar") return { ...response(), results: [hit] };
+    });
+    render(<App api={backend.api} />);
+    revealHistoryActions(await screen.findByRole("group", { name: "搜索操作 similar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "恢复搜索 similar" }));
+    expect(await screen.findByRole("button", { name: "选择 other.wav" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "试听参考 synthetic.wav" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "当前生效条件" })).toHaveTextContent("全部素材库");
+  });
+
   it("lists restart nodes without inference and restores by durable ID without requiring a response descriptor", async () => {
     const backend = harness();
     render(<App api={backend.api} />);

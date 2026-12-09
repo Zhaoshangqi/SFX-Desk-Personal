@@ -99,8 +99,8 @@ def search_options(options, *, keyword_refinement=False):
     if output["mode"] == "audio" and "referenceId" not in output and "externalReference" not in output:
         raise ValueError("相似搜索必须保存参考素材")
     if output["sort"] in SIMILARITY_SORTS:
-        if output["mode"] != "audio" or "referenceId" not in output or output["query"] or not output["filters"].get("libraryId"):
-            raise ValueError("库内相似排序需要参考素材及明确的素材库范围")
+        if output["mode"] != "audio" or "referenceId" not in output or output["query"]:
+            raise ValueError("相似度排序需要库内参考素材，不能同时提交文字查询")
     personalization = options.get("personalizationMode", "neutral")
     if personalization not in ("neutral", "boost", "demote"):
         raise ValueError("个性化排序模式无效")

@@ -1,3 +1,7 @@
+import json
+import shutil
+import sqlite3
+
 import numpy as np
 import pytest
 
@@ -119,8 +123,36 @@ def test_scoped_audio_similarity_cannot_broaden_the_selected_library(service):
     with pytest.raises(ValueError, match="参考"):
         service.search(mode="audio", reference_id=reference["id"], sort="similarity-desc",
                        filters={"libraryId": reference["libraryId"], "pathPrefix": "Z:\\SFX\\not-the-pack"})
-    with pytest.raises(ValueError, match="素材库"):
-        service.search(mode="audio", reference_id=reference["id"], sort="similarity-asc")
+    with pytest.raises(ValueError, match="参考"):
+        service.search(mode="audio", sort="similarity-asc")
+
+
+def test_audio_similarity_searches_vectors_in_other_libraries_and_keeps_scope_on_sort_or_page(service, fixture_store, tmp_path):
+    _, source = fixture_store
+    other = tmp_path / "second-library"
+    shutil.copytree(source, other)
+    meta = other / "meta.json"
+    meta.write_text(json.dumps({**json.loads(meta.read_text()), "active_source_path": "Y:\\Other", "display_name": "Other"}))
+    with sqlite3.connect(other / "soundseeker.db") as connection:
+        connection.execute("UPDATE audio_files SET file_path=? || file_name, file_name='other-' || file_name",
+                           ("Y:\\Other\\other-",))
+    imported = import_soundseeker(service.database, service.data_root, other, {"test": "fixture"})
+    reference = next(row for row in service.search()["results"] if row["fileName"] == "metal.wav")
+    assert imported["libraryId"] != reference["libraryId"]
+    options = {"mode": "audio", "reference_id": reference["id"], "limit": 1}
+    descending = service.search(sort="similarity-desc", **options)
+    first = descending["results"][0]
+    assert first["fileName"] == "other-metal.wav"
+    assert first["libraryId"] == imported["libraryId"]
+    assert first["semanticScore"] == pytest.approx(1.0)
+    assert descending["total"] == 3
+    second = service.search(session_id=descending["sessionId"], limit=2, offset=1)
+    assert {row["fileName"] for row in second["results"]} == {"wind.wav", "other-wind.wav"}
+    ascending = service.search(sort="similarity-asc", **options)
+    assert ascending["results"][0]["semanticScore"] == pytest.approx(0.0)
+    restricted = service.search(sort="similarity-desc", filters={"libraryIds": [reference["libraryId"]]}, **options)
+    assert restricted["total"] == 1
+    assert restricted["results"][0]["fileName"] == "wind.wav"
 
 
 def test_hybrid_uses_weighted_semantic_fusion_not_rank_reciprocals(service):

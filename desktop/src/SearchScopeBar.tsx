@@ -17,7 +17,7 @@ export default function SearchScopeBar({ options, pending, locked, withinResults
   const entries = Object.entries(options?.filters ?? {}).filter(([, value]) => value !== "" && value !== null && value !== false);
   return <section className="search-scope" aria-label="当前生效条件" aria-busy={pending}>
     <span className="search-scope__label">{pending ? "当前仍显示" : "当前范围"}</span>
-    {!locked ? <span className={withinResults ? "search-scope__within" : undefined}>{withinResults ? "父结果内" : Array.isArray(options?.filters.libraryIds) ? "已选音效库" : "全部素材库"}</span> : null}
+    {!locked || !entries.length ? <span className={withinResults ? "search-scope__within" : undefined}>{withinResults ? "父结果内" : Array.isArray(options?.filters.libraryIds) ? "已选音效库" : "全部素材库"}</span> : null}
     {withinResults && scopeTotal != null && resultTotal != null ? <span className="search-scope__counts" title="父结果总数 → 本次匹配数">{scopeTotal.toLocaleString()} → {resultTotal.toLocaleString()} 条</span> : null}
     {options?.query ? <span className="search-scope__query" title={options.query}>{options.query}</span> : null}
     {entries.map(([key, value]) => {

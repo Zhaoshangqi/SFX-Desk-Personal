@@ -621,7 +621,7 @@ class DesktopService:
                 allowed.intersection_update(int(file_id) for file_id in parent.rows["id"])
             if reference_id is not None:
                 if sort in SIMILARITY_SORTS and reference_id not in allowed:
-                    raise ValueError("参考素材不在指定音效库或音效包内；未扩大范围")
+                    raise ValueError("参考素材不在本次搜索范围内；未扩大范围")
                 allowed.discard(int(reference_id))
             with self.primary_eligibility_cache.scope(connection) as eligibility_scope:
                 allowed = self.primary_eligibility_cache.eligible_ids(connection, eligibility_scope, allowed)

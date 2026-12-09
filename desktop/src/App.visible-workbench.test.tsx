@@ -4,10 +4,14 @@ import App from "./App";
 import type { DesktopApi } from "./lib/backend";
 import { emptyOrganization } from "./organization-model";
 
-function harness({ warmup, scanError, slowSearch }: { warmup?: string; scanError?: string; slowSearch?: Promise<void> } = {}) {
+function harness({ warmup, scanError, slowSearch, workspaceLibraries, secondLibrary }: {
+  warmup?: string; scanError?: string; slowSearch?: Promise<void>; workspaceLibraries?: string[]; secondLibrary?: boolean;
+} = {}) {
   let serial = 0;
   const request = vi.fn(async (method: string, params: Record<string, unknown> = {}) => {
-    if (method === "list_workspaces") return { workspaces: [], activeId: null };
+    if (method === "list_workspaces") return workspaceLibraries
+      ? { workspaces: [{ id: "fixture", name: "Fixture", libraryIds: workspaceLibraries }], activeId: "fixture" }
+      : { workspaces: [], activeId: null };
     if (method === "search_result_facets") return null;
     if (method === "organization") return emptyOrganization;
     if (method === "list_search_nodes") return null;
@@ -19,6 +23,10 @@ function harness({ warmup, scanError, slowSearch }: { warmup?: string; scanError
       if (params.query === "slow") await slowSearch;
       if (params.mode === "audio" && String(params.sort).startsWith("similarity-")) {
         const hits = [{ ...file, id: 2, fileName: "near.wav", semanticScore: .92 }, { ...file, id: 3, fileName: "far.wav", semanticScore: .31 }];
+        const filters = params.filters as { libraryId?: string; pathPrefix?: string; libraryIds?: string[] };
+        if (secondLibrary && !filters.libraryId && !filters.pathPrefix && (!filters.libraryIds || filters.libraryIds.includes("boom"))) {
+          hits.unshift({ ...file, id: 4, libraryId: "boom", path: "E:\\boom\\cross.wav", fileName: "cross.wav", semanticScore: .97 });
+        }
         if (params.sort === "similarity-asc") hits.reverse();
         return { sessionId: `session-${++serial}`, results: hits, total: 2, totalIsExact: true, elapsedMs: 1, hasMore: false };
       }
@@ -33,7 +41,10 @@ function harness({ warmup, scanError, slowSearch }: { warmup?: string; scanError
     } } };
     return null;
   });
-  const api = { request, toAssetUrl: (path: string) => path, listLibraries: async () => [{ id: "air", name: "Air", rootPath: "E:\\fixture", fileCount: 3, status: "ready" }], inspectSoundSeekerIndex: async () => ({ detected: false, libraries: [] }) } as unknown as DesktopApi;
+  const api = { request, toAssetUrl: (path: string) => path, listLibraries: async () => [
+    { id: "air", name: "Air", rootPath: "E:\\fixture", fileCount: 3, status: "ready" },
+    ...(secondLibrary ? [{ id: "boom", name: "Boom", rootPath: "E:\\boom", fileCount: 1, status: "ready" }] : []),
+  ], inspectSoundSeekerIndex: async () => ({ detected: false, libraries: [] }) } as unknown as DesktopApi;
   return { api, request, searches: () => request.mock.calls.filter(([method]) => method === "search").map(([, params]) => params) };
 }
 
@@ -215,8 +226,8 @@ it("clears an executed library scope without accidentally submitting unrelated f
   expect(backend.searches()[2]).not.toHaveProperty("within_session");
 });
 
-it("finds sounds in the current package, pins the unscored reference, and sorts in the backend", async () => {
-  const backend = harness();
+it("finds sounds across libraries from a package, pins the reference, and sorts in the backend", async () => {
+  const backend = harness({ secondLibrary: true });
   render(<App api={backend.api} />);
   fireEvent.click(await screen.findByRole("button", { name: "选择 air.wav" }));
   fireEvent.click(await screen.findByRole("button", { name: "浏览音效包 Air Foley Pack" }));
@@ -224,16 +235,19 @@ it("finds sounds in the current package, pins the unscored reference, and sorts 
   fireEvent.click(screen.getByRole("button", { name: "查找相似" }));
   await screen.findByRole("button", { name: "选择 near.wav" });
   const scope = screen.getByRole("region", { name: "当前生效条件" });
-  expect(scope).toHaveTextContent("Pack");
+  expect(scope).toHaveTextContent("全部素材库");
+  expect(scope).not.toHaveTextContent("Pack");
   expect(within(scope).queryByRole("button", { name: "清除路径筛选" })).toBeNull();
-  expect(backend.searches().at(-1)).toMatchObject({ query: "", mode: "audio", reference_id: 1, sort: "similarity-desc", filters: { libraryId: "air", pathPrefix: "E:\\fixture\\Pack" } });
+  expect(backend.searches().at(-1)).toMatchObject({ query: "", mode: "audio", reference_id: 1, sort: "similarity-desc" });
+  expect(backend.searches().at(-1)).toHaveProperty("filters", {});
   const reference = screen.getByRole("button", { name: "试听参考 air.wav" });
   expect(reference).not.toHaveTextContent("1.00");
-  const matches = () => screen.getAllByRole("button", { name: /^选择 (near|far)/ }).map((element) => element.getAttribute("aria-label"));
-  expect(matches()).toEqual(["选择 near.wav", "选择 far.wav"]);
+  const matches = () => screen.getAllByRole("button", { name: /^选择 (cross|near|far)/ }).map((element) => element.getAttribute("aria-label"));
+  expect(matches()).toEqual(["选择 cross.wav", "选择 near.wav", "选择 far.wav"]);
   fireEvent.click(screen.getByRole("button", { name: "相似度升序" }));
-  await waitFor(() => expect(matches()).toEqual(["选择 far.wav", "选择 near.wav"]));
-  expect(backend.searches().at(-1)).toMatchObject({ reference_id: 1, sort: "similarity-asc", filters: { libraryId: "air", pathPrefix: "E:\\fixture\\Pack" } });
+  await waitFor(() => expect(matches()).toEqual(["选择 far.wav", "选择 near.wav", "选择 cross.wav"]));
+  expect(backend.searches().at(-1)).toMatchObject({ reference_id: 1, sort: "similarity-asc" });
+  expect(backend.searches().at(-1)).toHaveProperty("filters", {});
   expect(screen.getAllByRole("button", { name: "试听参考 air.wav" })).toHaveLength(1);
 });
 
@@ -254,7 +268,7 @@ it("opens all materials without replacing the scoped similarity tab", async () =
   expect(backend.searches()).toHaveLength(similarityCount + 1);
 });
 
-it("keeps the indexed folder scope when finding similar from the source breadcrumb", async () => {
+it("does not inherit the source folder or change its tab when finding similar", async () => {
   const backend = harness();
   render(<App api={backend.api} />);
   fireEvent.click(await screen.findByRole("button", { name: "选择 air.wav" }));
@@ -266,8 +280,21 @@ it("keeps the indexed folder scope when finding similar from the source breadcru
   fireEvent.click(screen.getByRole("button", { name: "查找相似" }));
   await screen.findByRole("button", { name: "选择 near.wav" });
   expect(backend.searches().at(-1)).toMatchObject({
-    sort: "similarity-desc", reference_id: 1, filters: { libraryId: "air", pathPrefix: "E:\\fixture\\Pack\\Wind" },
+    sort: "similarity-desc", reference_id: 1,
   });
+  expect(backend.searches().at(-1)).toHaveProperty("filters", {});
+  fireEvent.click(screen.getByRole("tab", { name: "切换到结果栏 Wind" }));
+  expect(screen.getByRole("region", { name: "当前生效条件" })).toHaveTextContent("Pack\\Wind");
+});
+
+it("searches every library in the selected workspace without inheriting the source library", async () => {
+  const backend = harness({ secondLibrary: true, workspaceLibraries: ["air", "boom"] });
+  render(<App api={backend.api} />);
+  fireEvent.click(await screen.findByRole("button", { name: "选择 air.wav" }));
+  fireEvent.click(screen.getByRole("button", { name: "查找相似" }));
+  expect(await screen.findByRole("button", { name: "选择 cross.wav" })).toBeVisible();
+  expect(backend.searches().at(-1)).toHaveProperty("filters", { libraryIds: ["air", "boom"] });
+  expect(screen.getByRole("region", { name: "当前生效条件" })).toHaveTextContent("工作区范围：Air、Boom");
 });
 
 it("stops the old tab's source when another pane is focused in tab split mode", async () => {
