@@ -154,18 +154,20 @@ impl Drop for Download {
     }
 }
 
-pub fn read_feed() -> Result<Feed> {
+pub fn parse_signed_feed(bytes: &[u8]) -> Result<Feed> {
     let key = option_env!("SFX_DISTRIBUTION_PUBLIC_KEY")
         .filter(|key| !key.is_empty())
         .context("此构建未配置更新签名公钥")?;
     let key = hex::decode(key).context("此构建的更新公钥无效")?;
+    parse(bytes, |body, signature| verify_signature(&key, body, signature))
+}
+
+pub fn read_feed() -> Result<Feed> {
     #[cfg(all(debug_assertions, feature = "distribution-qa"))]
     if let Some(input) = fixture_asset("sfx-distribution-v1.json")? {
         let mut bytes = Vec::new();
         input.take(MAX_FEED + 1).read_to_end(&mut bytes)?;
-        return parse(&bytes, |body, signature| {
-            verify_signature(&key, body, signature)
-        });
+        return parse_signed_feed(&bytes);
     }
     let mut request = Download::start(FEED_URL, "25")?;
     let mut bytes = Vec::new();
@@ -174,9 +176,7 @@ pub fn read_feed() -> Result<Feed> {
         .read_to_end(&mut bytes)?;
     ensure!(bytes.len() as u64 <= MAX_FEED, "更新清单超过大小上限");
     request.finish()?;
-    parse(&bytes, |body, signature| {
-        verify_signature(&key, body, signature)
-    })
+    parse_signed_feed(&bytes)
 }
 
 pub fn fixed_data_path(path: &Path) -> Result<()> {

@@ -4,6 +4,35 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ResultPane from "./ResultPane";
 import { createAppColumns } from "./app-result-columns";
 import workbenchCss from "./styles/workbench.css?raw";
+import type { DesktopApi } from "./lib/backend";
+
+it("folds only on demand and auditions the chosen variant without changing the original order", async () => {
+  const file = (id: number, fileName: string) => ({ id, fileName, libraryId: "lib", parentPath: "pack", path: "pack/" + fileName, extension: "wav", sizeBytes: 24, score: null, semanticScore: 1 - id / 100 });
+  const ref = file(1, "Reference.wav"), near = file(2, "Burst Near.wav"), far = file(3, "Burst Far.wav"), crack = file(4, "Crack.wav");
+  const raw = [near, far, crack];
+  const variants = vi.fn(async (method: string, params: Record<string, unknown>) => {
+    if (method !== "similarity_variants") return null;
+    return params.group_id ? { offset: 0, sourceTotal: 3, total: 1, results: [{ file: far, variantCount: 1 }] } :
+      { offset: 0, sourceTotal: 3, total: 2, results: [{ file: near, variantCount: 2 }, { file: crack, variantCount: 1 }] };
+  });
+  const props = setup({ results: raw, sort: "similarity-desc", searchReferenceId: 1, similarityReference: ref,
+    searchInfo: { results: raw, total: 3, sessionId: "session", totalIsExact: true, elapsedMs: 1, hasMore: false, warning: null } },
+    { api: {request: variants} as unknown as DesktopApi });
+  const toggle = screen.getByRole("button", { name: "折叠同源变体" });
+  expect(variants.mock.calls.filter(([method]) => method === "similarity_variants")).toHaveLength(0);
+  fireEvent.click(toggle);
+  const expand = await screen.findByRole("button", {name: "展开 Burst Near.wav 的 2 个版本"});
+  expect(screen.getByRole("button", {name: "试听参考 Reference.wav"})).toBeVisible();
+  expect(screen.queryByRole("button", {name: "选择 Burst Far.wav"})).toBeNull();
+  fireEvent.click(expand);
+  const child = await screen.findByRole("button", {name: "选择 Burst Far.wav"});
+  fireEvent.click(child);
+  expect(props.onSelect).toHaveBeenLastCalledWith(far);
+  fireEvent.dragStart(child);
+  expect(props.onTransfer).toHaveBeenLastCalledWith([far.id]);
+  fireEvent.click(toggle);
+  expect(screen.getAllByRole("button", {name:/^选择 /}).map(b => b.getAttribute("aria-label"))).toEqual(raw.map(f => "选择 " + f.fileName));
+});
 
 function setup(overrides: Partial<ComponentProps<typeof ResultPane>["view"]> = {}, extra: Partial<ComponentProps<typeof ResultPane>> = {}) {
   const column = createAppColumns().focused();

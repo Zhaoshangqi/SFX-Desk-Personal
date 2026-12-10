@@ -4,7 +4,8 @@
 
 ## 安装
 
-- **日常使用：** 到 [0.1.35 发布页](https://github.com/Zhaoshangqi/SFX-Desk-Personal/releases/tag/v0.1.35) 获取完整 Windows x64 GPU 离线安装包。下载同一版本的 Setup EXE 和全部 BIN 分卷，安装到非 C 盘的新本地目录。详见[发布说明](docs/release-v0.1.35.md)。
+- **首次安装：** 从 [Windows 基础安装包下载页](docs/FIRST_INSTALL.md) 下载固定版本 0.1.47 的 Setup EXE 和两个 BIN 分卷，放在同一目录。安装后在「关于和更新」获取后续补丁。
+- **已经安装：** 使用软件内更新。不要把基础安装包覆盖到已有程序、索引或素材目录。
 - **仅复现仓库归档：** 用 Git LFS 拉取 `distribution/windows-x64` 后执行 `Run-SFX-Desk.cmd`。这是旧程序快照，并不是正式版的更新方式。启动脚本在仓库旁使用独立的 `local-data/`。[归档范围与运行说明](REPOSITORY.md)
 
 安装包和源码仓库不含个人音效、目录索引、搜索历史和导入缓存。换机不等于迁移现有素材或索引。

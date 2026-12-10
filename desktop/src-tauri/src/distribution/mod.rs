@@ -12,6 +12,8 @@ pub mod windows;
 const REPOSITORY: &str = "https://github.com/Zhaoshangqi/SFX-Desk-Personal/releases";
 pub const FEED_URL: &str = "https://github.com/Zhaoshangqi/SFX-Desk-Personal/releases/latest/download/sfx-distribution-v1.json";
 pub const MAX_FEED: u64 = 128 * 1024;
+const BASE_VERSION: &str = "0.1.47";
+const BASE_REGISTERED_SHA: &str = "973110c6d67ffdd2286bbd877753d7e15769720bbdb5597816213c540c3639af";
 const MAX_ARTIFACT: u64 = 2 * 1024 * 1024 * 1024 - 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -152,6 +154,23 @@ impl Feed {
     pub fn url_for(&self, asset: &Asset) -> String {
         format!("{REPOSITORY}/download/v{}/{}", self.version, asset.name)
     }
+}
+
+pub fn first_install_feed(latest: Feed, load_signed_base: impl FnOnce() -> Result<Feed>) -> Result<Feed> {
+    if !latest.install.is_empty() {
+        return Ok(latest);
+    }
+    let route = latest.offer(BASE_VERSION, Layout::Registered)?;
+    ensure!(
+        route.is_some_and(|patch| patch.program_sha256 == BASE_REGISTERED_SHA),
+        "当前更新不支持从基础安装版直达；请查看当前发布说明。"
+    );
+    let base = load_signed_base()?;
+    ensure!(
+        base.version == BASE_VERSION && !base.install.is_empty(),
+        "基础安装清单的版本或文件不正确"
+    );
+    Ok(base)
 }
 
 pub fn copy_verified(

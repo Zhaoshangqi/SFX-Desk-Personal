@@ -23,7 +23,7 @@ METHOD_LANES = {
     "package_cover": "thumbnail",
     "package_covers": "thumbnail",
     "search_progress": "control",
-    **dict.fromkeys(("search", "search_result_facets", "translate_zh_en", "classify", "import_index", "remove_library"), "query"),
+    **dict.fromkeys(("search", "search_result_facets", "similarity_variants", "translate_zh_en", "classify", "import_index", "remove_library"), "query"),
     **dict.fromkeys(("save_workspace", "delete_workspace", "select_workspace"), "maintenance"),
     **dict.fromkeys(("library_health", "preview_library_mapping"), "maintenance"),
     **dict.fromkeys(("list_search_nodes", "save_search_node", "update_search_node", "delete_search_node"), "maintenance"),

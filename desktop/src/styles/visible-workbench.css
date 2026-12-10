@@ -188,6 +188,13 @@
 .similarity-reference__badge { color: var(--accent-strong); flex-shrink: 0; }
 .similarity-reference__file { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .similarity-reference > :last-child { white-space: nowrap; }
+.variant-toggle { flex: none; white-space: nowrap; }
+.variant-toggle[aria-pressed="true"] { color: var(--text); background: var(--selected); }
+.variant-slot { flex: 0 0 36px; text-align: center; }
+.variant-slot--child::before { content: ""; display: inline-block; width: 8px; height: 9px; border-inline-start: 1px solid var(--line); border-block-end: 1px solid var(--line); }
+.variant-disclosure { max-width: 36px; padding-inline: 2px; font-variant-numeric: tabular-nums; overflow: hidden; }
+.workbench-frame .result-table--variants .result-table__header { padding-inline-start: 44px; }
+.workbench-frame .result-table--variants.result-table--selectable .result-table__header { padding-inline-start: 70px; }
 .library-cover__name {
   margin-top: 5px;
   overflow: hidden;

@@ -28,7 +28,14 @@ fn setup() -> anyhow::Result<()> {
             || (destination.is_dir() && fs::read_dir(&destination)?.next().is_none()),
         "此位置已安装过 SFX Desk。请通过软件内更新，或选择另一个安装位置。"
     );
-    let feed = dist::read_feed()?;
+    let latest = dist::read_feed()?;
+    let latest_version = latest.version.clone();
+    let feed = sfx_desk_personal_core::distribution::first_install_feed(latest, || {
+        dist::parse_signed_feed(include_bytes!("base-0.1.47.signed.json"))
+    })?;
+    if feed.version != latest_version {
+        println!("先安装基础版 {}，启动后可在软件内更新到 {}。", feed.version, latest_version);
+    }
     let entry = feed
         .install
         .first()

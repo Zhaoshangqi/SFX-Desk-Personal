@@ -55,6 +55,7 @@ from .ucs_labels import translated_categories
 from .import_reuse import imported_libraries
 from .library_workspaces import LibraryWorkspaces
 from .result_facets import search_result_facets
+from .similarity_variants import VariantProjectionCache, similarity_variants
 from .search_timing import stage as search_stage, trace_search
 from .search_timing import detail as search_detail
 from .search_priority import SearchPriority
@@ -123,6 +124,7 @@ class DesktopService:
         self.preview_lock = threading.Lock()
         self.matrices = self.vector_cache.matrices
         self.search_sessions = SearchSessions()
+        self.variant_projection_cache = VariantProjectionCache()
         self.search_progress_store = ProgressRegistry()
         self.scope_cache = ScopeCache(self.database, restart=RestartCache(
             self.data_root / 'cache/scope-selection-v1.sqlite3', max_bytes=4 * 1024 * 1024,
@@ -354,6 +356,9 @@ class DesktopService:
     def search_result_facets(self, session_id=None, tree_node_id=None):
         return search_result_facets(self, session_id, tree_node_id)
 
+    def similarity_variants(self, session_id=None, tree_node_id=None, offset=0, limit=200, group_id=None):
+        return similarity_variants(self, session_id, tree_node_id, offset, limit, group_id)
+
     def _semantic(self, connection, embedding, allowed: set[int], limit: int, *, strict_scores=False):
         if strict_scores:
             return self.vector_cache.search(connection, embedding, allowed, limit, strict_scores=True)
@@ -361,23 +366,13 @@ class DesktopService:
 
     def _search_page(self, snapshot, limit, offset, started, connection=None, *, refresh_history=True):
         search_stage("page")
-        results = []
         with catalog_read(self.database) if connection is None else nullcontext(connection) as connection:
             if snapshot.member_signatures is not None:
                 with search_detail('page_identity'):
                     validate_members(connection, snapshot, offset, limit, identity_cache=self.identity_cache)
             page_rows = snapshot.rows[offset:offset + limit]
             with search_detail('page_records'):
-                records = self._records(connection, [int(row["id"]) for row in page_rows])
-            for row in page_rows:
-                checkpoint()
-                try:
-                    item = records[int(row["id"])]
-                except KeyError as error:
-                    raise ValueError("结果中的素材已从索引删除，请重新搜索；未自动替换结果") from error
-                for output, field in (("score", "score"), ("keywordScore", "keyword"), ("semanticScore", "semantic")):
-                    item[output] = float(row[field]) if np.isfinite(row[field]) else None
-                results.append(item)
+                results = self._scored_records(connection, page_rows)
         history = snapshot.metadata.get("historyReceipt")
         with search_detail('page_history'):
             history_receipt = (self.history.receipt(history['receiptId']) if refresh_history else copy.deepcopy(history)) if history else None
@@ -387,6 +382,20 @@ class DesktopService:
                 "sessionId": snapshot.token, "results": results,
                 "total": len(snapshot.rows), "hasMore": offset + len(results) < len(snapshot.rows),
                 "totalIsExact": not snapshot.metadata.get("approximate", False), "elapsedMs": round((time.perf_counter() - started) * 1000)}
+
+    def _scored_records(self, connection, page_rows):
+        records = self._records(connection, [int(row["id"]) for row in page_rows])
+        results = []
+        for row in page_rows:
+            checkpoint()
+            try:
+                item = records[int(row["id"])]
+            except KeyError as error:
+                raise ValueError("结果中的素材已从索引删除，请重新搜索；未自动替换结果") from error
+            for output, field in (("score", "score"), ("keywordScore", "keyword"), ("semanticScore", "semantic")):
+                item[output] = float(row[field]) if np.isfinite(row[field]) else None
+            results.append(item)
+        return results
 
     def _refine_keywords(self, parent, options, limit, offset, started, *, query, inline_conditions):
         predicate = compile_keyword_query(query)
@@ -1210,6 +1219,7 @@ class DesktopService:
                    "list_workspaces": self.list_workspaces, "save_workspace": self.save_workspace,
                    "delete_workspace": self.delete_workspace, "select_workspace": self.select_workspace,
                    "search_result_facets": self.search_result_facets,
+                   "similarity_variants": self.similarity_variants,
                    "list_search_nodes": self.list_search_nodes, "save_search_node": self.save_search_node,
                    "update_search_node": self.update_search_node, "delete_search_node": self.delete_search_node,
                    "start_external_reference": self.start_external_reference, "external_reference_status": self.external_reference_status, "cancel_external_reference": self.cancel_external_reference,

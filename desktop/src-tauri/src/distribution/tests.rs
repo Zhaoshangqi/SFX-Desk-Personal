@@ -45,6 +45,29 @@ fn signed_body_is_checked_before_the_manifest_is_used() {
 }
 
 #[test]
+fn patch_only_installs_a_pinned_updatable_base_not_a_latest_named_asset() {
+    let mut latest = feed();
+    latest.version = "0.1.48".into();
+    latest.install.clear();
+    let route = &mut latest.update[0];
+    route.from = BASE_VERSION.into();
+    route.program_sha256 = BASE_REGISTERED_SHA.into();
+    route.asset.name = "SFX-Desk-Personal-0.1.47-to-0.1.48-Update-win-x64.exe".into();
+    latest.validate().unwrap();
+    let pinned = || parse(include_bytes!("../bin/base-0.1.47.signed.json"), |_, _| Ok(()));
+    let base = first_install_feed(latest.clone(), pinned).unwrap();
+    assert_eq!(base.install.len(), 3);
+    assert!(base.url_for(&base.install[1]).contains("/v0.1.47/"));
+    assert!(first_install_feed(latest.clone(), || Ok(feed())).is_err());
+    latest.update[0].program_sha256 = "0".repeat(64);
+    assert!(first_install_feed(latest.clone(), || panic!("must reject route first")).is_err());
+    latest.update[0].program_sha256 = BASE_REGISTERED_SHA.into();
+    latest.update[0].layout = Layout::Bound;
+    assert!(first_install_feed(latest, || panic!("bound is not a clean install")).is_err());
+    assert_eq!(first_install_feed(feed(), || panic!("unneeded base")).unwrap().version, "0.1.42");
+}
+
+#[test]
 fn only_an_exact_layout_and_version_can_select_a_newer_patch() {
     let catalog = feed();
     assert!(

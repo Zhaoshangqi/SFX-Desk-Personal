@@ -1,4 +1,4 @@
-import { memo, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { AudioFileRecord } from "./contracts";
 import type { ResultView, ResultRuntime } from "./app-result-columns";
@@ -9,6 +9,7 @@ import { PackageThumbnail } from "./PackageCover";
 import SearchExecutionStatus from "./SearchExecutionStatus";
 import { RESULT_BATCH_SIZE, RESULT_ROW_HEIGHT } from "./result-scroll";
 import { isScopedSimilaritySort } from "./search-model";
+import { useVariantPages } from "./use-variant-pages";
 
 interface Props {
   api?: DesktopApi;
@@ -47,9 +48,23 @@ const resultRowSize = () => RESULT_ROW_HEIGHT;
 
 export default memo(function ResultPane(props: Props) {
   const { name, view, runtime } = props;
-  const { results, selected, checked, searchInfo, pageOffset } = view;
+  const { selected, checked, searchInfo } = view;
   const scopedSimilarity = isScopedSimilaritySort(view.sort) && Boolean(view.searchReferenceId);
   const reference = scopedSimilarity && view.similarityReference?.id === view.searchReferenceId ? view.similarityReference : null;
+  const durable = Boolean(props.durable && view.nodeId);
+  const token = durable ? view.nodeId ?? undefined : searchInfo?.sessionId;
+  const [fold, setFold] = useState(false);
+  const canFold = Boolean(scopedSimilarity && token && props.api?.request && searchInfo);
+  const grouped = canFold && fold;
+  const projection = grouped && !props.collapsed && !view.isSearching ? token : undefined;
+  const groups = useVariantPages(props.api, projection, durable, searchInfo?.total ?? 0);
+  const [openGroup, setOpenGroup] = useState<{ token: string; id: number } | null>(null);
+  const groupId = projection && openGroup?.token === projection ? openGroup.id : undefined;
+  const members = useVariantPages(props.api, groupId !== undefined ? projection : undefined, durable, searchInfo?.total ?? 0, groupId);
+  const entries = useMemo(() => groups.entries.flatMap(row => row.file.id === groupId ? [row, ...members.entries] : [row]), [groups.entries, members.entries, groupId]);
+  const childIds = useMemo(() => new Set(members.entries.map(row => row.file.id)), [members.entries]);
+  const results = useMemo(() => grouped ? entries.map(row => row.file) : view.results, [grouped, entries, view.results]);
+  const pageOffset = grouped ? 0 : view.pageOffset;
   const beforeLimit = searchInfo?.retrieval?.matchedBeforeLimit;
   const limited = searchInfo && searchInfo.retrieval?.resultLimit !== undefined && beforeLimit !== undefined && beforeLimit > searchInfo.total;
   const [editing, setEditing] = useState(false);
@@ -78,6 +93,7 @@ export default memo(function ResultPane(props: Props) {
   const loadKey = `${view.nodeId ?? searchInfo?.sessionId ?? ""}:${nextOffset}`;
   const loadingNext = view.isSearching && runtime.loadingMore.current;
   const maybeLoadMore = () => {
+    if (grouped) { if (props.focused) groups.next(); return; }
     if (!props.focused || !props.onLoadMore || view.isSearching || view.error || !searchInfo?.hasMore || autoRequested.current === loadKey) return;
     autoRequested.current = loadKey;
     props.onLoadMore(nextOffset);
@@ -87,8 +103,8 @@ export default memo(function ResultPane(props: Props) {
   useLayoutEffect(() => { autoRequested.current = ""; }, [runtime, searchInfo]);
   useLayoutEffect(() => { selectionAnchor.current = null; rowGesture.current = null; pendingFocus.current = null; }, [runtime, view.nodeId, pageOffset, results[0]?.id]);
   useLayoutEffect(() => {
-    if (runtime.resultTable.current) runtime.resultTable.current.scrollTop = view.scrollTop;
-  }, [runtime, props.collapsed, view.pageOffset]);
+    if (runtime.resultTable.current) runtime.resultTable.current.scrollTop = grouped ? 0 : view.scrollTop;
+  }, [runtime, props.collapsed, view.pageOffset, grouped]);
   useLayoutEffect(() => {
     if (pendingFocus.current === null) return;
     const row = findRow(pendingFocus.current);
@@ -101,7 +117,7 @@ export default memo(function ResultPane(props: Props) {
   return <section role="group" aria-label={`结果栏 ${name}`} className={`result-pane${props.focused ? " result-pane--focused" : ""}${props.collapsed ? " result-pane--collapsed" : ""}`} onPointerDown={(event) => { if ((event.target as HTMLElement).closest(".result-table")) props.onFocus(); }}>
     <header className="result-pane__toolbar">
       <button type="button" className="quiet-button result-pane__title" aria-label={`聚焦结果栏 ${name}`} aria-pressed={props.focused} onClick={props.onFocus}>{name}{props.collapsed && view.isSearching ? loadingNext ? " · 加载中…" : " · 检索中…" : ""}</button>
-      {!props.collapsed ? <div className="result-pane__feedback"><div><span className="result-pane__count">{waitingWithoutRows ? "" : searchInfo ? `${limited ? "前" : searchInfo.totalIsExact ? "共" : "候选"} ${searchInfo.total.toLocaleString()} 条${pageOffset > 0 || searchInfo.hasMore ? ` · ${results.length ? pageOffset + 1 : 0}–${pageOffset + results.length}` : ""}` : view.error ? "素材读取未完成" : `${results.length} 个素材`}</span>
+      {!props.collapsed ? <div className="result-pane__feedback"><div><span className="result-pane__count">{grouped && searchInfo ? `${groups.total === undefined || groups.error ? "" : groups.total.toLocaleString() + " 组 · "}${searchInfo.total.toLocaleString()} 条` : waitingWithoutRows ? "" : searchInfo ? `${limited ? "前" : searchInfo.totalIsExact ? "共" : "候选"} ${searchInfo.total.toLocaleString()} 条${pageOffset > 0 || searchInfo.hasMore ? ` · ${results.length ? pageOffset + 1 : 0}–${pageOffset + results.length}` : ""}` : view.error ? "素材读取未完成" : `${results.length} 个素材`}</span>
         <span className={waitingWithoutRows ? "result-pane__pending workbench-visually-hidden" : "result-pane__pending"} role="status" aria-label={`结果加载状态 ${name}`} title="新的搜索返回前，保留当前结果、选择和试听">{loadingNext ? "加载更多…" : view.isSearching ? results.length > 0 ? searchInfo ? "正在检索，当前仍显示上次结果" : "已显示首批素材，正在准备完整结果" : "正在检索…" : ""}</span>
       </div>{searchInfo ? <details className="result-pane__help" onKeyDown={(event) => {
         if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); }
@@ -135,22 +151,31 @@ export default memo(function ResultPane(props: Props) {
           draggable={props.canDrag} onDragStart={(event) => { event.preventDefault(); props.onTransfer([reference.id]); }}
           onClick={() => props.onSelect(reference)}>{reference.fileName}</button> :
           <span className="similarity-reference__file">{view.isSearching ? "正在读取参考…" : "参考素材不可用"}</span>}
+        {canFold ? <button type="button" className="quiet-button variant-toggle" aria-pressed={grouped} disabled={view.isSearching}
+          onClick={() => { setFold(!fold); setOpenGroup(null); }}>折叠同源变体</button> : null}
         {props.onReorderSimilarity ? <button type="button" className="quiet-button" aria-label={view.sort === "similarity-asc" ? "相似度降序" : "相似度升序"}
           title={view.sort === "similarity-asc" ? "改为相似度降序" : "改为相似度升序"} disabled={!searchInfo || view.isSearching}
           onClick={props.onReorderSimilarity}>相似度 {view.sort === "similarity-asc" ? "↑" : "↓"}</button> : null}
       </div> : null}
-      {!results.length ? <div className="empty-state" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching}><div className="empty-state__icon" aria-hidden="true">≈</div><h3>{emptyTitle}</h3>{emptyHint ? <p>{emptyHint}</p> : null}</div> :
-        <div className={`result-table${props.canCheck ? " result-table--selectable" : ""}`} role="list" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching} ref={runtime.resultTable} onScroll={(event) => {
+      {grouped && (groups.error || members.error) ? <div role="alert" className="error-banner">{groups.error || members.error} <button type="button" onClick={groups.error ? groups.retry : members.retry}>重试</button></div> : null}
+      {grouped && groupId !== undefined && (members.pending || members.more) ? <div className="pagination">{members.pending ? <span role="status">正在读取同组版本…</span> : <button type="button" className="quiet-button" onClick={members.next}>更多同组版本</button>}</div> : null}
+      {!results.length ? <div className="empty-state" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching || groups.pending}><div className="empty-state__icon" aria-hidden="true">≈</div><h3>{grouped && groups.error ? "分组未完成" : groups.pending ? "正在整理同源变体…" : emptyTitle}</h3>{emptyHint ? <p>{emptyHint}</p> : null}</div> :
+        <div className={`result-table${grouped ? " result-table--variants" : ""}${props.canCheck ? " result-table--selectable" : ""}`} role="list" aria-label={`结果内容 ${name}`} aria-busy={view.isSearching || groups.pending} ref={runtime.resultTable} onScroll={(event) => {
           const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
-          props.onScroll(scrollTop);
+          if (!grouped) props.onScroll(scrollTop);
           if (clientHeight > 0 && scrollTop > 0 && scrollHeight - scrollTop - clientHeight <= 12 * RESULT_ROW_HEIGHT) maybeLoadMore();
         }}>
           <div className="result-table__header" aria-hidden="true"><span className="result-match">{scopedSimilarity ? "相似度" : "匹配"}</span><span>封面</span><span>名称</span><span className="result-stat">时长</span><span className="result-stat result-rate">采样率</span><span className="result-stat result-channel">声道</span><span className="result-row__category">分类</span></div>
           {windowed && firstRendered > 0 ? <div aria-hidden="true" style={{ height: firstRendered * RESULT_ROW_HEIGHT }} /> : null}
           {results.slice(firstRendered, pastRendered).map((item, index) => {
             const itemIndex = firstRendered + index;
-            return <div role="listitem" key={item.id} aria-posinset={pageOffset + itemIndex + 1} aria-setsize={searchInfo?.total ?? results.length} className="selectable-row">
+            const count = grouped ? entries[itemIndex].variantCount : 0;
+            return <div role="listitem" key={item.id} aria-posinset={pageOffset + itemIndex + 1} aria-setsize={grouped ? (groups.more || members.more ? -1 : results.length) : searchInfo?.total ?? results.length} className="selectable-row">
             {props.canCheck ? <input type="checkbox" aria-label={`勾选 ${item.fileName}`} checked={checked.has(item.id)} onChange={() => { selectionAnchor.current = item.id; props.onCheck(item.id); }} /> : null}
+            {grouped ? <span className={childIds.has(item.id) ? "variant-slot variant-slot--child" : "variant-slot"}>{count > 1 ? <button type="button" className="quiet-button variant-disclosure" aria-expanded={groupId === item.id}
+              aria-label={`${groupId === item.id ? "收起" : "展开"} ${item.fileName} 的 ${count} 个版本`} title={`${count} 个同源版本`}
+              onClick={() => setOpenGroup(groupId === item.id || !token ? null : { token, id: item.id })}>
+              <span aria-hidden="true">{groupId === item.id ? "▾" : "▸"}</span>{count}</button> : null}</span> : null}
             <button type="button" data-result-index={itemIndex} aria-label={`选择 ${item.fileName}`} aria-pressed={selected?.id === item.id} className={selected?.id === item.id ? "result-row result-row--selected" : "result-row"}
               onKeyDown={(event) => {
                 if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -209,7 +234,7 @@ export default memo(function ResultPane(props: Props) {
           {windowed && pastRendered < results.length ? <div aria-hidden="true" style={{ height: (results.length - pastRendered) * RESULT_ROW_HEIGHT }} /> : null}
           <div className="pagination">
             {pageOffset > 0 ? <button type="button" className="quiet-button" disabled={view.isSearching} onClick={() => props.onPage(Math.max(0, pageOffset - RESULT_BATCH_SIZE))}>上一页</button> : null}
-            {searchInfo?.hasMore ? <button type="button" className="quiet-button" disabled={view.isSearching} onClick={() => props.onPage(pageOffset + Math.max(RESULT_BATCH_SIZE, results.length))}>下一页</button> : null}
+            {grouped ? groups.more ? <button type="button" className="quiet-button" disabled={groups.pending || !!groups.error} onClick={groups.next}>更多分组</button> : null : searchInfo?.hasMore ? <button type="button" className="quiet-button" disabled={view.isSearching} onClick={() => props.onPage(pageOffset + Math.max(RESULT_BATCH_SIZE, results.length))}>下一页</button> : null}
           </div>
         </div>}
     </> : null}

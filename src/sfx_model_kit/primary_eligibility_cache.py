@@ -6,6 +6,7 @@ from itertools import islice
 import json
 import hashlib
 from pathlib import Path
+import re
 import sys
 from threading import Lock, RLock
 
@@ -20,9 +21,14 @@ from .restart_cache import RestartCache
 
 MAX_ROWS = 200_000
 MAX_BYTES = 64 * 1024 * 1024
+# Only false or a JSON number can decode to a secondary flag. The common literal 1
+# is safe to skip, but 1e-9999 (for example) can decode to zero.
+_POSSIBLE_SECONDARY = re.compile(r'"is_primary"\s*:\s*(?:false|[-02-9]|1(?!\s*[,}]))')
 
 
 def primary_eligible(raw):
+    if isinstance(raw, str) and r"\u" not in raw and not _POSSIBLE_SECONDARY.search(raw):
+        return True
     try:
         metadata = json.loads(raw) if raw else {}
     except (ValueError, TypeError, UnicodeError, RecursionError):

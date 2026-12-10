@@ -1,12 +1,11 @@
 param(
     [Parameter(Mandatory)][string]$BodyFile,
     [Parameter(Mandatory)][string]$Assets,
-    [Parameter(Mandatory)][string]$Output
+    [Parameter(Mandatory)][string]$Output,
+    [switch]$PatchOnly,
+    [switch]$ValidateOnly
 )
 $ErrorActionPreference = 'Stop'
-if (-not ($env:SFX_DISTRIBUTION_PROTECTED_KEY_PATH -or $env:SFX_DISTRIBUTION_PRIVATE_KEY_PATH)) {
-    throw 'Set the signing key path in the signing environment'
-}
 $Output = [IO.Path]::GetFullPath($Output)
 if ($Output -notmatch '^[D-Zd-z]:\\' -or (Test-Path -LiteralPath $Output)) {
     throw 'Use a new output path on a non-C drive'
@@ -14,28 +13,41 @@ if ($Output -notmatch '^[D-Zd-z]:\\' -or (Test-Path -LiteralPath $Output)) {
 $body = Get-Content -LiteralPath $BodyFile -Raw -Encoding utf8
 $manifest = $body | ConvertFrom-Json
 if ($manifest.schema -ne 1 -or $manifest.version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid distribution schema' }
+if ($manifest.install -isnot [array] -or $manifest.update -isnot [array] -or $manifest.update.Count -gt 64) {
+    throw 'Invalid distribution arrays'
+}
 $parts = @($manifest.install)
-if ($parts.Count -eq 0 -or $parts.Count -gt 8) { throw 'A live release must include its online setup assets' }
+if ($PatchOnly) {
+    if ($parts.Count -ne 0 -or $manifest.update.Count -eq 0) { throw 'Patch-only requires routes and install: []' }
+} elseif ($parts.Count -eq 0 -or $parts.Count -gt 8) { throw 'A full release must include 1..8 installer assets' }
 $index = 0
 foreach ($part in $parts) {
     $ending = if ($index -eq 0) { '.exe' } else { "-$index.bin" }
     if ($part.name -cne ("SFX-Desk-Personal-$($manifest.version)-win-x64-Setup" + $ending)) { throw 'Invalid setup part name' }
     $index++
 }
+$routes = @{}
 foreach ($entry in @($manifest.update)) {
     if ($entry.from -notmatch '^\d+\.\d+\.\d+$' -or [version]$entry.from -ge [version]$manifest.version -or
         $entry.layout -cnotin @('bound','registered') -or $entry.program_sha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'Invalid update entry' }
     $suffix = if ($entry.layout -eq 'bound') { '-bound' } else { '' }
     if ($entry.asset.name -cne "SFX-Desk-Personal-$($entry.from)-to-$($manifest.version)-Update$suffix-win-x64.exe") { throw 'Wrong update asset name' }
+    if ($routes.ContainsKey($entry.asset.name)) { throw 'Duplicate patch route' }
+    $routes.Add($entry.asset.name, "$($entry.from)-$($entry.layout)")
     $parts += $entry.asset
 }
 foreach ($part in $parts) {
-    $path = Join-Path $Assets $part.name
+    $folder = if ($PatchOnly) { Join-Path (Join-Path $Assets $routes[$part.name]) 'output' } else { $Assets }
+    $path = Join-Path $folder $part.name
     $file = Get-Item -LiteralPath $path
     if ($file.Length -ne $part.bytes -or $file.Length -le 0 -or $file.Length -ge 2GB -or
         (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $part.sha256) {
         throw "Asset bytes do not match the proposed catalog: $($part.name)"
     }
+}
+if ($ValidateOnly) { return 'Validated distribution inputs (no signing)' }
+if (-not ($env:SFX_DISTRIBUTION_PROTECTED_KEY_PATH -or $env:SFX_DISTRIBUTION_PRIVATE_KEY_PATH)) {
+    throw 'Set the signing key path in the signing environment'
 }
 $rsa = [Security.Cryptography.RSA]::Create()
 try {
