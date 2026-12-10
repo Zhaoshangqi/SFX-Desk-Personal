@@ -207,7 +207,7 @@ def _seed(service):
             checkpoint()
             catalog.update(rows)
         with service.primary_eligibility_cache.scope(connection) as scope:
-            allowed = service.primary_eligibility_cache.eligible_ids(connection, scope, catalog)
+            allowed = service.primary_eligibility_cache.eligible_ids(connection, scope, catalog, full_browse=not filters)
         checkpoint()
         if len(allowed) > service.search_sessions.max_rows:
             return False

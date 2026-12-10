@@ -39,6 +39,40 @@ def eligible(cache, database, file_ids=range(1, 9)):
         return cache.eligible_ids(connection, scope, file_ids)
 
 
+def test_concurrent_home_and_sidebar_share_scan_without_blocking_keyword(catalog, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    database, _ = catalog
+    cache = module.PrimaryEligibilityCache(database, max_rows=1, selection_max_rows=10)
+    entered, release, second = Event(), Event(), Event()
+    original = cache._read_wide
+
+    def scan(connection, requested):
+        entered.set()
+        assert release.wait(15)
+        return original(connection, requested)
+
+    def wide(started=None):
+        with pinned(database) as connection, cache.scope(connection) as scope:
+            if started:
+                started.set()
+            return cache.eligible_ids(connection, scope, [1, 2, 3], full_browse=True)
+
+    monkeypatch.setattr(cache, "_read_wide", scan)
+    with ThreadPoolExecutor(2) as pool:
+        a = pool.submit(wide)
+        try:
+            assert entered.wait(15)
+            b = pool.submit(wide, second)
+            assert second.wait(15)
+            assert eligible(cache, database, [2]) == {2}
+        finally:
+            release.set()
+        assert a.result() == b.result() == {2}
+    assert cache.statistics["fullCatalogScans"] == 1
+
+
 def test_compact_selection_outgrows_row_cache_without_rechecking_metadata(catalog):
     database, writer = catalog
     cache = module.PrimaryEligibilityCache(database, max_rows=2, selection_max_rows=100)

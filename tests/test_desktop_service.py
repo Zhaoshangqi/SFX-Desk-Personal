@@ -11,6 +11,8 @@ from test_desktop_store import fixture_store
 
 
 class FakeRuntime:
+    _text_restart = None
+
     def embed_text(self, text):
         embedding = np.zeros((1, 512), dtype=np.float32)
         embedding[0, 0] = 1

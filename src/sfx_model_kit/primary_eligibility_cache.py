@@ -7,7 +7,7 @@ import json
 import hashlib
 from pathlib import Path
 import sys
-from threading import RLock
+from threading import Lock, RLock
 
 import numpy as np
 
@@ -91,11 +91,12 @@ class PrimaryEligibilityCache:
         self._entries = {}
         self._payload_bytes = 0
         self._lock = RLock()
+        self._wide_read = Lock()
         self._owner = object()
         self._proof = None
         self._epoch = 0
         self._closed = False
-        self._statistics = {"hits": 0, "metadataRows": 0, "revisionRows": 0}
+        self._statistics = {"hits": 0, "metadataRows": 0, "revisionRows": 0, "fullCatalogScans": 0}
         self._selection = None
         self._selection_bytes = 0
         self._disk = PrimaryEligibilityStore(self.database, self.max_rows, self.max_bytes)
@@ -165,7 +166,7 @@ class PrimaryEligibilityCache:
         finally:
             scope.active = False
 
-    def eligible_ids(self, connection, scope, file_ids):
+    def eligible_ids(self, connection, scope, file_ids, *, full_browse=False):
         checkpoint()
         if (not isinstance(scope, EligibilityScope) or scope.owner is not self._owner or scope.connection is not connection
                 or not scope.active or not connection.in_transaction):
@@ -198,6 +199,25 @@ class PrimaryEligibilityCache:
                     if len(selected) == len(restored) and selected <= requested:
                         self._retain_selection(scope, token, packed_requested, saved)
                         return selected
+        if full_browse and packed_requested is not None and len(requested) > self.max_rows:
+            # Concurrent sidebar and home reads can share only an identical pinned selection.
+            while not self._wide_read.acquire(timeout=.05):
+                checkpoint()
+            try:
+                checkpoint()
+                with self._lock:
+                    previous = self._selection
+                    if (scope.epoch == self._epoch and previous is not None
+                            and previous[0] == token and previous[1] == packed_requested):
+                        return set(np.frombuffer(previous[2], dtype=np.uint64).tolist())
+                selected = self._read_wide(connection, requested)
+                retained = array("Q", sorted(selected)).tobytes()
+                self._retain_selection(scope, token, packed_requested, retained)
+            finally:
+                self._wide_read.release()
+            if restart_binding is not None:
+                self._restart.put(restart_binding, retained)
+            return selected
         with self._lock:
             publication = object()
             self._publication_owner = publication
@@ -260,6 +280,30 @@ class PrimaryEligibilityCache:
                 return published, stamp
 
         self._disk.publish(binding, entries, observed, owns_publication, commit_publication=commit_publication)
+        return selected
+
+    def _read_wide(self, connection, requested):
+        # IDs already exist in this transaction. Missing metadata is eligible by default.
+        selected = set(requested)
+        cursor = connection.execute(
+            """SELECT file_id, CASE WHEN typeof(metadata_json) != 'text'
+                   OR instr(metadata_json, '"is_primary"') OR instr(metadata_json, ?)
+                   THEN metadata_json END FROM main.audio_details""", (r"\u",))
+        parsed = 0
+        try:
+            while rows := cursor.fetchmany(256):
+                checkpoint()
+                for file_id, raw in rows:
+                    if raw is not None and file_id in selected:
+                        parsed += 1
+                        if not primary_eligible(raw):
+                            selected.remove(file_id)
+        finally:
+            cursor.close()
+        checkpoint()
+        with self._lock:
+            self._statistics["fullCatalogScans"] += 1
+            self._statistics["metadataRows"] += parsed
         return selected
 
     def _retain_selection(self, scope, token, requested, selected):

@@ -29,6 +29,69 @@ def members(service, result):
     return service.search_sessions.get(result["sessionId"]).rows["id"].tolist()
 
 
+def test_large_home_after_keyword_avoids_row_cache_and_rechecks_edits(service, monkeypatch):
+    add_catalog(service, 30)
+    ids = file_ids(service)
+    cache = service.primary_eligibility_cache
+    monkeypatch.setattr(cache, "max_rows", 8)
+    service.search("wind", mode="keyword")
+    def home():
+        return members(service, service.search("", mode="keyword", sort="name"))
+
+    def edit(raw):
+        with connect(service.database) as db:
+            db.execute("UPDATE audio_details SET metadata_json=? WHERE file_id=?", (raw, ids["metal.wav"]))
+
+    expected = sorted(ids.values(), key={value: name.casefold() for name, value in ids.items()}.__getitem__)
+    before = cache.statistics["revisionRows"]
+    for raw, included in [(r'{"is_prim\u0061ry":false}', False), ('{"is_primary":1,"is_primary":0}', False),
+                          (b'{"is_primary":false}', False), ('{"nested":{"is_primary":0}}', True),
+                          ('{invalid', True), ('{"is_primary":"0"}', True)]:
+        edit(raw)
+        assert home() == [i for i in expected if included or i != ids["metal.wav"]]
+    assert cache.statistics["revisionRows"] == before
+
+
+def test_keyword_filters_do_not_enumerate_nonmatching_catalog_rows(service, monkeypatch):
+    add_catalog(service, 620)
+    identifiers = file_ids(service)
+    set_primary(service, identifiers["metal.wav"], False)
+    requested = set()
+    original = service.primary_eligibility_cache.eligible_ids
+
+    def observed(connection, scope, file_ids):
+        requested.update(file_ids)
+        return original(connection, scope, file_ids)
+
+    monkeypatch.setattr(service.primary_eligibility_cache, "eligible_ids", observed)
+    result = service.search("metal OR wind type:wav", mode="keyword")
+    assert members(service, result) == [identifiers["wind.wav"], identifiers["bad.wav"]]
+    assert requested == {identifiers["metal.wav"], identifiers["wind.wav"], identifiers["bad.wav"]}
+
+
+def test_large_facets_and_home_share_one_selection(service, monkeypatch):
+    add_catalog(service, 30)
+    ids = file_ids(service)
+    with connect(service.database) as db:
+        db.execute("INSERT INTO audio_details(file_id,ucs_catid,ucs_category,ucs_subcategory) "
+                   "SELECT id,'EXTRA','Extra','Extra' FROM audio_files WHERE id NOT IN (SELECT file_id FROM audio_details)")
+        db.execute("UPDATE audio_details SET ucs_catid='OTHER',ucs_category='Secondary' WHERE file_id=?",
+                   (ids["metal.wav"],))
+    expected = service.facets()["categories"]
+    expected = [row for row in expected if row["catid"] != "OTHER"]
+    set_primary(service, ids["metal.wav"], False)
+    cache = service.primary_eligibility_cache
+    cache.clear()
+    monkeypatch.setattr(cache, "max_rows", 8)
+    before = cache.statistics["revisionRows"]
+    assert service.facets()["categories"] == expected
+    assert service.search("", mode="keyword", sort="name")["total"] == len(ids) - 1
+    assert cache.statistics["revisionRows"] == before
+    assert cache.statistics["fullCatalogScans"] == 1
+    set_primary(service, ids["metal.wav"], True)
+    assert sum(row["count"] for row in service.facets()["categories"]) == len(ids)
+
+
 @pytest.mark.parametrize("mode,query", [("hybrid", ""), ("keyword", "metal OR wind"), ("semantic", "door"), ("hybrid", "door")])
 @pytest.mark.parametrize("sort", ["relevance", "name", "duration", "random"])
 def test_fresh_search_excludes_secondary_before_ranking_and_paging(service, mode, query, sort):

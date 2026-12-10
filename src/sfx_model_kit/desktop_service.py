@@ -260,7 +260,7 @@ class DesktopService:
                     break
                 allowed.update(row[0] for row in batch)
             with self.primary_eligibility_cache.scope(connection) as scope:
-                allowed = self.primary_eligibility_cache.eligible_ids(connection, scope, allowed)
+                allowed = self.primary_eligibility_cache.eligible_ids(connection, scope, allowed, full_browse=True)
             self._warm_checkpoint()
             self.semantic_text_index.search(connection, '"sound"')
             self._warm_checkpoint()
@@ -568,6 +568,7 @@ class DesktopService:
         translated_query = None
         name_sort = sort == "name" or (sort == "relevance" and not query and not has_reference)
         prefetch_sort = parent is None and not query and not has_reference and (name_sort or sort == "duration")
+        keyword_sql_scope = bool(query) and mode == "keyword" and parent is None and not has_reference
         with catalog_read(self.database) as connection:
             require_filter_libraries(connection, filters)
             startup_binding = startup_catalog.capture(connection, options, limit=limit, offset=offset, has_parent=parent is not None)
@@ -596,7 +597,10 @@ class DesktopService:
                     or any(filters.get(name) not in (None, "") for name in ("ucs", "ucsCategory", "channels", "minDuration", "maxDuration"))):
                 base += " LEFT JOIN audio_details d ON d.file_id=a.id"
             catalog = None
-            if prefetch_sort:
+            if keyword_sql_scope:
+                # The FTS statements below already apply the exact catalog predicates.
+                allowed = set()
+            elif prefetch_sort:
                 catalog = {}
                 field = "a.file_name" if name_sort else "d.duration_ms"
                 cursor = connection.execute("SELECT a.id," + field + base + " WHERE " + where, params)
@@ -623,8 +627,12 @@ class DesktopService:
                 if sort in SIMILARITY_SORTS and reference_id not in allowed:
                     raise ValueError("参考素材不在本次搜索范围内；未扩大范围")
                 allowed.discard(int(reference_id))
-            with self.primary_eligibility_cache.scope(connection) as eligibility_scope:
-                allowed = self.primary_eligibility_cache.eligible_ids(connection, eligibility_scope, allowed)
+            if not keyword_sql_scope:
+                with self.primary_eligibility_cache.scope(connection) as eligibility_scope:
+                    if prefetch_sort and not filters and not inline_conditions:
+                        allowed = self.primary_eligibility_cache.eligible_ids(connection, eligibility_scope, allowed, full_browse=True)
+                    else:
+                        allowed = self.primary_eligibility_cache.eligible_ids(connection, eligibility_scope, allowed)
             candidate_count = len(allowed)
             search_stage("keyword")
             if query and mode == "hybrid" and not has_reference:
@@ -646,8 +654,13 @@ class DesktopService:
                     for sql in (statement, fallback):
                         checkpoint()
                         for file_id, negative_score in connection.execute(sql, [term, *params]):
-                            if file_id in allowed:
+                            if keyword_sql_scope or file_id in allowed:
                                 unique_keyword[file_id] = max(unique_keyword.get(file_id, 0), -negative_score)
+                if keyword_sql_scope:
+                    search_stage("scope")
+                    with self.primary_eligibility_cache.scope(connection) as eligibility_scope:
+                        allowed = self.primary_eligibility_cache.eligible_ids(connection, eligibility_scope, unique_keyword)
+                    search_stage("keyword")
                 keyword = sorted(unique_keyword.items(), key=lambda result: (-result[1], result[0]))
             checkpoint()
             if (query or has_reference) and mode != "keyword":
@@ -833,22 +846,36 @@ class DesktopService:
         with catalog_read(self.database) as connection, self.primary_eligibility_cache.scope(connection) as eligibility_scope:
             require_filter_libraries(connection, filters)
             grouped = {}
-            file_categories = {}
-            cursor = connection.execute("SELECT a.id,d.ucs_catid,d.ucs_category,d.ucs_subcategory FROM audio_details d JOIN audio_files a ON a.id=d.file_id WHERE " + where + " AND d.ucs_catid!=''", parameters)
-            while rows := cursor.fetchmany(500):
-                checkpoint()
-                for row in rows:
-                    file_categories[row["id"]] = (row["ucs_catid"], row["ucs_category"], row["ucs_subcategory"])
-            if file_categories:
-                eligible_ids = self.primary_eligibility_cache.eligible_ids(connection, eligibility_scope, file_categories)
-                for position, (file_id, category_fields) in enumerate(file_categories.items()):
+            cache = self.primary_eligibility_cache
+            def category_rows():
+                cursor = connection.execute("SELECT a.id,d.ucs_catid,d.ucs_category,d.ucs_subcategory FROM audio_details d JOIN audio_files a ON a.id=d.file_id WHERE " + where + " AND d.ucs_catid!=''", parameters)
+                for position, row in enumerate(cursor):
                     if position % 500 == 0:
                         checkpoint()
-                    if file_id not in eligible_ids:
-                        continue
-                    catid, category, subcategory = category_fields
-                    entry = grouped.setdefault(catid, {"catid": catid, "category": category,
-                                                       "subcategory": subcategory, "count": 0})
+                    yield row
+
+            large = (not filters and eligibility_scope.trusted and connection.execute(
+                "SELECT 1 FROM main.audio_files LIMIT 1 OFFSET ?", (cache.max_rows,)).fetchone() is not None)
+            if large:
+                # Match the home selection, then stream category labels in their original order.
+                ids = []
+                cursor = connection.execute("SELECT a.id FROM audio_files a WHERE " + where, parameters)
+                while rows := cursor.fetchmany(500):
+                    checkpoint()
+                    ids.extend(row[0] for row in rows)
+                eligible_ids = cache.eligible_ids(connection, eligibility_scope, ids, full_browse=True)
+                del ids
+                categories_with_ids = category_rows()
+            else:
+                categories_with_ids = list(category_rows())
+                eligible_ids = cache.eligible_ids(connection, eligibility_scope, (row[0] for row in categories_with_ids)) if categories_with_ids else set()
+            for position, (file_id, catid, category, subcategory) in enumerate(categories_with_ids):
+                if position % 500 == 0:
+                    checkpoint()
+                if file_id in eligible_ids:
+                    entry = grouped.get(catid)
+                    if entry is None:
+                        entry = grouped[catid] = {"catid": catid, "category": category, "subcategory": subcategory, "count": 0}
                     entry["count"] += 1
             categories = sorted(grouped.values(), key=lambda entry: (entry["category"], entry["subcategory"]))
             history = {row[0]: row[1] for row in connection.execute("SELECT query,max(used_at) AS latest FROM search_history GROUP BY query ORDER BY latest DESC,query DESC LIMIT 20")}
