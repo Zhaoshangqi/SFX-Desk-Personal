@@ -97,6 +97,15 @@ def main():
             page.get_by_role("button", name="选择 " + source.name, exact=True).click()
             waveform = page.get_by_label("音频波形", exact=True)
             waveform.wait_for()
+            expect(waveform.locator(".waveform-channel")).to_have_count(4)
+            frame = waveform.locator("..")
+            assert frame.evaluate("""frame => {
+                const bounds = frame.getBoundingClientRect();
+                const bottom = bounds.top + frame.clientTop + frame.clientHeight;
+                return bounds.height === 98 && frame.scrollHeight === frame.clientHeight &&
+                    [...frame.querySelectorAll('.waveform-channel')].every(row =>
+                        row.getBoundingClientRect().bottom <= bottom + .1);
+            }"""), "All four source channels must be visible inside the unchanged waveform frame"
             bounds = waveform.bounding_box()
             assert bounds
             page.mouse.move(bounds["x"] + bounds["width"] * .25, bounds["y"] + 30)

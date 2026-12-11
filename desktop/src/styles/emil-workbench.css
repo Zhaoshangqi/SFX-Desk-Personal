@@ -60,9 +60,6 @@
 .workbench-frame .waveform-channel-scroll { border-color: var(--line); background: var(--surface-1); }
 .workbench-frame .selection-waveform { background: var(--surface-1); }
 .workbench-frame .selection-waveform path { stroke: var(--text-faint); }
-.workbench-frame .waveform-selection { border-block-color: transparent; }
-.workbench-frame .range-handle { background: transparent; border-inline-start: 1px solid var(--text-faint); }
-.workbench-frame .range-handle--end { border-inline-start: 0; border-inline-end: 1px solid var(--text-faint); }
 .workbench-frame .player-bar { position: relative; overflow: visible; background: var(--background); }
 .workbench-frame .player-bar:has(.selection-notes-disclosure) .player-copy { padding-inline-end: 108px; }
 .workbench-frame .player-bar .selection-notes-disclosure { position: absolute; z-index: 3; inset: 6px 10px auto auto; }

@@ -598,7 +598,8 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
   return <div className="waveform-player">
     <div className="waveform-ruler">{!placeholder ? <><span>{view.start.toFixed(3)} s</span><span>{hasChannelPeaks ? `${preview.channels} CH · ${preview.sampleRate ?? "?"} Hz` : "旧版波形 · 声道未知"}</span><span>{view.end.toFixed(3)} s</span></> : null}</div>
     <div className="waveform-channel-scroll" aria-label="声道波形滚动区域">
-    {placeholder ? <div className="waveform-placeholder" aria-hidden="true" /> : <div className="selection-waveform" tabIndex={0} aria-label="音频波形" title="单击定位；拖动框选；拖动边缘调整，Alt 拖动平移选区。" data-single-channel={geometry.paths.length === 1} data-solo={channel} data-transfer-pending={transferring} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={endGesture} onLostPointerCapture={endGesture}>
+    {placeholder ? <div className="waveform-placeholder" aria-hidden="true" /> : <div className="selection-waveform" tabIndex={0} aria-label="音频波形" title="单击定位；拖动框选；拖动边缘调整，Alt 拖动平移选区。" data-single-channel={geometry.paths.length === 1}
+      data-compact-channels={geometry.paths.length > 2 && geometry.paths.length <= 4} data-solo={channel} data-transfer-pending={transferring} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={endGesture} onLostPointerCapture={endGesture}>
       <WaveformChannels geometry={geometry} viewBox={`${view.start / preview.duration * 600} 0 ${span / preview.duration * 600} 60`} />
       {playRange && quiet.filter(([start, end]) => playRange.start + end > view.start && playRange.start + start < view.end).slice(0, 240).map(([start, end]) => {
         const left = Math.max(0, percent(playRange.start + start));
@@ -623,7 +624,7 @@ export default function WaveformPlayer({ file, preview, api, audioRef, onPlayed,
           <button type="button" key={value} aria-label={label} title={label} aria-pressed={channel === value} disabled={!canEditEffects}
             onClick={() => { if (channel !== value) changeEffects({ channel: value }); }}>{glyph}</button>)}
       </div> : null}
-      <button type="button" aria-pressed={skipQuiet} disabled={!canEditEffects || !api.scheduledRequest || !preview.path} title="仅试听跳过空白，不修改拖出的片段"
+      <button type="button" className="waveform-audible-mode" aria-pressed={skipQuiet} disabled={!canEditEffects || !api.scheduledRequest || !preview.path} title="仅试听跳过空白，不修改拖出的片段"
         onClick={() => changeEffects({ skipQuiet: !skipQuiet })}>有声区</button>
       {skipQuiet ? <label className="waveform-threshold" title="有声区阈值">
         <input type="range" min="-75" max="-20" step="1" disabled={!canEditEffects} aria-label="有声区阈值" value={threshold}

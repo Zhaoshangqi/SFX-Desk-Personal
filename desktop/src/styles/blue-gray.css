@@ -215,10 +215,6 @@
   color: var(--accent);
 }
 
-.waveform-selection {
-  background: var(--accent-dim);
-}
-
 .studio-track--active {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent-dim);
